@@ -18,6 +18,7 @@ import type { MT4V2ClientOptions } from './client';
 import {
   MT4V2SignalRError,
   RealtimeHubClient,
+  withEnumNames,
   type SignalRClientExtras,
 } from './signalr.core';
 
@@ -48,6 +49,22 @@ export interface MT4TicksBatchPayload {
   ticks: TickPayload[];
 }
 
+// * --- Enum values -------------------------------------------------------------------
+// * Every enum field below is delivered by NAME. Older servers sent the number (declaration order);
+// *   the client accepts both and case-insensitive names, and exposes the canonical name. A value it
+// *   does not know is passed through as the raw value turned into a string (for example `"7"`).
+
+export type MarginControllingType = 'Percent' | 'Currency';
+export type MarginLevelType = 'Ok' | 'MarginCall' | 'StopOut';
+export type TradeCommand = 'Buy' | 'Sell' | 'BuyLimit' | 'SellLimit' | 'BuyStop' | 'SellStop' | 'Balance' | 'Credit';
+export type TradeMode = 'No' | 'Close' | 'Full';
+
+const KIND_NAMES: readonly string[] = ['Added', 'Updated', 'Deleted'];
+const CONTROLLING_TYPE_NAMES: readonly MarginControllingType[] = ['Percent', 'Currency'];
+const LEVEL_TYPE_NAMES: readonly MarginLevelType[] = ['Ok', 'MarginCall', 'StopOut'];
+const TRADE_COMMAND_NAMES: readonly TradeCommand[] = ['Buy', 'Sell', 'BuyLimit', 'SellLimit', 'BuyStop', 'SellStop', 'Balance', 'Credit'];
+const TRADE_MODE_NAMES: readonly TradeMode[] = ['No', 'Close', 'Full'];
+
 export interface MarginCallPayload {
   login: number;
   group: string | null;
@@ -59,8 +76,10 @@ export interface MarginCallPayload {
   margin: number;
   free: number;
   level: number;
-  controllingType: number;
-  levelType: number;
+  /** How the margin level is measured. Arrives as a name; a number from an older server is accepted and turned into the name. */
+  controllingType: MarginControllingType;
+  /** Margin state of the account. Arrives as a name; a number from an older server is accepted and turned into the name. */
+  levelType: MarginLevelType;
 }
 
 export type TradeUpdateKind = 'Added' | 'Updated' | 'Deleted';
@@ -70,7 +89,8 @@ export interface TradeUpdatePayload {
   order: number;
   login: number;
   symbol: string;
-  cmd: number;
+  /** Trade command. Arrives as a name; a number from an older server is accepted and turned into the name. */
+  cmd: TradeCommand;
   volumeLots: number;
   openPrice: number;
   openTime: string;
@@ -113,7 +133,8 @@ export interface SymbolUpdatePayload {
   description: string;
   currency: string;
   digits: number;
-  tradeMode: number;
+  /** Trading permission of the symbol. Arrives as a name; a number from an older server is accepted and turned into the name. */
+  tradeMode: TradeMode;
   spread: number;
   stopsLevel: number;
   freezeLevel: number;
@@ -237,18 +258,22 @@ export class MT4V2SignalRClient extends RealtimeHubClient {
   }
 
   streamMarginCallUpdates(): AsyncIterable<MarginCallPayload> {
-    return this.streamOf<MarginCallPayload>('StreamMarginCallUpdates');
+    return this.streamOf<MarginCallPayload>('StreamMarginCallUpdates', [], (p) =>
+      withEnumNames(p, { controllingType: CONTROLLING_TYPE_NAMES, levelType: LEVEL_TYPE_NAMES }));
   }
 
   streamTrades(): AsyncIterable<TradeUpdatePayload> {
-    return this.streamOf<TradeUpdatePayload>('StreamTrades');
+    return this.streamOf<TradeUpdatePayload>('StreamTrades', [], (p) =>
+      withEnumNames(p, { kind: KIND_NAMES, cmd: TRADE_COMMAND_NAMES }));
   }
 
   streamUserUpdates(): AsyncIterable<UserUpdatePayload> {
-    return this.streamOf<UserUpdatePayload>('StreamUserUpdates');
+    return this.streamOf<UserUpdatePayload>('StreamUserUpdates', [], (p) =>
+      withEnumNames(p, { kind: KIND_NAMES }));
   }
 
   streamSymbolUpdates(): AsyncIterable<SymbolUpdatePayload> {
-    return this.streamOf<SymbolUpdatePayload>('StreamSymbolUpdates');
+    return this.streamOf<SymbolUpdatePayload>('StreamSymbolUpdates', [], (p) =>
+      withEnumNames(p, { kind: KIND_NAMES, tradeMode: TRADE_MODE_NAMES }));
   }
 }

@@ -65,6 +65,33 @@ export type RealtimeClientOptions =
   | ({ tokenProvider: TokenProvider; baseUrl: string; tradePlatform: string } & SignalRClientExtras)
   | (MT4V2ClientOptions & SignalRClientExtras);
 
+// * --- Enum values of hub payloads ------------------------------------------------------
+// * The v2 hubs sent enums as numbers (declaration order) until the server switched to names; a
+// *   client must work before and after that deploy, so both are accepted and ONE value is exposed:
+// *   the name. A name is matched case-insensitively and returned in its canonical spelling.
+// *   A value the client does not know (a number past the end of the list, an unknown name) is passed
+// *   through as the raw value turned into a string (`"7"`) and never throws.
+
+/** Turn a number or a name received from a hub into the canonical name from `names`. */
+export function enumName<N extends string>(value: unknown, names: readonly N[]): N {
+  if (typeof value === 'number') return (names[value] ?? String(value)) as N;
+  if (typeof value === 'string') {
+    const lower = value.toLowerCase();
+    return (names.find((n) => n.toLowerCase() === lower) ?? value) as N;
+  }
+  return value as N;
+}
+
+/** Copy of `payload` whose listed fields went through `enumName`. A payload that is not an object is returned as is. */
+export function withEnumNames<P extends object>(payload: P, fields: { [K in keyof P]?: readonly string[] }): P {
+  if (payload === null || typeof payload !== 'object') return payload;
+  const copy = { ...payload } as Record<string, unknown>;
+  for (const [field, names] of Object.entries(fields) as Array<[string, readonly string[]]>) {
+    if (field in copy) copy[field] = enumName(copy[field], names);
+  }
+  return copy as P;
+}
+
 // * --- Resumable stream ------------------------------------------------------------
 
 interface StreamHost {
@@ -99,6 +126,7 @@ class ResumableStream<T> implements AsyncIterableIterator<T> {
     private readonly host: StreamHost,
     private readonly method: string,
     private readonly args: unknown[],
+    private readonly map?: (item: T) => T,
   ) {
     host.track(this as ResumableStream<unknown>);
     this.open();
@@ -124,8 +152,9 @@ class ResumableStream<T> implements AsyncIterableIterator<T> {
 
     const live = () => token === this.openCount && !this.done;
     this.sub = result.subscribe({
-      next: (item) => {
+      next: (raw) => {
         if (!live()) return;
+        const item = this.map ? this.map(raw) : raw;
         if (this.waiter) {
           const current = this.waiter;
           this.waiter = null;
@@ -566,10 +595,10 @@ export abstract class RealtimeHubClient {
    *  invoked when iteration starts; `break` out of `for await` cancels the server-side stream.
    *  Backpressure: items are buffered in memory while the consumer is slower than the producer.
    *  Requires `start()` to have been called. */
-  protected streamOf<T>(method: string, args: unknown[] = []): AsyncIterable<T> {
+  protected streamOf<T>(method: string, args: unknown[] = [], map?: (item: T) => T): AsyncIterable<T> {
     this.getConnection();
     return {
-      [Symbol.asyncIterator]: () => new ResumableStream<T>(this.streamHost, method, args),
+      [Symbol.asyncIterator]: () => new ResumableStream<T>(this.streamHost, method, args, map),
     };
   }
 }

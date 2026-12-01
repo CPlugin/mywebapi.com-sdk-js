@@ -76,6 +76,10 @@ export {
   type TradeUpdatePayload,
   type UserUpdatePayload,
   type SymbolUpdatePayload,
+  type MarginControllingType,
+  type MarginLevelType,
+  type TradeCommand,
+  type TradeMode,
 } from './signalr';
 
 // ---------------------------------------------------------------------------

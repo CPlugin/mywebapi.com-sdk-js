@@ -11,7 +11,7 @@
 
 import type { TokenProvider } from './auth';
 import type { MT4V2ClientOptions } from './client';
-import { RealtimeHubClient } from './signalr.core';
+import { RealtimeHubClient, withEnumNames } from './signalr.core';
 import type { SignalRClientExtras } from './signalr.core';
 
 // * --- Payload types (server contract) ---------------------------------------------
@@ -62,15 +62,14 @@ export type MT5UpdateKind = 'Added' | 'Updated' | 'Deleted';
 /** What happened to an account record; the trade server also reports archival and restoration. */
 export type MT5UserUpdateKind = MT5UpdateKind | 'Archived' | 'Restored';
 
-// * The hub serialises the `kind` enums as numbers (declaration order of the server enums);
-// *   the client turns them into the names above, and passes a name through unchanged.
+// * Older servers send the `kind` enums as numbers (declaration order of the server enums), newer ones
+// *   as names; the client accepts both (names case-insensitively) and exposes the name. An unknown
+// *   value is passed through as the raw value turned into a string.
 const UPDATE_KIND_NAMES: readonly MT5UpdateKind[] = ['Added', 'Updated', 'Deleted'];
 const USER_KIND_NAMES: readonly MT5UserUpdateKind[] = ['Added', 'Updated', 'Deleted', 'Archived', 'Restored'];
 
 function withKindName<P extends { kind: unknown }>(payload: P, names: readonly string[]): P {
-  const kind = payload?.kind;
-  if (typeof kind !== 'number') return payload;
-  return { ...payload, kind: names[kind] ?? String(kind) };
+  return withEnumNames(payload, { kind: names } as { [K in keyof P]?: readonly string[] });
 }
 
 /** All cached records of one account were dropped: forget everything held for that login until fresh events arrive. */
