@@ -2,6 +2,19 @@
 
 All notable changes to `@mywebapi.com/sdk`. The package follows [semver](https://semver.org/); while it is at `0.x`, a minor release may contain breaking changes.
 
+## [0.7.1]
+
+### Changed
+
+- Hub enum fields are delivered by name. The v2 hubs are moving from numbers to names; the SDK accepts both, so it works before and after the server change. Names are matched case-insensitively. A value the SDK does not know (a number past the end of the list, an unknown name) is passed through as the raw value turned into a string (for example `"7"`) and never ends the stream.
+  - MT4: `TradeUpdatePayload.kind` and `.cmd`, `UserUpdatePayload.kind`, `SymbolUpdatePayload.kind` and `.tradeMode`, `MarginCallPayload.controllingType` and `.levelType`. New types `TradeCommand`, `TradeMode`, `MarginControllingType`, `MarginLevelType`; the `kind` types keep their names.
+  - MT5: the five `kind` fields (`onUser`, `onDeal`, `onOrder`, `onPosition`, `onSymbol`) get the same case-insensitive handling and pass-through.
+- **Type change:** `cmd`, `tradeMode`, `controllingType` and `levelType` were typed `number` and are now string unions. The change is safe to ship because the server is about to send names for these fields anyway, so code comparing them with numbers would stop matching at that deploy regardless; with 0.7.1 it fails to compile instead of silently failing. Compare with the names (`p.cmd === 'Sell'`).
+
+### Tests
+
+- `tests/signalr-enums.test.ts`: each field with a number, a name, a lower-case name, an upper-case name and an unknown value.
+
 ## [0.7.0]
 
 Realtime resilience and the full MT5 realtime surface. Minor release: existing calls keep working; the one behaviour change is that a hub connection no longer gives up after its retry list.
