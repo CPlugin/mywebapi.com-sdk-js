@@ -26,6 +26,7 @@ Realtime resilience and the full MT5 realtime surface. Minor release: existing c
 ### Tests
 
 - `tests/signalr-resilience.test.ts` covers reconnect, replay, unsubscribe, stream continuation and MT5 event wiring against a stub connection.
+- `integration/signalr-real.itest.ts` (`bun run test:integration`, a separate CI step) runs the real `@microsoft/signalr` client against a local SignalR server: a connection cut by the server and a server-initiated clean close each trigger a reconnect with a fresh token, the subscription is replayed before `onReconnected`, and the same `for await` loop keeps receiving.
 
 ## [0.6.1]
 

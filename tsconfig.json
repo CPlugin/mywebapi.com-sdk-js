@@ -13,6 +13,6 @@
     "outDir": "./dist",
     "types": ["bun-types"]
   },
-  "include": ["src/**/*", "tests/**/*", "scripts/**/*"],
+  "include": ["src/**/*", "tests/**/*", "scripts/**/*", "integration/**/*"],
   "exclude": ["node_modules", "dist"]
 }
