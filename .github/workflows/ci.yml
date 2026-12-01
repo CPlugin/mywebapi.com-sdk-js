@@ -39,6 +39,9 @@ jobs:
       - name: Run tests
         run: bun test
 
+      - name: Run realtime integration test (real SignalR client and server)
+        run: bun run test:integration
+
       - name: Build dual distributions
         run: bun run build
 

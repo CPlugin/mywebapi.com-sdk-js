@@ -88,4 +88,14 @@ export {
   type MT5MarginCallPayload,
   type MT5TickPayload,
   type MT5TicksBatchPayload,
+  type MT5UpdateKind,
+  type MT5UserUpdateKind,
+  type MT5CleanPayload,
+  type MT5SyncPayload,
+  type MT5UserUpdatePayload,
+  type MT5DealUpdatePayload,
+  type MT5OrderUpdatePayload,
+  type MT5PositionUpdatePayload,
+  type MT5SymbolUpdatePayload,
 } from './signalr.mt5';
+export type { RealtimeHubClient } from './signalr.core';

@@ -2,6 +2,32 @@
 
 All notable changes to `@mywebapi.com/sdk`. The package follows [semver](https://semver.org/); while it is at `0.x`, a minor release may contain breaking changes.
 
+## [0.7.0]
+
+Realtime resilience and the full MT5 realtime surface. Minor release: existing calls keep working; the one behaviour change is that a hub connection no longer gives up after its retry list.
+
+### Added
+
+- **Automatic reconnect that does not give up.** After a lost connection the realtime clients retry after 0 s, 2 s, 10 s and 30 s, then every 30 s until the connection is back or `stop()` is called. Every attempt asks the token provider for a token again. The `reconnect` option takes the delays (the last one repeats) or `false` to turn reconnecting off. A connection the server closed on purpose (for example when the token expired) is re-established the same way.
+- **Subscriptions survive a reconnect.** The client remembers every active `subscribeTo…` call with its arguments and replays them, in order, before it reports the connection as back. `unsubscribeFrom…` removes the record; `stop()` clears all records. A subscribe made during an outage is recorded and replayed.
+- **Streams survive a reconnect.** `streamTicks()`, `streamTrades()`, `streamMarginCallUpdates()`, `streamUserUpdates()` and `streamSymbolUpdates()` keep yielding into the same `for await` loop: the SDK invokes the stream method again on the new connection. A stream ends when the loop is left, when `stop()` is called (the loop now finishes normally instead of throwing), or when the server reports an error on a healthy connection. Items buffered before an error are delivered first.
+- **Connection notifications** on `MT4V2SignalRClient` and `MT5V2SignalRClient`: `onReconnecting(handler)`, `onReconnected(handler)` and `onClosed(handler)`.
+- **MT5 record events**: `subscribeToUsers`, `subscribeToDeals`, `subscribeToOrders`, `subscribeToPositions`, `subscribeToSymbols` with their `unsubscribeFrom…` counterparts, `subscribeToAllTicks` / `unsubscribeFromAllTicks`, and the handlers `onUser`, `onDeal`, `onDealClean`, `onOrder`, `onOrderClean`, `onOrderSync`, `onPosition`, `onPositionClean`, `onPositionSync`, `onSymbol`, `onSymbolSync`. New payload types `MT5UserUpdatePayload`, `MT5DealUpdatePayload`, `MT5OrderUpdatePayload`, `MT5PositionUpdatePayload`, `MT5SymbolUpdatePayload`, `MT5CleanPayload`, `MT5SyncPayload`, `MT5UpdateKind`, `MT5UserUpdateKind`. The `kind` field is delivered as a name (`Added`, `Updated`, `Deleted`, and for accounts `Archived`, `Restored`).
+
+### Changed
+
+- The retry list of the `reconnect` option no longer ends with giving up: its last delay repeats. Handlers registered before `start()` are also kept across `stop()` and a later `start()`.
+
+### Notes
+
+- Events that happen while the connection is down are not replayed by the server. Reconcile with the REST reads when `onReconnected` fires (see the README, "Reconnecting and resubscribing").
+- Calls made directly on `getConnection()` are not remembered or replayed.
+
+### Tests
+
+- `tests/signalr-resilience.test.ts` covers reconnect, replay, unsubscribe, stream continuation and MT5 event wiring against a stub connection.
+- `integration/signalr-real.itest.ts` (`bun run test:integration`, a separate CI step) runs the real `@microsoft/signalr` client against a local SignalR server: a connection cut by the server and a server-initiated clean close each trigger a reconnect with a fresh token, the subscription is replayed before `onReconnected`, and the same `for await` loop keeps receiving.
+
 ## [0.6.1]
 
 ### Fixed
