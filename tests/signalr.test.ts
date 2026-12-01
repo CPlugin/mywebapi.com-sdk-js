@@ -3,7 +3,7 @@
 // (URL construction, token factory, stream invocation, async-iterator bridge),
 // not the underlying SignalR library.
 
-import { afterEach, describe, expect, mock, test } from 'bun:test';
+import { describe, expect, test } from 'bun:test';
 // ! SignalR is out of scope for the public SDK (B2). Import directly from the
 //   source module — index.ts does not re-export it until B6.
 import {
@@ -11,83 +11,7 @@ import {
   MT4V2SignalRError,
 } from '../src/signalr';
 import { MT5V2SignalRClient } from '../src/signalr.mt5';
-
-// * --- Stub @microsoft/signalr -------------------------------------------------
-
-interface StreamSubscriber<T> {
-  next: (item: T) => void;
-  complete: () => void;
-  error: (e: unknown) => void;
-}
-
-interface StreamResult<T> {
-  subscribe(s: StreamSubscriber<T>): { dispose(): void };
-}
-
-class FakeStreamResult<T> implements StreamResult<T> {
-  private subscriber: StreamSubscriber<T> | null = null;
-  disposed = false;
-  subscribe(s: StreamSubscriber<T>) {
-    this.subscriber = s;
-    return { dispose: () => { this.disposed = true; } };
-  }
-  emit(item: T) { this.subscriber?.next(item); }
-  complete()    { this.subscriber?.complete(); }
-  fail(e: unknown) { this.subscriber?.error(e); }
-}
-
-class FakeHubConnection {
-  state = 'Disconnected';
-  startCalls = 0;
-  stopCalls  = 0;
-  invokes:  Array<{ method: string; args: unknown[] }> = [];
-  streams:  Array<{ method: string; args: unknown[]; stream: FakeStreamResult<unknown> }> = [];
-  handlers: Record<string, (...args: unknown[]) => void> = {};
-
-  async start() { this.startCalls++; this.state = 'Connected'; }
-  async stop()  { this.stopCalls++;  this.state = 'Disconnected'; }
-  on(event: string, handler: (...args: unknown[]) => void) { this.handlers[event] = handler; }
-  async invoke(method: string, ...args: unknown[]) { this.invokes.push({ method, args }); }
-  stream<T>(method: string, ...args: unknown[]): StreamResult<T> {
-    const s = new FakeStreamResult<T>();
-    this.streams.push({ method, args, stream: s as FakeStreamResult<unknown> });
-    return s;
-  }
-}
-
-let lastBuilder: FakeHubConnectionBuilder | null = null;
-let lastConnection: FakeHubConnection | null = null;
-
-class FakeHubConnectionBuilder {
-  url:                 string | null                                          = null;
-  accessTokenFactory:  (() => string | Promise<string>) | null                 = null;
-  reconnectIntervals:  number[] | undefined                                    = undefined;
-  loggerCfg:           unknown                                                 = undefined;
-  constructor() { lastBuilder = this; }
-  withUrl(url: string, opts?: { accessTokenFactory?: () => string | Promise<string> }) {
-    this.url                = url;
-    this.accessTokenFactory = opts?.accessTokenFactory ?? null;
-    return this;
-  }
-  withAutomaticReconnect(intervals?: number[]) { this.reconnectIntervals = intervals; return this; }
-  configureLogging(level: unknown)             { this.loggerCfg          = level;     return this; }
-  build(): FakeHubConnection {
-    lastConnection = new FakeHubConnection();
-    return lastConnection;
-  }
-}
-
-const FakeLogLevel = { Trace: 0, Debug: 1, Information: 2, Warning: 3, Error: 4, Critical: 5, None: 6 };
-
-mock.module('@microsoft/signalr', () => ({
-  HubConnectionBuilder: FakeHubConnectionBuilder,
-  LogLevel:             FakeLogLevel,
-}));
-
-afterEach(() => {
-  lastBuilder    = null;
-  lastConnection = null;
-});
+import { type FakeStreamResult, FakeHubConnectionBuilder, fake } from './fake-signalr';
 
 // * --- Constructor validation -------------------------------------------------
 
@@ -155,9 +79,9 @@ describe('MT4V2SignalRClient — start()', () => {
       token: 'eyJ.fake.token',
     });
     await c.start();
-    expect(lastBuilder?.url).toBe(
+    expect(fake.builder?.url).toBe(
       'http://localhost:5002/hubs/mt4/v2?tradePlatform=11111111-2222-3333-4444-555555555555');
-    expect(lastConnection?.startCalls).toBe(1);
+    expect(fake.conn?.startCalls).toBe(1);
   });
 
   test('respects explicit hubUrl override', async () => {
@@ -169,7 +93,7 @@ describe('MT4V2SignalRClient — start()', () => {
       hubUrl: 'https://api.example/mt4hub',
     });
     await c.start();
-    expect(lastBuilder?.url).toBe(
+    expect(fake.builder?.url).toBe(
       'https://api.example/mt4hub?tradePlatform=11111111-2222-3333-4444-555555555555');
   });
 
@@ -182,7 +106,7 @@ describe('MT4V2SignalRClient — start()', () => {
       hubUrl: 'https://api.example/mt4hub?x=1',
     });
     await c.start();
-    expect(lastBuilder?.url).toBe(
+    expect(fake.builder?.url).toBe(
       'https://api.example/mt4hub?x=1&tradePlatform=11111111-2222-3333-4444-555555555555');
   });
 
@@ -194,11 +118,11 @@ describe('MT4V2SignalRClient — start()', () => {
       token: 'eyJ.fake.static.token',
     });
     await c.start();
-    const tok = await lastBuilder!.accessTokenFactory!();
+    const tok = await fake.builder!.accessTokenFactory!();
     expect(tok).toBe('eyJ.fake.static.token');
   });
 
-  test('default reconnect intervals are wired', async () => {
+  test('default reconnect delays are 0, 2 s, 10 s, 30 s (the last repeats)', async () => {
     const c = new MT4V2SignalRClient({
       baseUrl: 'http://localhost:5002',
       allowInsecureLoopback: true,
@@ -206,7 +130,9 @@ describe('MT4V2SignalRClient — start()', () => {
       token: 'eyJ.fake.token',
     });
     await c.start();
-    expect(lastBuilder?.reconnectIntervals).toEqual([0, 2_000, 10_000, 30_000]);
+    expect(c.reconnectIntervalsForTest).toEqual([0, 2_000, 10_000, 30_000]);
+    // * The SDK runs its own reconnect loop; the built-in one stays off.
+    expect(fake.builder?.reconnectIntervals).toBeUndefined();
   });
 
   test('reconnect=false disables auto-reconnect', async () => {
@@ -218,7 +144,8 @@ describe('MT4V2SignalRClient — start()', () => {
       reconnect: false,
     });
     await c.start();
-    expect(lastBuilder?.reconnectIntervals).toBeUndefined();
+    expect(c.reconnectIntervalsForTest).toBe(false);
+    expect(fake.builder?.reconnectIntervals).toBeUndefined();
   });
 
   test('start() is idempotent', async () => {
@@ -230,7 +157,7 @@ describe('MT4V2SignalRClient — start()', () => {
     });
     await c.start();
     await c.start();
-    expect(lastConnection?.startCalls).toBe(1);
+    expect(fake.conn?.startCalls).toBe(1);
   });
 });
 
@@ -250,7 +177,7 @@ describe('MT4V2SignalRClient — streams', () => {
     // Touch the stream once to trigger subscription via the iterator's first .next()
     const pendingNext = iter.next();
     // Find the stream and emit a tick
-    const s = lastConnection!.streams.find(x => x.method === 'StreamTicks');
+    const s = fake.conn!.streams.find(x => x.method === 'StreamTicks');
     expect(s).toBeDefined();
     expect(s!.args).toEqual(['EURUSD']);
     s!.stream.emit({ symbol: 'EURUSD', bid: 1.1, ask: 1.2, lastTime: null });
@@ -268,7 +195,7 @@ describe('MT4V2SignalRClient — streams', () => {
     await c.start();
     // Trigger the subscription via asyncIterator
     c.streamTicks()[Symbol.asyncIterator]().next();
-    const s = lastConnection!.streams.find(x => x.method === 'StreamTicks');
+    const s = fake.conn!.streams.find(x => x.method === 'StreamTicks');
     expect(s!.args).toEqual([]);
   });
 
@@ -284,7 +211,7 @@ describe('MT4V2SignalRClient — streams', () => {
     c.streamTrades()[Symbol.asyncIterator]().next();
     c.streamUserUpdates()[Symbol.asyncIterator]().next();
     c.streamSymbolUpdates()[Symbol.asyncIterator]().next();
-    const methods = lastConnection!.streams.map(x => x.method);
+    const methods = fake.conn!.streams.map(x => x.method);
     expect(methods).toContain('StreamMarginCallUpdates');
     expect(methods).toContain('StreamTrades');
     expect(methods).toContain('StreamUserUpdates');
@@ -309,7 +236,7 @@ describe('MT4V2SignalRClient — streams', () => {
 
     // Wait one tick for subscription
     await Promise.resolve();
-    const s = lastConnection!.streams.find(x => x.method === 'StreamTicks')!.stream;
+    const s = fake.conn!.streams.find(x => x.method === 'StreamTicks')!.stream;
     s.emit({ symbol: 'EURUSD', bid: 1.1, ask: 1.2, lastTime: null });
     s.emit({ symbol: 'EURUSD', bid: 1.15, ask: 1.25, lastTime: null });
     s.complete();
@@ -333,12 +260,12 @@ describe('MT4V2SignalRClient — streams', () => {
     const iterPromise = (async () => {
       for await (const t of ticks) {
         collected.push(t.bid);
-        captured = lastConnection!.streams.find(x => x.method === 'StreamTicks')!.stream;
+        captured = fake.conn!.streams.find(x => x.method === 'StreamTicks')!.stream;
         break;
       }
     })();
     await Promise.resolve();
-    const s = lastConnection!.streams.find(x => x.method === 'StreamTicks')!.stream;
+    const s = fake.conn!.streams.find(x => x.method === 'StreamTicks')!.stream;
     s.emit({ bid: 1.1 });
     await iterPromise;
 
@@ -355,7 +282,7 @@ describe('MT4V2SignalRClient — streams', () => {
     await c.start();
 
     const pending = c.streamTicks()[Symbol.asyncIterator]().next();
-    const stream = lastConnection!.streams.find(x => x.method === 'StreamTicks')!.stream;
+    const stream = fake.conn!.streams.find(x => x.method === 'StreamTicks')!.stream;
     const reason = new Error('stream failed');
     stream.fail(reason);
 
@@ -377,7 +304,7 @@ describe('MT4V2SignalRClient — callbacks', () => {
     });
     await c.start();
     await c.subscribeToTicks('EURUSD');
-    expect(lastConnection?.invokes).toEqual([{ method: 'SubscribeToTicks', args: ['EURUSD'] }]);
+    expect(fake.conn?.invokes).toEqual([{ method: 'SubscribeToTicks', args: ['EURUSD'] }]);
   });
 
   test('unsubscribeFromTicks() invokes server method', async () => {
@@ -389,7 +316,7 @@ describe('MT4V2SignalRClient — callbacks', () => {
     });
     await c.start();
     await c.unsubscribeFromTicks('EURUSD');
-    expect(lastConnection?.invokes).toEqual([{ method: 'UnsubscribeFromTicks', args: ['EURUSD'] }]);
+    expect(fake.conn?.invokes).toEqual([{ method: 'UnsubscribeFromTicks', args: ['EURUSD'] }]);
   });
 
   test('onTick() registers a server -> client callback', async () => {
@@ -402,8 +329,8 @@ describe('MT4V2SignalRClient — callbacks', () => {
     await c.start();
     const received: Array<{ bid: number }> = [];
     c.onTick((p: { bid: number }) => { received.push(p); });
-    expect(typeof lastConnection?.handlers['OnTick']).toBe('function');
-    lastConnection!.handlers['OnTick']!({ bid: 1.1 });
+    expect(typeof fake.conn?.handlers['OnTick']).toBe('function');
+    fake.conn!.handlers['OnTick']!({ bid: 1.1 });
     expect(received).toEqual([{ bid: 1.1 }]);
   });
 
@@ -430,7 +357,7 @@ describe('MT4V2SignalRClient — stop()', () => {
     });
     await c.start();
     await c.stop();
-    expect(lastConnection?.stopCalls).toBe(1);
+    expect(fake.conn?.stopCalls).toBe(1);
   });
 
   test('stop() before start() is a no-op', async () => {
@@ -442,7 +369,7 @@ describe('MT4V2SignalRClient — stop()', () => {
     });
     await c.stop();
     // No connection was created; nothing to assert beyond "did not throw"
-    expect(lastConnection).toBeNull();
+    expect(fake.conn).toBeNull();
   });
 });
 
@@ -468,7 +395,7 @@ describe('MT4V2SignalRClient — pre-start callback registration', () => {
     // Must not throw — the handler is queued, not applied yet.
     expect(() => c.onMT4ConnectionStatus((_p) => {})).not.toThrow();
     // Connection has NOT been built yet at this point.
-    expect(lastConnection).toBeNull();
+    expect(fake.conn).toBeNull();
   });
 
   test('onTick() registered before start() does NOT throw', () => {
@@ -479,7 +406,7 @@ describe('MT4V2SignalRClient — pre-start callback registration', () => {
       token: 'eyJ.fake.token',
     });
     expect(() => c.onTick((_p) => {})).not.toThrow();
-    expect(lastConnection).toBeNull();
+    expect(fake.conn).toBeNull();
   });
 
   test('onMT4ConnectionStatus() registered before start() is wired BEFORE conn.start()', async () => {
@@ -582,8 +509,8 @@ describe('MT4V2SignalRClient — pre-start callback registration', () => {
     // Registering after start() must still work — handler applied immediately.
     const received: unknown[] = [];
     c.onMT4ConnectionStatus((p) => { received.push(p); });
-    expect(typeof lastConnection?.handlers['OnMT4ConnectionStatus']).toBe('function');
-    lastConnection!.handlers['OnMT4ConnectionStatus']!({ connected: true });
+    expect(typeof fake.conn?.handlers['OnMT4ConnectionStatus']).toBe('function');
+    fake.conn!.handlers['OnMT4ConnectionStatus']!({ connected: true });
     expect(received).toEqual([{ connected: true }]);
   });
 });
@@ -607,7 +534,7 @@ describe('MT4V2SignalRClient — default OnMT4ConnectionStatus sink', () => {
     });
     await c.start();
     // * Default sink must be registered so the server push is consumed silently.
-    expect(typeof lastConnection?.handlers['OnMT4ConnectionStatus']).toBe('function');
+    expect(typeof fake.conn?.handlers['OnMT4ConnectionStatus']).toBe('function');
   });
 
   test('default OnMT4ConnectionStatus sink is registered BEFORE conn.start()', async () => {
@@ -662,7 +589,7 @@ describe('MT5V2SignalRClient — pre-start callback registration', () => {
       token: 'eyJ.fake.token',
     });
     expect(() => c.onMT5ConnectionStatus((_p) => {})).not.toThrow();
-    expect(lastConnection).toBeNull();
+    expect(fake.conn).toBeNull();
   });
 
   test('onMT5ConnectionStatus() registered before start() is wired BEFORE conn.start()', async () => {
@@ -716,8 +643,8 @@ describe('MT5V2SignalRClient — pre-start callback registration', () => {
     await c.start();
     const received: unknown[] = [];
     c.onMT5ConnectionStatus((p) => { received.push(p); });
-    expect(typeof lastConnection?.handlers['OnMT5ConnectionStatus']).toBe('function');
-    lastConnection!.handlers['OnMT5ConnectionStatus']!({ connected: true });
+    expect(typeof fake.conn?.handlers['OnMT5ConnectionStatus']).toBe('function');
+    fake.conn!.handlers['OnMT5ConnectionStatus']!({ connected: true });
     expect(received).toEqual([{ connected: true }]);
   });
 });
@@ -738,7 +665,7 @@ describe('MT5V2SignalRClient — default OnMT5ConnectionStatus sink', () => {
     });
     await c.start();
     // * Default sink must be registered so the server push is consumed silently.
-    expect(typeof lastConnection?.handlers['OnMT5ConnectionStatus']).toBe('function');
+    expect(typeof fake.conn?.handlers['OnMT5ConnectionStatus']).toBe('function');
   });
 
   test('default OnMT5ConnectionStatus sink is registered BEFORE conn.start()', async () => {
@@ -793,7 +720,7 @@ describe('MT5V2SignalRClient — streams', () => {
     await c.start();
 
     const pending = c.streamMarginCallUpdates()[Symbol.asyncIterator]().next();
-    const stream = lastConnection!.streams.find(x => x.method === 'StreamMarginCallUpdates')!.stream;
+    const stream = fake.conn!.streams.find(x => x.method === 'StreamMarginCallUpdates')!.stream;
     const reason = new Error('stream failed');
     stream.fail(reason);
 

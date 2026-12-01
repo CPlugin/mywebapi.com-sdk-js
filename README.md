@@ -2,7 +2,7 @@
 
 TypeScript client for the CPlugin WebAPI v2 — a management API for trading-platform servers.
 
-**Status:** Version `0.6.0`. The package keeps the generated REST catalog and typed MT4/MT5 realtime clients in one entry point; minor releases may introduce breaking changes while the package remains at `0.x`. Pin a version in production.
+**Status:** Version `0.7.0`. The package keeps the generated REST catalog and typed MT4/MT5 realtime clients in one entry point; minor releases may introduce breaking changes while the package remains at `0.x`. Pin a version in production.
 
 - **Auto-generated types** from the live OpenAPI spec — all endpoints, DTOs, and enums are exact and stay in sync with the server.
 - **Unified entry point** — `CPluginWebApiClient` with `mt4` and `mt5` namespaces; credentials and token management configured once at instantiation.
@@ -404,7 +404,55 @@ for await (const tick of rt.streamTicks('EURUSD')) {
 await rt.stop();
 ```
 
-The `mt4` hub exposes ticks, batched ticks, trades, margin-call, user and symbol streams; the `mt5` hub exposes ticks, batched ticks, connection status and margin-call updates.
+The `mt4` hub exposes ticks, batched ticks, trades, margin-call, user and symbol streams. The `mt5` hub exposes ticks, batched ticks, connection status, margin-call updates, and record events for users, deals, orders, positions and symbols.
+
+### Reconnecting and resubscribing
+
+A lost connection is re-established automatically; there is nothing to switch on. The SDK retries immediately, then after 2 s, 10 s and 30 s, and from then on every 30 s until the connection is back or you call `stop()`. Every attempt asks the client's token provider for a token again. Pass `reconnect: [0, 1000, 5000]` (the last delay repeats) to change the delays, or `reconnect: false` to turn reconnecting off.
+
+After the connection is back the SDK does the work that SignalR itself does not do:
+
+- **Subscriptions are replayed.** Every active `subscribeTo…` call (ticks, batched ticks, MT5 users, deals, orders, positions, symbols) is sent again with its original arguments, in the original order. `unsubscribeFrom…` removes the record, and `stop()` clears all of them. Handlers registered with `on…` stay attached.
+- **Streams continue.** A stream you are reading with `for await` (`streamTicks()`, `streamTrades()`, `streamMarginCallUpdates()`, …) is opened again on the new connection and keeps yielding into the same loop. It ends only when you leave the loop, call `stop()`, or the server reports an error on a healthy connection.
+
+Three notifications tell you what is happening; register them before `start()`:
+
+```ts
+rt.onReconnecting((error) => console.warn('connection lost, retrying', error?.message));
+rt.onReconnected(async () => {
+  // Subscriptions are replayed and streams are open again. Read the current state over REST here.
+  const positions = await client.mt5.getPositionRequestByGroupMask(tp, '*');
+});
+rt.onClosed(() => console.log('closed for good'));   // after stop(), or after a loss when reconnect is false
+```
+
+**Events that happen while the connection is down are not replayed by the server.** A tick, a deal or a trade change during the outage is lost to the stream. If your application keeps a view built from events (open positions, balances), rebuild it from the REST reads when `onReconnected` fires, then continue with the live events. Calls made directly on `getConnection()` are not remembered and not replayed.
+
+A subscribe call made while the SDK is reconnecting does not fail: it is recorded and sent as part of the replay.
+
+### MT5 record events
+
+```ts
+const rt = client.realtime.mt5(tp);
+rt.onDeal((d) => console.log(d.kind, d.deal, d.login, d.symbol, d.volume, d.profit));
+rt.onPosition((p) => console.log(p.kind, p.position, p.symbol, p.priceOpen));
+rt.onPositionSync(() => console.log('full position snapshot delivered'));
+rt.onReconnected(() => { /* reconcile with the REST reads */ });
+await rt.start();
+await rt.subscribeToDeals();       // OnDeal, OnDealClean
+await rt.subscribeToPositions();   // OnPosition, OnPositionClean, OnPositionSync
+```
+
+| Subscribe | Unsubscribe | Events |
+|---|---|---|
+| `subscribeToUsers()` | `unsubscribeFromUsers()` | `onUser` |
+| `subscribeToDeals()` | `unsubscribeFromDeals()` | `onDeal`, `onDealClean` |
+| `subscribeToOrders()` | `unsubscribeFromOrders()` | `onOrder`, `onOrderClean`, `onOrderSync` |
+| `subscribeToPositions()` | `unsubscribeFromPositions()` | `onPosition`, `onPositionClean`, `onPositionSync` |
+| `subscribeToSymbols()` | `unsubscribeFromSymbols()` | `onSymbol`, `onSymbolSync` |
+| `subscribeToTicks(symbol)` / `subscribeToAllTicks()` / `subscribeToTicksBatch(symbol)` | the matching `unsubscribeFrom…` | `onTick`, `onTicksBatch` |
+
+Each record event carries a `kind` (`'Added'`, `'Updated'`, `'Deleted'`; accounts also `'Archived'` and `'Restored'`) and the fields of the record, with `null` for a field the server did not send. A `…Clean` event means all cached records of one account were dropped: forget what you hold for that `login` until fresh events arrive. A `…Sync` event means the trade server finished pushing a full snapshot, so the view built from the events is complete. Account events never carry passwords or other secrets.
 
 Hub method calls addressed to a trading platform (such as subscribing to ticks) and the hub connection itself fail with an error when the trading server does not answer within 60 s; open streams are not affected.
 
