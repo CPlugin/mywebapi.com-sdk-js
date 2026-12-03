@@ -322,7 +322,7 @@ export class MT5V2SignalRClient extends RealtimeHubClient {
    *  May be called before or after `start()` — registering before is recommended
    *  so no early server push is missed. */
   onTick(handler: (payload: MT5TickPayload) => void): void {
-    this.register(c => c.on('OnTick', handler));
+    this.listen('OnTick', handler);
   }
 
   /** Subscribe to `OnTicksBatch` callbacks. Pair with `subscribeToTicksBatch(symbol)`.
@@ -331,7 +331,7 @@ export class MT5V2SignalRClient extends RealtimeHubClient {
    *  May be called before or after `start()` — registering before is recommended
    *  so no early batch is missed. */
   onTicksBatch(handler: (payload: MT5TicksBatchPayload) => void): void {
-    this.register(c => c.on('OnTicksBatch', handler));
+    this.listen('OnTicksBatch', handler);
   }
 
   /** Subscribe to `OnMT5ConnectionStatus` callbacks. The server pushes one such
@@ -339,62 +339,62 @@ export class MT5V2SignalRClient extends RealtimeHubClient {
    *  May be called before or after `start()` — registering before `start()` is
    *  strongly recommended to avoid missing the initial post-handshake push. */
   onMT5ConnectionStatus(handler: (payload: MT5ConnectionStatusPayload) => void): void {
-    this.register(c => c.on('OnMT5ConnectionStatus', handler));
+    this.listen('OnMT5ConnectionStatus', handler);
   }
 
   /** `OnUser`: an account was added, changed, deleted, archived or restored. Pair with `subscribeToUsers()`. */
   onUser(handler: (payload: MT5UserUpdatePayload) => void): void {
-    this.register(c => c.on('OnUser', (p: MT5UserUpdatePayload) => handler(withKindName(p, USER_KIND_NAMES))));
+    this.listen<MT5UserUpdatePayload>('OnUser', handler, (p) => withKindName(p, USER_KIND_NAMES));
   }
 
   /** `OnDeal`: a deal was added, changed or deleted. Pair with `subscribeToDeals()`. */
   onDeal(handler: (payload: MT5DealUpdatePayload) => void): void {
-    this.register(c => c.on('OnDeal', (p: MT5DealUpdatePayload) => handler(withKindName(p, UPDATE_KIND_NAMES))));
+    this.listen<MT5DealUpdatePayload>('OnDeal', handler, (p) => withKindName(p, UPDATE_KIND_NAMES));
   }
 
   /** `OnDealClean`: all cached deals of one account were dropped. Pair with `subscribeToDeals()`. */
   onDealClean(handler: (payload: MT5CleanPayload) => void): void {
-    this.register(c => c.on('OnDealClean', handler));
+    this.listen('OnDealClean', handler);
   }
 
   /** `OnOrder`: an order was added, changed or deleted. Pair with `subscribeToOrders()`. */
   onOrder(handler: (payload: MT5OrderUpdatePayload) => void): void {
-    this.register(c => c.on('OnOrder', (p: MT5OrderUpdatePayload) => handler(withKindName(p, UPDATE_KIND_NAMES))));
+    this.listen<MT5OrderUpdatePayload>('OnOrder', handler, (p) => withKindName(p, UPDATE_KIND_NAMES));
   }
 
   /** `OnOrderClean`: all cached orders of one account were dropped. Pair with `subscribeToOrders()`. */
   onOrderClean(handler: (payload: MT5CleanPayload) => void): void {
-    this.register(c => c.on('OnOrderClean', handler));
+    this.listen('OnOrderClean', handler);
   }
 
   /** `OnOrderSync`: the trade server finished pushing the full order snapshot. Pair with `subscribeToOrders()`. */
   onOrderSync(handler: (payload: MT5SyncPayload) => void): void {
-    this.register(c => c.on('OnOrderSync', handler));
+    this.listen('OnOrderSync', handler);
   }
 
   /** `OnPosition`: a position was opened, changed or closed. Pair with `subscribeToPositions()`. */
   onPosition(handler: (payload: MT5PositionUpdatePayload) => void): void {
-    this.register(c => c.on('OnPosition', (p: MT5PositionUpdatePayload) => handler(withKindName(p, UPDATE_KIND_NAMES))));
+    this.listen<MT5PositionUpdatePayload>('OnPosition', handler, (p) => withKindName(p, UPDATE_KIND_NAMES));
   }
 
   /** `OnPositionClean`: all cached positions of one account were dropped. Pair with `subscribeToPositions()`. */
   onPositionClean(handler: (payload: MT5CleanPayload) => void): void {
-    this.register(c => c.on('OnPositionClean', handler));
+    this.listen('OnPositionClean', handler);
   }
 
   /** `OnPositionSync`: the trade server finished pushing the full position snapshot. Pair with `subscribeToPositions()`. */
   onPositionSync(handler: (payload: MT5SyncPayload) => void): void {
-    this.register(c => c.on('OnPositionSync', handler));
+    this.listen('OnPositionSync', handler);
   }
 
   /** `OnSymbol`: a symbol configuration was added, changed or deleted. Pair with `subscribeToSymbols()`. */
   onSymbol(handler: (payload: MT5SymbolUpdatePayload) => void): void {
-    this.register(c => c.on('OnSymbol', (p: MT5SymbolUpdatePayload) => handler(withKindName(p, UPDATE_KIND_NAMES))));
+    this.listen<MT5SymbolUpdatePayload>('OnSymbol', handler, (p) => withKindName(p, UPDATE_KIND_NAMES));
   }
 
   /** `OnSymbolSync`: the trade server finished pushing the full symbol snapshot. Pair with `subscribeToSymbols()`. */
   onSymbolSync(handler: (payload: MT5SyncPayload) => void): void {
-    this.register(c => c.on('OnSymbolSync', handler));
+    this.listen('OnSymbolSync', handler);
   }
 
   // * --- Tick subscription ------------------------------------------------------------
@@ -500,7 +500,7 @@ export class MT5V2SignalRClient extends RealtimeHubClient {
   /** Returns an `AsyncIterable<MT5TickPayload>`. When `symbol` is omitted, every
    *  symbol's ticks flow through. */
   streamTicks(symbol?: string): AsyncIterable<MT5TickPayload> {
-    return this.streamOf<MT5TickPayload>('StreamTicks', symbol !== undefined ? [symbol] : []);
+    return this.streamOf<MT5TickPayload>('StreamTicks', [symbol]);
   }
 
   /** Returns an `AsyncIterable<MT5MarginCallPayload>` backed by the server-side

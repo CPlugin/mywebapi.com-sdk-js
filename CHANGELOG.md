@@ -2,6 +2,39 @@
 
 All notable changes to `@mywebapi.com/sdk`. The package follows [semver](https://semver.org/); while it is at `0.x`, a minor release may contain breaking changes.
 
+## [0.8.0] - 2026-12-02
+
+Realtime parity: the MT4 hub client now offers every public subscription of the v2 hub, and the README lists what each platform streams.
+
+### Added
+
+- **MT4 push subscriptions**, each with its `unsubscribeFrom…` counterpart and replayed after a reconnect like the existing ones:
+  - `subscribeToAllTicks()` → `onTicks` (ticks of every symbol, batched by the server);
+  - `subscribeToTicksOHLC(periodSeconds = 60)` → `onTicksOHLC` (candles of every symbol that ticked; the period must be a whole number from 1 to 60, as the server requires, otherwise `MT4V2SignalRError` is thrown before any call);
+  - `subscribeToMarginUpdates()` → `onMarginUpdate`;
+  - `subscribeToOnlineUpdates()` → `onOnlineUpdate` (account online / offline);
+  - `subscribeToSymbols()` → `onSymbolUpdate`.
+- `streamAllTicks()` on the MT4 client.
+- New exported types: `TicksPayload`, `BidAskPayload`, `OhlcPayload`, `TicksOhlcPayload`, `MarginUpdatesPayload`, `OnlineUpdatePayload`, `OnlineUpdateType`. `OnlineUpdatePayload.type` and the enums inside `MarginUpdatesPayload` and `SymbolUpdatePayload` are delivered by name, like the other hub enums.
+- Example `examples/04-deals-and-positions.ts`: MT5 deals and positions as they happen, one line per event, clean stop on Ctrl-C.
+- README: a table of everything each platform can stream.
+
+### Fixed
+
+- **`streamTicks()` without a symbol failed on both hubs** ("Failed to invoke 'StreamTicks' due to an error on the server"), so streaming all MT5 symbols did not work. ASP.NET Core SignalR does not apply C# default parameter values: a hub method must receive every parameter. The SDK now sends every parameter positionally — `null` for an omitted symbol, `200` / `200` for the batch interval and size, `60` for the candle period — on the first call, on replay after a reconnect, and when a stream is reopened. One table in the shared client code holds those parameter lists.
+- A handler passed to an `on…` method no longer has its return value handed back to the SignalR client ("Result given for 'onticks' method but server is not expecting a result"); the SDK's callbacks always return nothing.
+
+### Changed
+
+- Examples read `CPLUGIN_WEBAPI_CLIENT_ID` and `CPLUGIN_WEBAPI_CLIENT_SECRET` (the names the guide uses) and pick the environment with `CPLUGIN_WEBAPI_ENV` (`staging` or `prod`, default `prod`) instead of `WEBAPI_BASE_URL`, `WEBAPI_AUTH_SERVER`, `WEBAPI_CLIENT_ID` and `WEBAPI_CLIENT_SECRET`. `.env.example` follows.
+- `examples/01-hello.ts` no longer reads `build` and `version` from the common settings: the type has no such fields.
+
+### Tests
+
+- `tests/signalr-mt4-parity.test.ts`: every new subscribe / unsubscribe pair, the OHLC range check, the new handlers and their enum names, and replay of all new subscriptions after a reconnect.
+- `tests/signalr-hub-args.test.ts`: exact argument arrays sent for `StreamTicks`, `SubscribeToTicksBatch` and `SubscribeToTicksOHLC`, on first call and after a reconnect, and handlers returning nothing.
+- `tests/signalr.test.ts` resets the stub connection before each test, so the "no connection yet" assertions no longer depend on which test file ran before.
+
 ## [0.7.1]
 
 ### Changed

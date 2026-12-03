@@ -49,6 +49,39 @@ export interface MT4TicksBatchPayload {
   ticks: TickPayload[];
 }
 
+/** Ticks of one or more symbols aggregated by the server over a fixed interval, oldest first. Never empty. */
+export interface TicksPayload {
+  ticks: TickPayload[];
+}
+
+/** Bid and ask price of one OHLC corner. Bid and ask are aggregated separately, so the pair may not come from the same tick. */
+export interface BidAskPayload {
+  bid: number;
+  ask: number;
+}
+
+/** One candle of a symbol, aggregated from the ticks of one sampling period. */
+export interface OhlcPayload {
+  symbol: string;
+  /** First tick of the period. */
+  open: BidAskPayload;
+  /** Highest bid and highest ask of the period, taken separately. */
+  maximum: BidAskPayload;
+  /** Lowest bid and lowest ask of the period, taken separately. */
+  minimum: BidAskPayload;
+  /** Last tick of the period. */
+  close: BidAskPayload;
+  /** ISO-8601 time of the last tick of the period. */
+  lastTime: string | null;
+  /** Number of ticks the candle was built from. */
+  volume: number;
+}
+
+/** Candles of every symbol that ticked during one sampling period. Never empty. */
+export interface TicksOhlcPayload {
+  ticks: OhlcPayload[];
+}
+
 // * --- Enum values -------------------------------------------------------------------
 // * Every enum field below is delivered by NAME. Older servers sent the number (declaration order);
 // *   the client accepts both and case-insensitive names, and exposes the canonical name. A value it
@@ -58,12 +91,19 @@ export type MarginControllingType = 'Percent' | 'Currency';
 export type MarginLevelType = 'Ok' | 'MarginCall' | 'StopOut';
 export type TradeCommand = 'Buy' | 'Sell' | 'BuyLimit' | 'SellLimit' | 'BuyStop' | 'SellStop' | 'Balance' | 'Credit';
 export type TradeMode = 'No' | 'Close' | 'Full';
+export type OnlineUpdateType = 'Add' | 'Delete' | 'Update' | 'ChangeGrp';
 
 const KIND_NAMES: readonly string[] = ['Added', 'Updated', 'Deleted'];
 const CONTROLLING_TYPE_NAMES: readonly MarginControllingType[] = ['Percent', 'Currency'];
 const LEVEL_TYPE_NAMES: readonly MarginLevelType[] = ['Ok', 'MarginCall', 'StopOut'];
 const TRADE_COMMAND_NAMES: readonly TradeCommand[] = ['Buy', 'Sell', 'BuyLimit', 'SellLimit', 'BuyStop', 'SellStop', 'Balance', 'Credit'];
 const TRADE_MODE_NAMES: readonly TradeMode[] = ['No', 'Close', 'Full'];
+const ONLINE_TYPE_NAMES: readonly OnlineUpdateType[] = ['Add', 'Delete', 'Update', 'ChangeGrp'];
+
+const marginEnumNames = <P extends object>(p: P): P =>
+  withEnumNames(p, { controllingType: CONTROLLING_TYPE_NAMES, levelType: LEVEL_TYPE_NAMES } as { [K in keyof P]?: readonly string[] });
+const symbolEnumNames = <P extends object>(p: P): P =>
+  withEnumNames(p, { kind: KIND_NAMES, tradeMode: TRADE_MODE_NAMES } as { [K in keyof P]?: readonly string[] });
 
 export interface MarginCallPayload {
   login: number;
@@ -145,6 +185,17 @@ export interface SymbolUpdatePayload {
   marginMaintenance: number;
 }
 
+/** Margin-level snapshots of several accounts, sent once per sampling period. */
+export interface MarginUpdatesPayload {
+  margins: MarginCallPayload[];
+}
+
+/** An account went online (`Add`) or offline (`Delete`). Arrives as a name; a number from an older server is accepted and turned into the name. */
+export interface OnlineUpdatePayload {
+  type: OnlineUpdateType;
+  login: number;
+}
+
 // * --- Options ---------------------------------------------------------------------
 // * MT4V2ClientOptions is a discriminated union (`{token}` vs `{clientId,…}`);
 // *   TypeScript forbids `interface extends` on union types, so we union the
@@ -197,7 +248,7 @@ export class MT4V2SignalRClient extends RealtimeHubClient {
    *  May be called before or after `start()` — registering before is recommended
    *  so no early server push is missed. */
   onTick(handler: (payload: TickPayload) => void): void {
-    this.register(c => c.on('OnTick', handler));
+    this.listen('OnTick', handler);
   }
 
   /** Subscribe to `OnTicksBatch` callbacks. Pair with `subscribeToTicksBatch(symbol)`.
@@ -206,7 +257,34 @@ export class MT4V2SignalRClient extends RealtimeHubClient {
    *  May be called before or after `start()` — registering before is recommended
    *  so no early batch is missed. */
   onTicksBatch(handler: (payload: MT4TicksBatchPayload) => void): void {
-    this.register(c => c.on('OnTicksBatch', handler));
+    this.listen('OnTicksBatch', handler);
+  }
+
+  /** Subscribe to `OnTicks` callbacks. Pair with `subscribeToAllTicks()`. Each event carries the ticks of every
+   *  symbol the server aggregated over one interval. */
+  onTicks(handler: (payload: TicksPayload) => void): void {
+    this.listen('OnTicks', handler);
+  }
+
+  /** Subscribe to `OnTicksOHLC` callbacks. Pair with `subscribeToTicksOHLC(periodSeconds)`. */
+  onTicksOHLC(handler: (payload: TicksOhlcPayload) => void): void {
+    this.listen('OnTicksOHLC', handler);
+  }
+
+  /** Subscribe to `OnMarginUpdate` callbacks. Pair with `subscribeToMarginUpdates()`. */
+  onMarginUpdate(handler: (payload: MarginUpdatesPayload) => void): void {
+    this.listen<MarginUpdatesPayload>('OnMarginUpdate', handler, (p) =>
+      p && Array.isArray(p.margins) ? { ...p, margins: p.margins.map(marginEnumNames) } : p);
+  }
+
+  /** Subscribe to `OnOnlineUpdate` callbacks. Pair with `subscribeToOnlineUpdates()`. */
+  onOnlineUpdate(handler: (payload: OnlineUpdatePayload) => void): void {
+    this.listen<OnlineUpdatePayload>('OnOnlineUpdate', handler, (p) => withEnumNames(p, { type: ONLINE_TYPE_NAMES }));
+  }
+
+  /** Subscribe to `OnSymbolUpdate` callbacks. Pair with `subscribeToSymbols()`. */
+  onSymbolUpdate(handler: (payload: SymbolUpdatePayload) => void): void {
+    this.listen('OnSymbolUpdate', handler, symbolEnumNames);
   }
 
   /** Subscribe to `OnMT4ConnectionStatus` callbacks. The server pushes one such
@@ -214,7 +292,7 @@ export class MT4V2SignalRClient extends RealtimeHubClient {
    *  May be called before or after `start()` — registering before `start()` is
    *  strongly recommended to avoid missing the initial post-handshake push. */
   onMT4ConnectionStatus(handler: (payload: ConnectionStatusPayload) => void): void {
-    this.register(c => c.on('OnMT4ConnectionStatus', handler));
+    this.listen('OnMT4ConnectionStatus', handler);
   }
 
   /** Subscribe the connection to a per-symbol tick stream. Server will push
@@ -246,6 +324,64 @@ export class MT4V2SignalRClient extends RealtimeHubClient {
     await this.unsubscribeFrom(`SubscribeToTicksBatch:${symbol}`, 'UnsubscribeFromTicksBatch', [symbol]);
   }
 
+  /** Subscribe the connection to the ticks of every symbol of the trade platform. The server batches them
+   *  and sends `OnTicks` events (see `onTicks`). Repeating the call changes nothing. The subscription is
+   *  replayed after a reconnect. */
+  async subscribeToAllTicks(): Promise<void> {
+    await this.subscribeTo('SubscribeToAllTicks', 'SubscribeToAllTicks');
+  }
+
+  /** Stop the all-symbol tick subscription. Per-symbol subscriptions stay in place. */
+  async unsubscribeFromAllTicks(): Promise<void> {
+    await this.unsubscribeFrom('SubscribeToAllTicks', 'UnsubscribeFromAllTicks');
+  }
+
+  /** Subscribe the connection to OHLC candles of every symbol that ticked, one `OnTicksOHLC` event per
+   *  `periodSeconds` (a whole number from 1 to 60, default 60; anything else throws `MT4V2SignalRError`
+   *  without calling the server). Repeating the call replaces the previous period. The subscription is
+   *  replayed after a reconnect. */
+  async subscribeToTicksOHLC(periodSeconds = 60): Promise<void> {
+    if (!Number.isInteger(periodSeconds) || periodSeconds < 1 || periodSeconds > 60)
+      throw new MT4V2SignalRError('periodSeconds must be a whole number from 1 to 60');
+    await this.subscribeTo('SubscribeToTicksOHLC', 'SubscribeToTicksOHLC', [periodSeconds]);
+  }
+
+  /** Stop the candle subscription started by `subscribeToTicksOHLC`. */
+  async unsubscribeFromTicksOHLC(): Promise<void> {
+    await this.unsubscribeFrom('SubscribeToTicksOHLC', 'UnsubscribeFromTicksOHLC');
+  }
+
+  /** Subscribe the connection to margin-level snapshots of accounts: one `OnMarginUpdate` event per
+   *  sampling period. Replayed after a reconnect. */
+  async subscribeToMarginUpdates(): Promise<void> {
+    await this.subscribeTo('SubscribeToMarginUpdates', 'SubscribeToMarginUpdates');
+  }
+
+  /** Stop the margin subscription started by `subscribeToMarginUpdates`. */
+  async unsubscribeFromMarginUpdates(): Promise<void> {
+    await this.unsubscribeFrom('SubscribeToMarginUpdates', 'UnsubscribeFromMarginUpdates');
+  }
+
+  /** Subscribe the connection to accounts going online or offline (`OnOnlineUpdate`). Replayed after a reconnect. */
+  async subscribeToOnlineUpdates(): Promise<void> {
+    await this.subscribeTo('SubscribeToOnlineUpdates', 'SubscribeToOnlineUpdates');
+  }
+
+  /** Stop the subscription started by `subscribeToOnlineUpdates`. */
+  async unsubscribeFromOnlineUpdates(): Promise<void> {
+    await this.unsubscribeFrom('SubscribeToOnlineUpdates', 'UnsubscribeFromOnlineUpdates');
+  }
+
+  /** Subscribe the connection to symbol configuration changes (`OnSymbolUpdate`). Replayed after a reconnect. */
+  async subscribeToSymbols(): Promise<void> {
+    await this.subscribeTo('SubscribeToSymbols', 'SubscribeToSymbols');
+  }
+
+  /** Stop the subscription started by `subscribeToSymbols`. */
+  async unsubscribeFromSymbols(): Promise<void> {
+    await this.unsubscribeFrom('SubscribeToSymbols', 'UnsubscribeFromSymbols');
+  }
+
   // * --- Stream-style helpers ----------------------------------------------------
   // * Each stream continues after a reconnect: the SDK invokes the stream method again on the
   // *   new connection and keeps yielding into the same iterator. It ends when the caller leaves
@@ -254,12 +390,16 @@ export class MT4V2SignalRClient extends RealtimeHubClient {
   /** Returns an `AsyncIterable<TickPayload>`. When `symbol` is omitted, every
    *  symbol's ticks flow through. */
   streamTicks(symbol?: string): AsyncIterable<TickPayload> {
-    return this.streamOf<TickPayload>('StreamTicks', symbol !== undefined ? [symbol] : []);
+    return this.streamOf<TickPayload>('StreamTicks', [symbol]);
+  }
+
+  /** Every tick of every symbol as an `AsyncIterable<TickPayload>` (the same feed as `streamTicks()` without a symbol). */
+  streamAllTicks(): AsyncIterable<TickPayload> {
+    return this.streamOf<TickPayload>('StreamAllTicks');
   }
 
   streamMarginCallUpdates(): AsyncIterable<MarginCallPayload> {
-    return this.streamOf<MarginCallPayload>('StreamMarginCallUpdates', [], (p) =>
-      withEnumNames(p, { controllingType: CONTROLLING_TYPE_NAMES, levelType: LEVEL_TYPE_NAMES }));
+    return this.streamOf<MarginCallPayload>('StreamMarginCallUpdates', [], marginEnumNames);
   }
 
   streamTrades(): AsyncIterable<TradeUpdatePayload> {
@@ -273,7 +413,6 @@ export class MT4V2SignalRClient extends RealtimeHubClient {
   }
 
   streamSymbolUpdates(): AsyncIterable<SymbolUpdatePayload> {
-    return this.streamOf<SymbolUpdatePayload>('StreamSymbolUpdates', [], (p) =>
-      withEnumNames(p, { kind: KIND_NAMES, tradeMode: TRADE_MODE_NAMES }));
+    return this.streamOf<SymbolUpdatePayload>('StreamSymbolUpdates', [], symbolEnumNames);
   }
 }

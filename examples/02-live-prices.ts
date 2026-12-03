@@ -17,10 +17,9 @@
 //   bun examples/02-live-prices.ts
 //
 // Required env vars (bun auto-loads .env in the project root):
-//   WEBAPI_BASE_URL       — API server base URL
-//   WEBAPI_AUTH_SERVER    — OAuth2 authority URL
-//   WEBAPI_CLIENT_ID      — OAuth2 client_id
-//   WEBAPI_CLIENT_SECRET  — OAuth2 client_secret
+//   CPLUGIN_WEBAPI_CLIENT_ID      — API key client ID
+//   CPLUGIN_WEBAPI_CLIENT_SECRET  — API key client secret
+//   CPLUGIN_WEBAPI_ENV            — staging or prod (default: prod)
 //
 // Optional:
 //   WEBAPI_TRADE_PLATFORM — trade platform GUID; auto-selected if you have exactly one,

@@ -1,7 +1,6 @@
 # SDK Examples — v2 Trading Terminal
 
-Three progressive examples showing how to use the `@mywebapi.com/sdk` SDK.
-Each builds on the previous one, adding a new capability.
+Four examples showing how to use the `@mywebapi.com/sdk` SDK: examples 01 to 03 build on each other, example 04 is a stand-alone MT5 realtime example.
 
 > **WARNING — Example 03 with `--live`**
 > Running `bun examples/03-trading-terminal.ts --live` places **real market orders**
@@ -17,8 +16,8 @@ Each builds on the previous one, adding a new capability.
 bun install
 ```
 
-`@microsoft/signalr` is a required runtime dependency for examples 02 and 03.
-It is installed automatically with the SDK and is available to examples 02 and 03.
+`@microsoft/signalr` is a required runtime dependency for examples 02, 03 and 04.
+It is installed automatically with the SDK.
 
 ---
 
@@ -28,8 +27,8 @@ You need **credentials only** — no manual platform lookup required.
 
 ```bash
 cp .env.example .env
-# Fill in WEBAPI_CLIENT_ID and WEBAPI_CLIENT_SECRET
-# Staging URLs are already set — no other changes needed
+# Fill in CPLUGIN_WEBAPI_CLIENT_ID and CPLUGIN_WEBAPI_CLIENT_SECRET
+# CPLUGIN_WEBAPI_ENV=staging is already set — no other changes needed
 bun examples/01-hello.ts
 ```
 
@@ -50,25 +49,9 @@ cp .env.example .env
 # then edit .env and fill in your credentials
 ```
 
-The template defaults to **staging** (the safe choice for development). Uncomment the prod block to target production.
+`CPLUGIN_WEBAPI_ENV` selects the environment: `staging` or `prod` (the default when the variable is not set). The template sets `staging`, the safe choice for development; change it to `prod` to target production.
 
 Your `.env` file is gitignored and will never be committed. `.env.example` is committed so others can copy it as a starting template.
-
-### Environment options
-
-**Staging (default, already uncommented):**
-
-```dotenv
-WEBAPI_BASE_URL=https://pre.mywebapi.com
-WEBAPI_AUTH_SERVER=https://pre.auth.cplugin.net
-```
-
-**Production (uncomment the block in `.env.example` to use):**
-
-```dotenv
-WEBAPI_BASE_URL=https://cloud.mywebapi.com
-WEBAPI_AUTH_SERVER=https://auth.cplugin.net
-```
 
 ### Required credentials
 
@@ -76,7 +59,7 @@ Create API keys (client ID and client secret) in the **Toolbox**:
 - **Staging:** https://pre.toolbox.cplugin.com
 - **Production:** https://toolbox.cplugin.com
 
-Fill in `WEBAPI_CLIENT_ID` and `WEBAPI_CLIENT_SECRET` with the credentials from the Toolbox. Both are required.
+Fill in `CPLUGIN_WEBAPI_CLIENT_ID` and `CPLUGIN_WEBAPI_CLIENT_SECRET` with the credentials from the Toolbox. Both are required.
 
 ### Optional variables
 
@@ -95,7 +78,7 @@ Calls three endpoints in order:
 
 - `GET /api/TradePlatforms` — resolves the active platform (auto-select if one, require explicit choice if many).
 - `ServerTime` — smoke-test that exercises the full auth + HTTP + envelope pipeline.
-- `CfgRequestCommon` — reads live broker metadata (server name, build, timezone).
+- `CfgRequestCommon` — reads live broker metadata (server name, owner, timezone).
 
 ```bash
 # Works with credentials only — platform is auto-selected if you have exactly one:
@@ -149,6 +132,18 @@ bun examples/03-trading-terminal.ts --live
 
 Only use `--live` on a demo/test MT4 server. The volume defaults to 10 internal units
 (0.1 lot). Override with `WEBAPI_VOLUME` if needed.
+
+---
+
+## Example 04 — MT5 deals and positions (`04-deals-and-positions.ts`)
+
+**What it shows:** Deals and positions of an MT5 trade platform as they happen, without polling — the pattern for keeping a CRM or a risk screen current.
+
+Subscribes to deal and position events and prints one line per event until Ctrl-C. The SDK reconnects and re-subscribes by itself; events during an outage are not replayed by the server, so the example prints a reminder at `onReconnected` where an application re-reads current state over REST. Use an MT5 trade platform (set `WEBAPI_TRADE_PLATFORM` if you have several).
+
+```bash
+bun examples/04-deals-and-positions.ts
+```
 
 ---
 

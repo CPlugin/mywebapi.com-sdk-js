@@ -2,7 +2,7 @@
 //
 // Exports three building blocks used by every example script:
 //   - requireEnv        — read a required env var or exit with a clear message
-//   - buildClientFromEnv — construct CPluginWebApiClient from the four standard env vars
+//   - buildClientFromEnv — construct CPluginWebApiClient from the standard env vars
 //   - resolveTradePlatform — pick the trade platform, auto-selecting when there is exactly one
 //
 // ! WEBAPI_TRADE_PLATFORM is OPTIONAL.
@@ -28,12 +28,11 @@ export function requireEnv(name: string): string {
     console.error(`Missing required environment variable: ${name}`);
     console.error('');
     console.error('Required variables:');
-    console.error('  WEBAPI_BASE_URL      — API server base URL');
-    console.error('  WEBAPI_AUTH_SERVER   — OAuth2 authority URL');
-    console.error('  WEBAPI_CLIENT_ID     — OAuth2 client_id');
-    console.error('  WEBAPI_CLIENT_SECRET — OAuth2 client_secret');
+    console.error('  CPLUGIN_WEBAPI_CLIENT_ID     — API key client ID (from the Toolbox)');
+    console.error('  CPLUGIN_WEBAPI_CLIENT_SECRET — API key client secret');
     console.error('');
     console.error('Optional:');
+    console.error('  CPLUGIN_WEBAPI_ENV    — staging or prod (default: prod)');
     console.error('  WEBAPI_TRADE_PLATFORM — trade platform GUID (auto-selected when you have exactly one)');
     process.exit(1);
   }
@@ -44,19 +43,16 @@ export function requireEnv(name: string): string {
 // buildClientFromEnv
 // ---------------------------------------------------------------------------
 
-// * Reads the four required credential env vars and returns a ready-to-use
-//   CPluginWebApiClient. The client caches the OAuth2 token internally and
+// * Reads the two credential env vars and returns a ready-to-use
+//   CPluginWebApiClient. CPLUGIN_WEBAPI_ENV picks the environment (`staging`,
+//   otherwise production). The client caches the OAuth2 token internally and
 //   refreshes it automatically — create one instance per process.
 export function buildClientFromEnv(): CPluginWebApiClient {
-  const apiBaseUrl   = requireEnv('WEBAPI_BASE_URL');
-  const authority    = requireEnv('WEBAPI_AUTH_SERVER');
-  const clientId     = requireEnv('WEBAPI_CLIENT_ID');
-  const clientSecret = requireEnv('WEBAPI_CLIENT_SECRET');
+  const clientId     = requireEnv('CPLUGIN_WEBAPI_CLIENT_ID');
+  const clientSecret = requireEnv('CPLUGIN_WEBAPI_CLIENT_SECRET');
 
   return new CPluginWebApiClient({
-    env: 'custom',
-    apiBaseUrl,
-    authority,
+    env: process.env['CPLUGIN_WEBAPI_ENV'] === 'staging' ? 'staging' : 'prod',
     clientId,
     clientSecret,
   });
