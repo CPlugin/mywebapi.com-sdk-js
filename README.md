@@ -2,7 +2,7 @@
 
 TypeScript client for the CPlugin WebAPI v2 — a management API for trading-platform servers.
 
-**Status:** Version `0.7.1`. The package keeps the generated REST catalog and typed MT4/MT5 realtime clients in one entry point; minor releases may introduce breaking changes while the package remains at `0.x`. Pin a version in production.
+**Status:** Version `0.8.0`. The package keeps the generated REST catalog and typed MT4/MT5 realtime clients in one entry point; minor releases may introduce breaking changes while the package remains at `0.x`. Pin a version in production.
 
 - **Auto-generated types** from the live OpenAPI spec — all endpoints, DTOs, and enums are exact and stay in sync with the server.
 - **Unified entry point** — `CPluginWebApiClient` with `mt4` and `mt5` namespaces; credentials and token management configured once at instantiation.
@@ -30,7 +30,7 @@ const mt5Positions = await client.mt5.getPositionRequestByGroupMask(tp, 'real\\*
 for (const p of mt5Positions) console.log(p.login, p.symbol, p.volume, p.profit);
 ```
 
-**Stream trades in real time** (SignalR hub; the MT4 hub streams trades, ticks, account and symbol changes and margin calls):
+**Stream trades in real time** (SignalR hub; see the table in [SignalR](#signalr-real-time-streams) for everything the MT4 and MT5 hubs stream):
 
 ```typescript
 const rt = client.realtime.mt4(tp);
@@ -404,9 +404,40 @@ for await (const tick of rt.streamTicks('EURUSD')) {
 await rt.stop();
 ```
 
-The `mt4` hub exposes ticks, batched ticks, trades, margin-call, user and symbol streams. The `mt5` hub exposes ticks, batched ticks, connection status, margin-call updates, and record events for users, deals, orders, positions and symbols.
+### What you can stream
 
-Enum values in hub payloads (`kind`, `cmd`, `tradeMode`, `controllingType`, `levelType`) arrive by name; numbers from older servers are accepted too and turned into the name, and a value the SDK does not know is passed through as a string.
+| What | MT4 (`client.realtime.mt4(tp)`) | MT5 (`client.realtime.mt5(tp)`) |
+|---|---|---|
+| Ticks of one symbol | `subscribeToTicks(symbol)` → `onTick`; `streamTicks(symbol)` | `subscribeToTicks(symbol)` → `onTick`; `streamTicks(symbol)` |
+| Ticks of every symbol | `subscribeToAllTicks()` → `onTicks` (batched by the server); `streamAllTicks()` / `streamTicks()` | `subscribeToAllTicks()` → `onTick`; `streamTicks()` |
+| Batched ticks of one symbol | `subscribeToTicksBatch(symbol)` → `onTicksBatch` | `subscribeToTicksBatch(symbol)` → `onTicksBatch` |
+| Candles (OHLC) of every symbol | `subscribeToTicksOHLC(periodSeconds)` → `onTicksOHLC` | — |
+| Margin levels | `subscribeToMarginUpdates()` → `onMarginUpdate`; `streamMarginCallUpdates()` | `streamMarginCallUpdates()` |
+| Accounts online / offline | `subscribeToOnlineUpdates()` → `onOnlineUpdate` | — |
+| Symbol changes | `subscribeToSymbols()` → `onSymbolUpdate`; `streamSymbolUpdates()` | `subscribeToSymbols()` → `onSymbol` |
+| Trades | `streamTrades()` | — (see deals, orders and positions) |
+| Account changes | `streamUserUpdates()` | `subscribeToUsers()` → `onUser` |
+| Deals | — | `subscribeToDeals()` → `onDeal`, `onDealClean` |
+| Orders | — | `subscribeToOrders()` → `onOrder`, `onOrderClean`, `onOrderSync` |
+| Positions | — | `subscribeToPositions()` → `onPosition`, `onPositionClean`, `onPositionSync` |
+| Connection status | `onMT4ConnectionStatus` | `onMT5ConnectionStatus` |
+
+Every `subscribeTo…` has an `unsubscribeFrom…` counterpart. Register the `on…` handlers before `start()`, then subscribe.
+
+**Deals and positions without polling** (MT5) — one line per event, no REST loop:
+
+```ts
+const rt = client.realtime.mt5(tp);
+rt.onDeal((d) => console.log('deal', d.kind, d.deal, d.login, d.symbol, d.volume));
+rt.onPosition((p) => console.log('position', p.kind, p.position, p.login, p.symbol, p.profit));
+await rt.start();
+await rt.subscribeToDeals();
+await rt.subscribeToPositions();
+```
+
+A full version with a clean Ctrl-C stop is in [`examples/04-deals-and-positions.ts`](examples/04-deals-and-positions.ts).
+
+Enum values in hub payloads (`kind`, `cmd`, `tradeMode`, `controllingType`, `levelType`, and `type` of `onOnlineUpdate`) arrive by name; numbers from older servers are accepted too and turned into the name, and a value the SDK does not know is passed through as a string.
 
 ### Reconnecting and resubscribing
 

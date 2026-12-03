@@ -92,6 +92,25 @@ export function withEnumNames<P extends object>(payload: P, fields: { [K in keyo
   return copy as P;
 }
 
+// * --- Hub method arguments ---------------------------------------------------------
+// * ASP.NET Core SignalR does not apply C# default parameter values: a hub method must be invoked with
+// *   every parameter, positionally. This table is the one place that knows the full parameter list of the
+// *   hub methods that have optional parameters; `hubArgs` pads a call with the server's defaults
+// *   (`null` for an optional symbol). Methods not listed here have no optional parameters.
+const HUB_DEFAULT_ARGS: Readonly<Record<string, readonly unknown[]>> = {
+  StreamTicks: [null],                     // symbol?
+  SubscribeToTicksBatch: [undefined, 200, 200], // symbol (required), intervalMs, maxBatchSize
+  SubscribeToTicksOHLC: [60],              // periodSeconds
+};
+
+/** The arguments to send for `method`: the given ones, with omitted optional parameters filled in and
+ *  an explicit `undefined` replaced by the parameter's default. */
+export function hubArgs(method: string, args: readonly unknown[]): unknown[] {
+  const defaults = HUB_DEFAULT_ARGS[method];
+  if (!defaults) return [...args];
+  return defaults.map((d, i) => (args[i] === undefined ? d : args[i]));
+}
+
 // * --- Resumable stream ------------------------------------------------------------
 
 interface StreamHost {
@@ -144,7 +163,7 @@ class ResumableStream<T> implements AsyncIterableIterator<T> {
 
     let result;
     try {
-      result = conn.stream<T>(this.method, ...this.args);
+      result = conn.stream<T>(this.method, ...hubArgs(this.method, this.args));
     } catch (e) {
       this.fail(e);
       return;
@@ -550,7 +569,7 @@ export abstract class RealtimeHubClient {
       const next = [...this.subscriptions].find(([key, rec]) => replayed.get(key) !== rec);
       if (!next || this.userStopped) return;
       replayed.set(next[0], next[1]);
-      await conn.invoke(next[1].method, ...next[1].args);
+      await conn.invoke(next[1].method, ...hubArgs(next[1].method, next[1].args));
     }
   }
 
@@ -558,6 +577,13 @@ export abstract class RealtimeHubClient {
 
   /** Attach a server-to-client handler. Applied immediately when the connection exists and to every
    *  connection `start()` builds later. */
+  /** Attach a user handler to a hub event. The registered callback returns nothing: SignalR sends a
+   *  callback's return value back to the server as a result, which the server does not expect. `map`
+   *  prepares the payload (enum names) before the handler sees it. */
+  protected listen<P>(event: string, handler: (payload: P) => unknown, map?: (payload: P) => P): void {
+    this.register(c => c.on(event, (payload: P) => { handler(map ? map(payload) : payload); }));
+  }
+
   protected register(fn: (conn: HubConnection) => void): void {
     this.handlers.push(fn);
     if (this.connection) fn(this.connection);
@@ -575,7 +601,7 @@ export abstract class RealtimeHubClient {
     if (!(keepFirst && previous)) this.subscriptions.set(key, { method, args });
     if (this.reconnecting) return;
     try {
-      await conn.invoke(method, ...args);
+      await conn.invoke(method, ...hubArgs(method, args));
     } catch (e) {
       if (previous) this.subscriptions.set(key, previous); else this.subscriptions.delete(key);
       throw e;
@@ -588,7 +614,7 @@ export abstract class RealtimeHubClient {
     this.subscriptions.delete(key);
     // * During an outage the server holds no subscription of the lost connection, so there is nothing to cancel.
     if (this.reconnecting) return;
-    await conn.invoke(method, ...args);
+    await conn.invoke(method, ...hubArgs(method, args));
   }
 
   /** A server stream as an `AsyncIterable` that keeps yielding across reconnects. The hub method is

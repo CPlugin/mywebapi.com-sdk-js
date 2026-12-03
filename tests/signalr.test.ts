@@ -3,7 +3,7 @@
 // (URL construction, token factory, stream invocation, async-iterator bridge),
 // not the underlying SignalR library.
 
-import { describe, expect, test } from 'bun:test';
+import { beforeEach, describe, expect, test } from 'bun:test';
 // ! SignalR is out of scope for the public SDK (B2). Import directly from the
 //   source module — index.ts does not re-export it until B6.
 import {
@@ -12,6 +12,10 @@ import {
 } from '../src/signalr';
 import { MT5V2SignalRClient } from '../src/signalr.mt5';
 import { type FakeStreamResult, FakeHubConnectionBuilder, fake } from './fake-signalr';
+
+// * The reset hook in fake-signalr is registered by the first file that imports it only; without this
+// *   a connection left by another file makes the "no connection yet" assertions fail in a full run.
+beforeEach(() => { fake.conn = null; fake.builder = null; });
 
 // * --- Constructor validation -------------------------------------------------
 
@@ -185,7 +189,7 @@ describe('MT4V2SignalRClient — streams', () => {
     expect(first).toEqual({ value: { symbol: 'EURUSD', bid: 1.1, ask: 1.2, lastTime: null }, done: false });
   });
 
-  test('streamTicks() with no symbol invokes server method with no args', async () => {
+  test('streamTicks() with no symbol sends a null symbol, the hub needs every parameter', async () => {
     const c = new MT4V2SignalRClient({
       baseUrl: 'http://localhost:5002',
       allowInsecureLoopback: true,
@@ -196,7 +200,7 @@ describe('MT4V2SignalRClient — streams', () => {
     // Trigger the subscription via asyncIterator
     c.streamTicks()[Symbol.asyncIterator]().next();
     const s = fake.conn!.streams.find(x => x.method === 'StreamTicks');
-    expect(s!.args).toEqual([]);
+    expect(s!.args).toEqual([null]);
   });
 
   test('streamMarginCallUpdates() / streamTrades() / streamUserUpdates() / streamSymbolUpdates() invoke matching methods', async () => {

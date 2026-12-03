@@ -10,16 +10,15 @@
 //   3. Call ServerTime — proves the token was acquired and the server responded
 //      via the v2 envelope.
 //   4. Call CfgRequestCommon — proves the manager connection is live and returns
-//      structured broker metadata (server name, build, timezone).
+//      structured broker metadata (server name, owner, timezone).
 //
 // Run:
 //   bun examples/01-hello.ts
 //
 // Required env vars (bun auto-loads .env in the project root):
-//   WEBAPI_BASE_URL      — e.g. https://pre.mywebapi.com
-//   WEBAPI_AUTH_SERVER   — e.g. https://pre.auth.cplugin.net
-//   WEBAPI_CLIENT_ID     — OAuth2 client_id
-//   WEBAPI_CLIENT_SECRET — OAuth2 client_secret
+//   CPLUGIN_WEBAPI_CLIENT_ID      — API key client ID
+//   CPLUGIN_WEBAPI_CLIENT_SECRET  — API key client secret
+//   CPLUGIN_WEBAPI_ENV            — staging or prod (default: prod)
 //
 // Optional:
 //   WEBAPI_TRADE_PLATFORM — trade platform GUID; auto-selected if you have exactly one,
@@ -39,7 +38,7 @@ const client = buildClientFromEnv();
 // ---------------------------------------------------------------------------
 async function main(): Promise<void> {
   console.log('=== WebAPI v2 SDK — Example 01: Hello ===\n');
-  console.log(`API base : ${process.env['WEBAPI_BASE_URL'] ?? ''}`);
+  console.log(`Environment : ${process.env['CPLUGIN_WEBAPI_ENV'] === 'staging' ? 'staging' : 'prod'}`);
   console.log('');
 
   // * --- Platform discovery --------------------------------------------------
@@ -74,15 +73,13 @@ async function main(): Promise<void> {
 
   // * --- Step 2: CfgRequestCommon --------------------------------------------
   // Returns broker metadata from the live manager connection (not pump cache).
-  // Fields: name (server name), owner (broker name), build, version, timeZone.
+  // Fields: name (server name), owner (broker name), timeZone.
   console.log('\n--- CfgRequestCommon ---');
   try {
     const common = await client.mt4.getCfgRequestCommon(tp);
     // * `common` is typed as MT4Common — access fields directly, no envelope unwrap needed.
     console.log(`Server name  : ${common?.name     ?? '(none)'}`);
     console.log(`Owner        : ${common?.owner    ?? '(none)'}`);
-    console.log(`Build        : ${common?.build    ?? '?'}`);
-    console.log(`Version      : ${common?.version  ?? '?'}`);
     console.log(`Time zone    : UTC${(common?.timeZone ?? 0) >= 0 ? '+' : ''}${common?.timeZone ?? 0}`);
   } catch (err) {
     if (err instanceof ApiError) {
