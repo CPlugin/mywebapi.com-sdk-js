@@ -53,7 +53,7 @@ export interface TradePlatform {
 // ---------------------------------------------------------------------------
 // Generated per-tag endpoint modules — MT4
 // ---------------------------------------------------------------------------
-import * as mt4Authentication from './generated/mt4-v2-authentication';
+import * as mt4AccountPasswords from './generated/mt4-v2-account-passwords';
 import * as mt4BackupDestructive from './generated/mt4-v2-backup-destructive';
 import * as mt4Backup from './generated/mt4-v2-backup';
 import * as mt4Common from './generated/mt4-v2-common';
@@ -87,6 +87,7 @@ import * as mt4SidecarExternalCommand from './generated/mt4-v2-sidecar-externalc
 // ---------------------------------------------------------------------------
 import * as mt5Common from './generated/mt5-v2-common';
 import * as mt5Communications from './generated/mt5-v2-communications';
+import * as mt5Config from './generated/mt5-v2-config';
 import * as mt5Configuration from './generated/mt5-v2-configuration';
 import * as mt5Clients from './generated/mt5-v2-clients';
 import * as mt5Dealer from './generated/mt5-v2-dealer';
@@ -185,7 +186,7 @@ type CleanNamespace<M, P extends string> = {
 // ---------------------------------------------------------------------------
 
 type MT4Namespace = CleanNamespace<
-  BoundModule<typeof mt4Authentication> &
+  BoundModule<typeof mt4AccountPasswords> &
   BoundModule<typeof mt4BackupDestructive> &
   BoundModule<typeof mt4Backup> &
   BoundModule<typeof mt4Common> &
@@ -215,6 +216,7 @@ type MT4Namespace = CleanNamespace<
 type MT5Namespace = CleanNamespace<
   BoundModule<typeof mt5Common> &
   BoundModule<typeof mt5Communications> &
+  BoundModule<typeof mt5Config> &
   BoundModule<typeof mt5Configuration> &
   BoundModule<typeof mt5Clients> &
   BoundModule<typeof mt5Dealer> &
@@ -252,6 +254,9 @@ type MT5Namespace = CleanNamespace<
 //   type unwrapped through UnwrapEnvelope TWICE — once for the orval outer
 //   envelope ({ data: XxxApiResponse; status; headers }) and once for our v2
 //   inner envelope (XxxApiResponse = { data?: <payload>; error?; meta? }).
+//   The optionality (`undefined`) is dropped and the payload is promised non-null,
+//   except where the action's payload type is itself nullable: today only
+//   `ExternalCommandJSON`, whose plugin may answer nothing or JSON `null`.
 //   For void/primitive results the second application is a no-op because a
 //   primitive does not extend { data? }, so UnwrapEnvelope returns it as-is.
 type BoundModule<M> = {
@@ -388,7 +393,7 @@ export class CPluginWebApiClient {
     //   Pass the platform suffix so bind() strips it from the 3 cross-platform
     //   method names that orval suffixed for global uniqueness.
     this.mt4 = {
-      ...bind(mt4Authentication, this.base, 'MT4'),
+      ...bind(mt4AccountPasswords, this.base, 'MT4'),
       ...bind(mt4BackupDestructive, this.base, 'MT4'),
       ...bind(mt4Backup, this.base, 'MT4'),
       ...bind(mt4Common, this.base, 'MT4'),
@@ -417,6 +422,7 @@ export class CPluginWebApiClient {
     this.mt5 = {
       ...bind(mt5Common, this.base, 'MT5'),
       ...bind(mt5Communications, this.base, 'MT5'),
+      ...bind(mt5Config, this.base, 'MT5'),
       ...bind(mt5Configuration, this.base, 'MT5'),
       ...bind(mt5Clients, this.base, 'MT5'),
       ...bind(mt5Dealer, this.base, 'MT5'),
@@ -455,8 +461,8 @@ export class CPluginWebApiClient {
     };
   }
 
-  // * Run a generated paged endpoint and surface { items, paging } by reading
-  // Metadata is carried on the array payload, so concurrent paged calls remain isolated.
+  // * Run a generated paged endpoint and surface { items, paging }.
+  //   Metadata is carried on the array payload, so concurrent paged calls remain isolated.
   async paged<T>(call: () => Promise<T[]>): Promise<PagedResult<T>> {
     const items = await call();
     return {

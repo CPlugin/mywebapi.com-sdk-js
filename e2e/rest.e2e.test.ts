@@ -161,4 +161,19 @@ describe.skipIf(!E2E_ENABLED)('REST e2e', () => {
     //   We assert it is either a non-empty string or undefined (not null).
     expect(apiErr.activityId === undefined || typeof apiErr.activityId === 'string').toBe(true);
   });
+
+  // -------------------------------------------------------------------------
+  // * MT5 config module — the "MT5 v2 :: Config" operations
+  //
+  //   These two methods come from the second-config module, which must be
+  //   bound on client.mt5 like every other generated tag module.
+  // -------------------------------------------------------------------------
+
+  test('getGroupRequestArrayMask and getSymbolRequestArrayMask answer arrays', async () => {
+    const groups = await withTimeout(client.mt5.getGroupRequestArrayMask(tp, '*'), 15_000, 'getGroupRequestArrayMask');
+    const symbols = await withTimeout(client.mt5.getSymbolRequestArrayMask(tp, '*'), 15_000, 'getSymbolRequestArrayMask');
+
+    expect(Array.isArray(groups)).toBe(true);
+    expect(Array.isArray(symbols)).toBe(true);
+  });
 });

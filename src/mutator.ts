@@ -3,6 +3,7 @@
 // Every request carries its RequestContext explicitly. There is no process-global
 // mutable fallback, so browser calls from multiple client instances remain isolated.
 
+import type { JsonNodeApiResponse } from './generated/model/jsonNodeApiResponse';
 import { ApiError, codeForHttpStatus, parseRequestOutcome, type ApiEnvelope, type ApiErrorDetails, type ApiMeta } from './errors';
 import { contextFromOptions, requestContext, responseMeta, type RequestContext } from './mutator.context';
 import { withRetry } from './retry';
@@ -15,7 +16,22 @@ import {
   type RequestOptions,
 } from './request-timeout';
 
-export type UnwrapEnvelope<T> = T extends { data?: infer D } ? NonNullable<D> : T;
+// * Exact type identity — a structural match would let other envelope types through,
+//   because every `*ApiResponse` shares the same optional fields.
+type IsExactly<X, Y> = (<T>() => T extends X ? 1 : 2) extends (<T>() => T extends Y ? 1 : 2) ? true : false;
+
+// * Drops the `undefined` that the optional `data?` adds, and otherwise promises a
+//   payload. The document marks `data` nullable on every `*ApiResponse`, but the
+//   server answers `data: null` on success only where the action's payload type is
+//   itself nullable — currently the single `ExternalCommandJSON` operation, whose
+//   plugin may answer nothing or JSON `null`. Keeping `null` in every method's type
+//   would make callers check a condition the other operations never produce, so it
+//   is limited to that envelope.
+export type UnwrapEnvelope<T> = T extends { data?: infer D }
+  ? IsExactly<T, JsonNodeApiResponse> extends true
+    ? Exclude<D, undefined>
+    : NonNullable<D>
+  : T;
 
 type ResponseConsumer<T> = (response: Response, signal: AbortSignal) => Promise<T>;
 
@@ -86,33 +102,74 @@ export async function authenticatedFetch<T>(
   });
 }
 
+// * Keys that make a JSON object a v2 envelope. A body without any of them is not
+//   an envelope: HTTP 400 ValidationProblemDetails and proxy error pages are
+//   rejected instead of being read as a successful `data: null` answer.
+const ENVELOPE_KEYS = ['data', 'error', 'meta'] as const;
+
+function isEnvelope(value: unknown): value is ApiEnvelope<unknown> {
+  return typeof value === 'object' && value !== null
+    && ENVELOPE_KEYS.some((key) => key in value);
+}
+
+// * Mirrors the Python SDK's `_problem_message`: prefer the ProblemDetails fields, then a
+//   short quoted preview of the body. The status itself is never lost.
+function problemMessage(status: number, payload: unknown, text: string): string {
+  if (payload !== null && typeof payload === 'object') {
+    const body = payload as { title?: unknown; detail?: unknown; errors?: unknown };
+    const title = typeof body.title === 'string' && body.title.length > 0
+      ? body.title
+      : typeof body.detail === 'string' && body.detail.length > 0
+        ? body.detail
+        : undefined;
+    const errors = body.errors;
+    if (errors !== null && typeof errors === 'object' && Object.keys(errors).length > 0) {
+      const details = Object.entries(errors as Record<string, unknown>)
+        .map(([field, value]) => `${field}: ${Array.isArray(value) ? value.map(String).join(', ') : String(value)}`)
+        .join('; ');
+      return `HTTP ${status}: ${title ?? 'validation failed'} — ${details}`;
+    }
+    if (title !== undefined) return `HTTP ${status}: ${title}`;
+  }
+  const preview = text.slice(0, 200).replace(/[\r\n]+/g, ' ').trim();
+  return preview.length > 0 ? `HTTP ${status}: '${preview}'` : `HTTP ${status}: empty response body`;
+}
+
 export async function customFetch<T>(url: string, options: RequestOptions): Promise<T> {
   const ctx = contextFromOptions(options);
   return authenticatedFetch(ctx, url, options, async (response) => {
     const details = errorDetails(response);
+    const text = await response.text();
+    let payload: unknown;
+    try {
+      payload = JSON.parse(text) as unknown;
+    } catch {
+      payload = undefined;
+    }
+    const envelope = isEnvelope(payload) ? payload : undefined;
+
     if (!response.ok) {
-      const text = await response.text();
-      try {
-        const env = JSON.parse(text) as ApiEnvelope<T>;
-        if (env.error != null) throw new ApiError(env.error, env.meta, response.status, details);
-        throw new ApiError(
-          { code: codeForHttpStatus(response.status), message: 'HTTP ' + response.status },
-          env.meta ?? null,
-          response.status,
-          details,
-        );
-      } catch (error) {
-        if (error instanceof ApiError) throw error;
-        throw new ApiError(
-          { code: codeForHttpStatus(response.status), message: 'HTTP ' + response.status },
-          null,
-          response.status,
-          details,
-        );
-      }
+      // * The server's own code wins over a status-derived one: it is more specific, and its
+      //   meta carries the activity id even when a gateway changed the status.
+      if (envelope?.error != null) throw new ApiError(envelope.error, envelope.meta, response.status, details);
+      throw new ApiError(
+        { code: codeForHttpStatus(response.status), message: problemMessage(response.status, payload, text) },
+        envelope?.meta ?? null,
+        response.status,
+        details,
+      );
     }
 
-    const envelope = (await response.json()) as ApiEnvelope<T>;
+    if (envelope === undefined) {
+      const preview = text.slice(0, 200).replace(/[\r\n]+/g, ' ');
+      throw new ApiError(
+        { code: 'InvalidResponse', message: `HTTP ${response.status}: unparseable response body — '${preview}'` },
+        null,
+        response.status,
+        details,
+      );
+    }
+
     if (envelope.error != null) throw new ApiError(envelope.error, envelope.meta, response.status, details);
     return attachResponseMeta(envelope.data as T, envelope.meta);
   });

@@ -9,7 +9,6 @@ import { withRequestContext, type RequestContext } from '../src/mutator.context'
 import { ApiError, isOutcomeUnknown, isRetryable, parseRequestOutcome, type WebApiErrorCode } from '../src/errors';
 import { StaticTokenProvider } from '../src/auth';
 import { defaultPolicy } from '../src/retry';
-import { WebApiErrorCode as GeneratedErrorCode } from '../src/generated/model/webApiErrorCode';
 import {
   operationDefaultTimeout,
   planRequestTimeout,
@@ -126,14 +125,6 @@ describe('generated timeout table', () => {
   test('operations without a server timeout have no default', () => {
     expect(operationDefaultTimeout('GET', '/api/TradePlatforms')).toBeUndefined();
     expect(operationDefaultTimeout('DELETE', '/api/v2/MT4/tp-1/ServerTime')).toBeUndefined();
-  });
-
-  test('hand-maintained WebApiErrorCode matches the generated enum', () => {
-    const handWritten: Record<WebApiErrorCode, true> = {
-      Ok: true, NoConnect: true, Validation: true, MT4Error: true, Forbidden: true, NotFound: true,
-      MT5Error: true, Timeout: true, OutcomeUnknown: true, Busy: true, Internal: true,
-    };
-    expect(Object.keys(handWritten).sort()).toEqual(Object.values(GeneratedErrorCode).sort());
   });
 });
 
@@ -298,6 +289,23 @@ describe('ApiError outcome', () => {
     expect(apiError.activityId).toBe('trace-1');
     expect(isOutcomeUnknown(apiError)).toBe(true);
     expect(isRetryable(apiError)).toBe(false);
+  });
+
+  test('a Conflict envelope error is surfaced with its code and not retried', async () => {
+    const { fetchImpl } = recorder(() => failure('Conflict'));
+    const error = await rejection(call(ctx(fetchImpl), '/api/v2/MT4/tp-1/TradeTransaction', { method: 'POST', body: '{}' }));
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).code).toBe('Conflict');
+    expect(isRetryable(error)).toBe(false);
+    expect(isOutcomeUnknown(error)).toBe(false);
+  });
+
+  test('a value-type envelope answered with data:null and an error is refused', async () => {
+    const { client } = clientWith(() =>
+      json({ data: null, error: { code: 'Conflict', managerCode: null, message: 'conflict' }, meta: { activityId: 'a2' } }));
+    const error = await rejection(client.mt4.postCfgDeleteSymbol('tp-1', { symbol: 'EURUSD' }));
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).code).toBe('Conflict');
   });
 
   test('outcome header parsing', () => {

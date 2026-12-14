@@ -2,6 +2,29 @@
 
 All notable changes to `@mywebapi.com/sdk`. The package follows [semver](https://semver.org/); while it is at `0.x`, a minor release may contain breaking changes.
 
+## [0.9.0] - 2026-12-14
+
+Regenerated from the WebAPI v2 document of 14.12.2026 (main x64 and the MT4 x86 companion host, 455 operations).
+
+### Changed
+
+- **Breaking:** the 28 `CfgDelete*`, `CfgShift*` and `CfgUpdate*` operations identify the entry by its own fields instead of a `{pos}` path position. The generated method names lose the `Pos` suffix (`postCfgShiftAccessPos` becomes `postCfgShiftAccess`), and those fields are sent as query parameters (the `params` argument) instead of the URL path.
+- **Breaking:** 44 query parameters are now required, as the server has always required them: calls without them were refused (HTTP 400 model-binding or a Validation envelope). Generated methods take a mandatory `params` argument for the affected operations — for example `getSettingGet` (`section`, `key`), `getGeoResolve` (`address`), `getLoggerServerRequest` and the reports reads (`from`, `to`), `getSymbolInfoGet` and `getTradesGetBySymbol` (`symbol`), and the `CfgDelete*`/`CfgShift*`/`CfgUpdate*` identity fields.
+- `MT5TickV2` is renamed `MT5MarketTickShort`; its JSON fields and their types are unchanged.
+- The five MT5 colour fields — `MT5Symbol.color` and `.colorBackground`, `MT5User.color`, `MT5UserAddRequest.color`, `MT5UserUpdate.color` — are documented as `int64`. They stay `number` in TypeScript, and values above the 32-bit range are now part of the contract.
+- `ApiError.code` and `WebApiErrorCode` include `Conflict` — the request's identity matches more than one row. Nothing was changed; narrow the identity and repeat.
+- Mail reads (`MT4MailBox`) gain `bodyState` (`Mt4BodyState`: `NotReported`, `NotIncluded`, `Available`, `Malformed`) and `reportedBodyByteLength` (`number | null`). `bodyState` distinguishes a genuinely empty body from one that exists but was not part of the record; both fields are optional.
+- `postExternalCommandJSON` resolves to `JsonNode | null`: an empty plugin answer and a JSON `null` answer are successful calls with no payload, not an error. Every other generated method still promises a payload — the shared envelope marks `data` nullable, but only this operation answers `null` on success.
+
+### Removed
+
+- **Breaking:** the MT5 `SelectedShift` operation and its `MT5SelectedShiftRequest` model are removed, so the generated `postSelectedShift` method no longer exists.
+
+### Fixed
+
+- `client.mt5.getGroupRequestArrayMask` and `client.mt5.getSymbolRequestArrayMask` are now bound on the client namespace; the generated module was never wired in. A test now fails when an operation from the document is not reachable through the client.
+- **Transport failures keep a stable code.** A non-2xx answer that carries no v2 envelope maps 400/422 to `Validation` (previously `Internal`), 401/403 to `Forbidden`, 404 to `NotFound` and anything else to `Internal`; `description` keeps the ProblemDetails title and field errors, and the envelope metadata (including `meta.activityId`) survives when the body has one. A v2 envelope in the body still wins: its `error.code` and `message` are reported as sent. A 2xx answer whose body is not the envelope is the new client-side code `InvalidResponse` — a proxy page no longer looks like an empty success. Aligned with the Python SDK.
+
 ## [0.8.0] - 2026-12-02
 
 Realtime parity: the MT4 hub client now offers every public subscription of the v2 hub, and the README lists what each platform streams.

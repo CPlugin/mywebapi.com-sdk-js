@@ -2,7 +2,7 @@
 
 TypeScript client for the CPlugin WebAPI v2 — a management API for trading-platform servers.
 
-**Status:** Version `0.8.0`. The package keeps the generated REST catalog and typed MT4/MT5 realtime clients in one entry point; minor releases may introduce breaking changes while the package remains at `0.x`. Pin a version in production.
+**Status:** Version `0.9.0`. The package keeps the generated REST catalog and typed MT4/MT5 realtime clients in one entry point; minor releases may introduce breaking changes while the package remains at `0.x`. Pin a version in production.
 
 - **Auto-generated types** from the live OpenAPI spec — all endpoints, DTOs, and enums are exact and stay in sync with the server.
 - **Unified entry point** — `CPluginWebApiClient` with `mt4` and `mt5` namespaces; credentials and token management configured once at instantiation.
@@ -297,6 +297,8 @@ const client = new CPluginWebApiClient({
 ## Error handling
 
 `ApiError` is thrown for any API-level failure. It carries `code`, `description`, and `activityId` for diagnostics and correlation.
+
+A failure that never reaches the envelope is still an `ApiError`: HTTP 400/422 (for example an ASP.NET model-binding problem) maps to `Validation`, 401/403 to `Forbidden`, 404 to `NotFound`, anything else to `Internal`, and `description` keeps the ProblemDetails title and field errors. A v2 envelope in the body wins over the status: its `error.code`, `error.message` and `meta.activityId` are what the caller sees. A 2xx answer whose body is not the envelope (a proxy page, a misrouted host) is the client-side code `InvalidResponse`.
 
 ```typescript
 import { ApiError } from '@mywebapi.com/sdk';
