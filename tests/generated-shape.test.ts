@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { CPluginWebApiClient } from '../src/client';
 import { MT5SubscriptionAction } from '../src/generated/model/mT5SubscriptionAction';
 import { MT5SubscriptionStatus } from '../src/generated/model/mT5SubscriptionStatus';
 
@@ -23,6 +24,57 @@ describe('orval generated output', () => {
     expect(readdirSync(GEN).length).toBeGreaterThan(1);
   });
 
+  test('every operation in the spec is bound on the client namespace', () => {
+    // * The spec is the single source of truth for the surface: one generated
+    //   function per operation, and every one of them reachable through the
+    //   client. A module generated under a second tag (for example
+    //   "MT5 v2 :: Config") is easy to forget in the namespace wiring.
+    const spec = JSON.parse(
+      readFileSync(join(import.meta.dir, '..', 'spec', 'v2.json'), 'utf8'),
+    ) as { paths: Record<string, Record<string, unknown>> };
+    const OPERATION_VERBS: Record<string, true> = {
+      get: true, post: true, put: true, patch: true, delete: true,
+    };
+    let operations = 0;
+    for (const item of Object.values(spec.paths)) {
+      for (const verb of Object.keys(item)) if (OPERATION_VERBS[verb]) operations += 1;
+    }
+
+    // * Generated modules export a URL builder next to each operation; both are
+    //   bound, so the pairing itself is checked, not just the count.
+    const generatedMt4: string[] = [];
+    const generatedMt5: string[] = [];
+    let generatedOperations = 0;
+    for (const file of collectTs(GEN).filter((f) => !f.includes(join(GEN, 'model')))) {
+      const names = [...readFileSync(file, 'utf8').matchAll(/^export const (\w+) = async/gm)].map((m) => m[1]!);
+      const platform = file.includes(`${join(GEN, 'mt5-')}`) ? generatedMt5 : generatedMt4;
+      for (const name of names) {
+        generatedOperations += 1;
+        platform.push(name.endsWith('MT5') || name.endsWith('MT4') ? name.slice(0, -3) : name);
+      }
+    }
+    expect(generatedOperations).toBe(operations);
+
+    const client = new CPluginWebApiClient({
+      env: 'custom',
+      apiBaseUrl: 'https://api.example.test',
+      authority: 'https://identity.example.test',
+      clientId: 'fixture-client',
+      clientSecret: 'fixture-secret',
+    });
+    const bound = (ns: object) => Object.entries(ns)
+      .map(([name, value]) => [name, value] as const)
+      .filter(([, value]) => typeof value === 'function')
+      .map(([name]) => name)
+      .filter((name) => !(name.startsWith('get') && name.endsWith('Url')));
+
+    // * A duplicate would silently shadow another operation in the same namespace.
+    const mt4 = bound(client.mt4);
+    const mt5 = bound(client.mt5);
+    expect(mt4.sort()).toEqual(generatedMt4.sort());
+    expect(mt5.sort()).toEqual(generatedMt5.sort());
+  });
+
   test('every generated source routes through customFetch, never axios/ky', () => {
     const all = collectTs(GEN);
     expect(all.length).toBeGreaterThan(0);
@@ -35,20 +87,6 @@ describe('orval generated output', () => {
   test('carries OpenAPI summaries as JSDoc (Get server time)', () => {
     const blob = collectTs(GEN).map((f) => readFileSync(f, 'utf8')).join('\n');
     expect(blob).toContain('Get server time');
-  });
-
-  test('generated surface has at least 456 endpoint functions (spec drift guard)', () => {
-    // * Count exported async arrow functions in non-model files.
-    //   Matches orval's output pattern: `export const <camelName> = async`.
-    //   Model files (in the model/ subdirectory) export types only, so they
-    //   are excluded from the count.
-    const endpointFiles = collectTs(GEN).filter((f) => !f.includes(`${join(GEN, 'model')}`));
-    const blob = endpointFiles.map((f) => readFileSync(f, 'utf8')).join('\n');
-    const matches = blob.match(/^export const [a-z][A-Za-z0-9]+ = async/gm) ?? [];
-    const count = matches.length;
-    // * Log the actual count so CI output makes drift visible.
-    console.log(`Generated endpoint function count: ${count}`);
-    expect(count).toBeGreaterThanOrEqual(456);
   });
 
   test('subscription status and action are name-based enums', () => {

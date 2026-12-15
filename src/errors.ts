@@ -4,33 +4,26 @@
 // non-null `error` field. `ApiError` is thrown by the transport when that
 // happens so callers do not have to branch on the envelope manually.
 
+import type { WebApiErrorCode as GeneratedWebApiErrorCode } from './generated/model/webApiErrorCode';
+
 // ---------------------------------------------------------------------------
 // V2 envelope types (new — used by orval-generated transport + CPluginWebApiClient)
 // ---------------------------------------------------------------------------
 
-// * Mirrors the spec enum exactly (includes MT5Error for the v2 surface).
-//   tests/errors.test.ts fails when it drifts from the generated WebApiErrorCode.
 /**
- * Envelope error codes.
+ * Envelope error codes, taken from the generated v2 contract — the single
+ * definition of the set. This module re-exports the type for the public surface.
  *
  * - `Timeout` — a read did not finish within the request timeout; nothing was changed, safe to repeat.
  * - `OutcomeUnknown` — a trade or change did not finish within the request timeout and may still be
  *   applied by the server; also returned while a request with the same `Idempotency-Key` is still
  *   running. Never repeat blindly: repeat with the same `Idempotency-Key`, or check the result first.
  * - `Busy` — refused before it was sent to the trading server; nothing was executed, safe to repeat.
+ *
+ * `InvalidResponse` is client-side: a 2xx answer whose body is not the v2 envelope (a proxy
+ * page or a misrouted host answered instead of the API). It cannot be produced by the server.
  */
-export type WebApiErrorCode =
-  | 'Ok'
-  | 'NoConnect'
-  | 'Validation'
-  | 'MT4Error'
-  | 'Forbidden'
-  | 'NotFound'
-  | 'MT5Error'
-  | 'Timeout'
-  | 'OutcomeUnknown'
-  | 'Busy'
-  | 'Internal';
+export type WebApiErrorCode = GeneratedWebApiErrorCode | 'InvalidResponse';
 
 /**
  * Value of the `X-Request-Outcome` response header — set when the caller did not get the result:
@@ -86,6 +79,10 @@ export interface ApiEnvelope<T> {
 }
 
 export function codeForHttpStatus(status: number): Exclude<WebApiErrorCode, 'Ok'> {
+  // * Mirrors the Python SDK's `_code_for_status`: a non-2xx answer that carries no v2
+  //   envelope still gets the closest stable code, and 400/422 model-binding problems are
+  //   Validation rather than Internal.
+  if (status === 400 || status === 422) return 'Validation';
   if (status === 401 || status === 403) return 'Forbidden';
   if (status === 404) return 'NotFound';
   return 'Internal';

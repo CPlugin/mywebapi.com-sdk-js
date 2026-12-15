@@ -100,7 +100,7 @@ describe('v2 groups added in 0.5.0 — typed payloads round-trip', () => {
   test('MT5 communications: getLoggerServerRequest', async () => {
     const seen: { url?: string; method?: string } = {};
     const client = clientFor([{ code: 1, message: 'ready', source: 'server' }], seen);
-    const result = await client.mt5.getLoggerServerRequest(TP);
+    const result = await client.mt5.getLoggerServerRequest(TP, { from: 0, to: 1_700_000_000 });
     expect(seen.url).toContain(`/api/v2/MT5/${TP}/LoggerServerRequest`);
     expect(result[0]?.message).toBe('ready');
     expect(result[0]?.source).toBe('server');
