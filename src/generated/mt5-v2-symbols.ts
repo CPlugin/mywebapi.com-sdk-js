@@ -83,7 +83,7 @@ export const getPatchSymbolRecordSymbolUrl = (tradePlatform: string,
  * an explicit `null` and a value of the wrong type are refused as validation errors —
  * a mistyped key never becomes a silent no-op. Returns the updated record.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Partially update a symbol
  */
 export const patchSymbolRecordSymbol = async (tradePlatform: string,
@@ -151,7 +151,7 @@ export const getPostSymbolUpdateSymbolUrl = (tradePlatform: string,
  *             answered with the trade server's error code instead of a record.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update a symbol
  */
 export const postSymbolUpdateSymbol = async (tradePlatform: string,

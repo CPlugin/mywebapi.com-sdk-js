@@ -9,16 +9,13 @@
  * Every call that reaches an operation answers HTTP 200 with the envelope `{ data, error, meta }`: on success `data` carries the payload and `error` is null, on failure `data` is null and `error.code` says why, for example Validation, NoConnect, MT4Error, MT5Error, NotFound, Timeout, OutcomeUnknown, Busy or Conflict. A client that is not allowed the call is refused earlier, with HTTP 403. Check `error` before using `data`, and repeat a request with the same `Idempotency-Key` to get the result of the first call instead of running it twice.
  * OpenAPI spec version: 2.0
  */
+import type { MT4LiveInfoFile } from './mT4LiveInfoFile';
 
 /**
- * v2 record for a single MT4 LiveUpdate configuration entry. Curated
- * subset of the platform's ConLiveUpdate — exposes the metadata
- * (Company, Path, Version/Build, connection limits and counters,
- * Type, Enable, TotalFiles). The platform's `Files` array
- * (128-element LiveInfoFile descriptor table) is intentionally
- * deferred to a future endpoint to keep this payload tractable; v2
- * callers needing per-file detail will get a separate
- * `CfgRequestLiveUpdateFiles` in a later slice.
+ * v2 record for a single MT4 LiveUpdate configuration entry: the metadata
+ * (Company, Path, Version/Build, connection limits and counters, Type, Enable,
+ * TotalFiles), the full 128-slot MT4LiveUpdate.Files descriptor table and the
+ * reserved block.
  */
 export interface MT4LiveUpdate {
   /** Service build number */
@@ -32,6 +29,11 @@ export interface MT4LiveUpdate {
   connections?: number;
   /** Enable flag (0 = disabled, 1 = enabled — raw platform int) */
   enable?: number;
+  /**
+     * 128 positional file descriptors (unused slots are all-zero rows)
+     * @nullable
+     */
+  files?: MT4LiveInfoFile[] | null;
   /** Maximum simultaneous client connections allowed */
   maxConnect?: number;
   /**
@@ -39,6 +41,11 @@ export interface MT4LiveUpdate {
      * @nullable
      */
   path?: string | null;
+  /**
+     * Platform reserved block (16 ints)
+     * @nullable
+     */
+  reserved?: number[] | null;
   /** Total files served */
   totalFiles?: number;
   /** LiveUpdate kind/type (raw platform int — LIVE_UPDATE_* constants) */

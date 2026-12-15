@@ -15,7 +15,12 @@ import { RealtimeHubClient, withEnumNames } from './signalr.core';
 import type { SignalRClientExtras } from './signalr.core';
 
 // * --- Payload types (server contract) ---------------------------------------------
-// * Names and shapes mirror `WebAPI/Hubs/MT5/v2/MT5V2Payloads.cs` exactly.
+// * Names and shapes mirror `WebAPI/Hubs/MT5/v2/MT5V2Payloads.cs` exactly. Over the hub:
+// *   a `byte[]` is a Base64 string, a `DateTime` is an ISO-8601 string in the trade server's
+// *   time zone, an enum or flags value is its name (`FlagsEnumContract` joins the set bit names
+// *   with `", "`), a nullable server field arrives as `null`, and a dictionary arrives as an
+// *   object keyed by the dictionary's key. 64-bit numbers are plain JSON numbers, so values
+// *   above 2^53 lose precision.
 
 export interface MT5ConnectionStatusPayload {
   connected: boolean;
@@ -36,13 +41,17 @@ export interface MT5TickPayload {
   ask: number;
   /** Price of the last committed transaction; zero when the price feed carries none. */
   last: number;
-  /** ISO-8601 string when serialised over the wire; SignalR's JSON protocol
-   *  does not auto-revive `Date`. Parse on the consumer side if needed. */
+  /** Tick time in the trade server's time zone, as an ISO-8601 string; SignalR's JSON protocol
+   *  does not auto-revive `Date`. Kept nullable as in 0.9.0: a current server always sends a time
+   *  (`0001-01-01T00:00:00` when the feed reports none), an earlier one sent `null`. */
   lastTime: string | null;
   /** Tick volume with extended precision, as supplied by the data provider. */
   volumeExt: number;
   /** Names of the set tick flags joined by `", "`, for example `Bid, Ask`. */
   flags: string;
+  /** Reserved words of the tick record exactly as the trade server reported them; always 26 elements.
+   *  The platform sets the block aside for future use, and a broker build may put its own data in it. */
+  reserved?: number[];
 }
 
 export interface MT5TicksBatchPayload {
@@ -80,6 +89,30 @@ export interface MT5CleanPayload {
 /** The trade server finished pushing a full snapshot, so the view built from the events is complete. Carries no fields. */
 export type MT5SyncPayload = Record<string, never>;
 
+/** One parameter of the platform's per-application ApiData store, attached to a user, deal, order or position. */
+export interface MT5ApiDataEntry {
+  /** Identifier of the application that owns the parameter (1–4095). */
+  appId: number;
+  /** Identifier of the parameter inside the application (1–15). */
+  id: number;
+  /** The stored 64 bits as exactly 16 lowercase hexadecimal digits, for example `"40934a456d5cfaad"`.
+   *  It is a string because a JSON number cannot carry every 64-bit pattern through a JavaScript client
+   *  unchanged, and the platform keeps no type tag: interpret the bits in the owning application's
+   *  convention (signed or unsigned integer, floating-point value). */
+  bits: string;
+}
+
+/** One trading account the user holds in an external system, and the gateway that links it to the platform. */
+export interface MT5ExternalAccount {
+  /** Identifier of the gateway through which the platform interacts with the external system, as a decimal
+   *  string of an unsigned 64-bit value (for example `"18446744073709551615"`). A string because a JSON
+   *  number cannot carry every 64-bit value through a JavaScript client exactly. */
+  gatewayId: string;
+  /** The user's account number in that external system, exactly as the trade server stores it; an opaque
+   *  identifier, not a login on this platform. */
+  account: string;
+}
+
 /** Account record change. Passwords, OTP secrets and the MetaQuotes ID are never sent. */
 export interface MT5UserUpdatePayload {
   kind: MT5UserUpdateKind;
@@ -110,6 +143,57 @@ export interface MT5UserUpdatePayload {
   registration: string | null;
   lastAccess: string | null;
   lastPassChange: string | null;
+  /** Serial number of the client certificate bound to the account, when one is bound. */
+  certSerialNumber?: number | null;
+  /** Account number in an external system (exchange, ECN) the server keeps for the account. */
+  account?: string | null;
+  /** Additional identifier of the account holder. */
+  id?: string | null;
+  /** Colour assigned to the account in the manager terminal, as a BGR integer. */
+  color?: number | null;
+  /** Annual interest rate applied to the account balance. */
+  interestRate?: number | null;
+  /** Commission charged to the account for the current day. */
+  commissionDaily?: number | null;
+  /** Commission charged to the account for the current month. */
+  commissionMonthly?: number | null;
+  /** Agent commission accrued for the current day. */
+  commissionAgentDaily?: number | null;
+  /** Agent commission accrued for the current month. */
+  commissionAgentMonthly?: number | null;
+  /** Account balance at the end of the previous day. */
+  balancePrevDay?: number | null;
+  /** Account balance at the end of the previous month. */
+  balancePrevMonth?: number | null;
+  /** Account equity at the end of the previous day. */
+  equityPrevDay?: number | null;
+  /** Account equity at the end of the previous month. */
+  equityPrevMonth?: number | null;
+  /** Last known IP address the account connected from. */
+  lastIp?: string | null;
+  /** Marketing campaign the account came from, as the server records it. */
+  leadCampaign?: string | null;
+  /** Lead source recorded when the account was registered. */
+  leadSource?: string | null;
+  /** Phone password of the account. */
+  phonePassword?: string | null;
+  /** One-time-password secret of the account. */
+  otpSecret?: string | null;
+  /** MetaQuotes ID of the terminal last associated with the account. */
+  mqid?: string | null;
+  /** Parameters stored for the account in the platform's per-application ApiData store; null when none. */
+  apiData?: MT5ApiDataEntry[] | null;
+  /** Accounts the user holds in external trading systems, each with the gateway that links it to the
+   *  platform; null when the record has none. */
+  externalAccounts?: MT5ExternalAccount[] | null;
+  /** Platform-assigned visitor identifier of the account, as a decimal string: the platform value is an
+   *  unsigned 64-bit integer, and a JSON number cannot carry every value through a JavaScript client
+   *  unchanged. Parse it as a 64-bit value to get the identifier back exactly. */
+  visitorID?: string;
+  /** Maximum number of open orders for the account; zero means no per-account limit. */
+  limitOrders?: number;
+  /** Maximum total value of open positions for the account; zero means no per-account limit. */
+  limitPositionsValue?: number;
 }
 
 /** Deal record change. */
@@ -153,6 +237,24 @@ export interface MT5DealUpdatePayload {
   comment: string | null;
   gateway: string | null;
   flags: number | null;
+  /** Value the trade server marks as obsolete and keeps for compatibility with older records. */
+  obsoleteValue?: number | null;
+  /** Price at which the gateway executed the deal. */
+  priceGateway?: number | null;
+  /** Gateway action code of the deal. */
+  actionGateway?: number | null;
+  /** Deal volume at the gateway with extended precision. */
+  volumeGatewayExt?: number | null;
+  /** Market bid price recorded with the deal. */
+  marketBid?: number | null;
+  /** Market ask price recorded with the deal. */
+  marketAsk?: number | null;
+  /** Market last price recorded with the deal. */
+  marketLast?: number | null;
+  /** Names of the set modification flags of the deal joined by `", "`, for example `Price, Volume`. */
+  modificationFlags?: string | null;
+  /** Parameters stored for the deal in the platform's per-application ApiData store; null when none. */
+  apiData?: MT5ApiDataEntry[] | null;
 }
 
 /** Order record change. */
@@ -190,6 +292,20 @@ export interface MT5OrderUpdatePayload {
   positionId: number | null;
   comment: string | null;
   rateMargin: number | null;
+  /** Raw activation mode code of the order. */
+  activationMode?: number | null;
+  /** Activation time, when the order is time-activated. */
+  activationTime?: string | null;
+  /** Activation price, when the order is price-activated. */
+  activationPrice?: number | null;
+  /** Names of the set activation flags of the order joined by `", "`. */
+  activationFlags?: string | null;
+  /** Position identifier the order was created by, when the server records one. */
+  positionById?: number | null;
+  /** Names of the set modification flags of the order joined by `", "`, for example `Price, Volume`. */
+  modificationFlags?: string | null;
+  /** Parameters stored for the order in the platform's per-application ApiData store; null when none. */
+  apiData?: MT5ApiDataEntry[] | null;
 }
 
 /** Position record change. */
@@ -224,6 +340,24 @@ export interface MT5PositionUpdatePayload {
   activationPrice: number | null;
   /** Names of the set modification flags joined by `", "`, `"None"` when none is set. */
   modificationFlags: string | null;
+  /** Price precision of the instrument at the time of the event. */
+  digits?: number | null;
+  /** Precision of the deposit currency. */
+  digitsCurrency?: number | null;
+  /** Contract size of the instrument at the time of the event. */
+  contractSize?: number | null;
+  /** Value the trade server marks as obsolete and keeps for compatibility with older records. */
+  obsoleteValue?: number | null;
+  /** Names of the set activation flags of the position joined by `", "`. */
+  activationFlags?: string | null;
+  /** Gateway action code of the position, when it was opened through a gateway. */
+  actionGateway?: number | null;
+  /** Price at which the gateway opened the position. */
+  priceGateway?: number | null;
+  /** Position volume at the gateway with extended precision. */
+  volumeGatewayExt?: number | null;
+  /** Parameters stored for the position in the platform's per-application ApiData store; null when none. */
+  apiData?: MT5ApiDataEntry[] | null;
 }
 
 /** Symbol-configuration change. For live prices use the tick events instead. */
@@ -262,12 +396,123 @@ export interface MT5SymbolUpdatePayload {
   marginLong: number | null;
   marginShort: number | null;
   marginLimit: number | null;
+  /** Initial margin rate per margin type, keyed by the type's name. */
+  marginRateInitial?: { [key: string]: number } | null;
+  /** Maintenance margin rate per margin type, keyed by the type's name. */
+  marginRateMaintenance?: { [key: string]: number } | null;
   swapMode: string | null;
   swapLong: number | null;
   swapShort: number | null;
   swap3Day: string | null;
   timeStart: string | null;
   timeExpiration: string | null;
+  /** International securities identification number of the instrument. */
+  isin?: string | null;
+  /** International name of the instrument. */
+  international?: string | null;
+  /** Underlying asset of a derivative instrument. */
+  basis?: string | null;
+  /** Data feed the quotes of the instrument come from. */
+  source?: string | null;
+  /** Page address of the instrument in the price data feed. */
+  page?: string | null;
+  currencyBaseDigits?: number | null;
+  currencyProfitDigits?: number | null;
+  currencyMarginDigits?: number | null;
+  /** Text colour of the instrument in the terminal, as a BGR integer. */
+  color?: number | null;
+  /** Background colour of the instrument in the terminal, as a BGR integer. */
+  colorBackground?: number | null;
+  /** Size of one point in price units. */
+  point?: number | null;
+  /** Price multiplier applied to the instrument's quotes. */
+  multiply?: number | null;
+  /** Names of the set tick flags of the instrument joined by `", "`. */
+  tickFlags?: string | null;
+  /** Depth of the order book the trade server sends for the instrument. */
+  tickBookDepth?: number | null;
+  filterSoft?: number | null;
+  filterSoftTicks?: number | null;
+  filterHard?: number | null;
+  filterHardTicks?: number | null;
+  filterDiscard?: number | null;
+  filterSpreadMax?: number | null;
+  filterSpreadMin?: number | null;
+  /** Names of the set order-filling flags the instrument allows joined by `", "`. */
+  fillFlags?: string | null;
+  /** Names of the set order-expiration flags the instrument allows joined by `", "`. */
+  expirFlags?: string | null;
+  quotesTimeout?: number | null;
+  /** Names of the set margin calculation flags joined by `", "`. */
+  marginFlags?: string | null;
+  marginStop?: number | null;
+  marginStopLimit?: number | null;
+  /** Quote sessions of the instrument, one list per weekday, Sunday first. Each list keeps the server's
+   *  positional layout, so unused slots are present as zeroed sessions. */
+  sessionQuote?: MT5SymbolSessionPayload[][] | null;
+  /** Trade sessions of the instrument, one list per weekday, Sunday first, in the same positional layout
+   *  as `sessionQuote`. */
+  sessionTrade?: MT5SymbolSessionPayload[][] | null;
+  /** Names of the set request-execution flags joined by `", "`. */
+  reFlags?: string | null;
+  reTimeout?: number | null;
+  ieCheckMode?: string | null;
+  ieTimeout?: number | null;
+  ieSlipProfit?: number | null;
+  ieSlipLosing?: number | null;
+  ieVolumeMax?: number | null;
+  priceSettle?: number | null;
+  priceLimitMax?: number | null;
+  priceLimitMin?: number | null;
+  /** Names of the set trading flags of the instrument joined by `", "`. */
+  tradeFlags?: string | null;
+  /** Names of the set order flags of the instrument joined by `", "`. */
+  orderFlags?: string | null;
+  optionsMode?: string | null;
+  priceStrike?: number | null;
+  marginRateLiquidity?: number | null;
+  faceValue?: number | null;
+  accruedInterest?: number | null;
+  spliceType?: string | null;
+  spliceTimeType?: string | null;
+  spliceTimeDays?: number | null;
+  marginHedged?: number | null;
+  marginRateCurrency?: number | null;
+  filterGap?: number | null;
+  filterGapTicks?: number | null;
+  chartMode?: string | null;
+  /** Names of the set instant-execution flags joined by `", "`. */
+  ieFlags?: string | null;
+  ieVolumeMaxExt?: number | null;
+  category?: string | null;
+  exchange?: string | null;
+  cfi?: string | null;
+  sector?: string | null;
+  industry?: string | null;
+  country?: string | null;
+  subscriptionsDelay?: number | null;
+  swapYearDays?: number | null;
+  /** Names of the set swap flags joined by `", "`. */
+  swapFlags?: string | null;
+  swapRateSunday?: number | null;
+  swapRateMonday?: number | null;
+  swapRateTuesday?: number | null;
+  swapRateWednesday?: number | null;
+  swapRateThursday?: number | null;
+  swapRateFriday?: number | null;
+  swapRateSaturday?: number | null;
+}
+
+/** One quoting or trading session window of a symbol. */
+export interface MT5SymbolSessionPayload {
+  /** Session opening time in minutes from midnight. */
+  open: number | null;
+  openHours: number | null;
+  openMinutes: number | null;
+  /** Session closing time in minutes from midnight. */
+  close: number | null;
+  closeHours: number | null;
+  closeMinutes: number | null;
 }
 
 // * --- Options type ----------------------------------------------------------------

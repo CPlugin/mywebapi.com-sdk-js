@@ -44,8 +44,22 @@ export interface MT5MarketTickStat {
   priceGreeksTheta?: number;
   /** Option vega — sensitivity of the theoretical price to volatility. */
   priceGreeksVega?: number;
+  /**
+     * Deprecated session price, returned as stored. The trade server no longer accepts a value
+     *             for this field, so a value sent with statistics is ignored by the platform.
+     */
+  priceObsolete?: number;
   /** Opening price of the session. */
   priceOpen?: number;
+  /**
+     * Reserved words of the price part of the record, returned exactly as the trade server holds
+     * them. Always 14 elements when read from the platform; null when the record is built by the
+     * caller and the block is left out.
+     * @minItems 14
+     * @maxItems 14
+     * @nullable
+     */
+  priceReserved?: number[] | null;
   /** Sensitivity of the theoretical price used by the pricing model of the server. */
   priceSensitivity?: number;
   /** Theoretical option price. */
@@ -71,6 +85,15 @@ export interface MT5MarketTickStat {
   tradeDeals?: number;
   /** Volume of the effective contracts of the session. */
   tradeInterest?: number;
+  /**
+     * Reserved words of the trade part of the record, returned exactly as the trade server holds
+     * them. Always 20 elements when read from the platform; null when the record is built by the
+     * caller and the block is left out.
+     * @minItems 20
+     * @maxItems 20
+     * @nullable
+     */
+  tradeReserved?: number[] | null;
   /** Number of sell orders received during the session. */
   tradeSellOrders?: number;
   /** Volume of sell orders received during the session. */

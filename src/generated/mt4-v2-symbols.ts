@@ -194,7 +194,7 @@ export const getPostCfgUpdateSymbolSymbolUrl = (tradePlatform: string,
  *
  * Idempotency-Key strongly recommended.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update symbol config
  */
 export const postCfgUpdateSymbolSymbol = async (tradePlatform: string,
@@ -254,7 +254,7 @@ export const getPostSymbolAddSymbolUrl = (tradePlatform: string,
  * `SymbolHide`. The call changes server state, so it is a POST and
  * is safe to retry only with an `Idempotency-Key`.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add symbol
  */
 export const postSymbolAddSymbol = async (tradePlatform: string,
@@ -309,7 +309,7 @@ export const getPostSymbolChangeUrl = (tradePlatform: string,) => {
  *  (currency, calc mode, margin, swap) that requires admin privileges
  *  and broker-side coordination.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Change symbol attributes
  */
 export const postSymbolChange = async (tradePlatform: string,
@@ -363,7 +363,7 @@ export const getPatchSymbolConfigSymbolUrl = (tradePlatform: string,
 /**
  * Partial update of a symbol configuration: only the fields you send change. The current configuration is read from the trade server, the patch is applied, and the result is written back. A patch must carry at least one known field; unknown keys, values of the wrong type and undeclared enum values are `Validation` errors, an explicit `null` clears a string field (and is refused elsewhere), and string values are checked against the platform's fixed buffers.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Patch symbol config
  */
 export const patchSymbolConfigSymbol = async (tradePlatform: string,
@@ -422,7 +422,7 @@ export const getPostSymbolHideSymbolUrl = (tradePlatform: string,
  * and orders are no longer accepted for that symbol. Reversible via
  * `SymbolAdd`.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Hide symbol
  */
 export const postSymbolHideSymbol = async (tradePlatform: string,
@@ -518,14 +518,24 @@ export const getGetSymbolInfoUpdatedUrl = (tradePlatform: string,
 }
 
 /**
- * Snapshot of the symbols the pump dequeued since the previous call, keyed by symbol name (values-only on the wire).
+ * Latest full record of every symbol the platform has quoted since this instance began
+ * receiving its quotes, one entry per symbol, keyed by symbol name. This is the live state of each
+ * symbol, not a log of every quote: a symbol quoted between two reads shows only its newest
+ * record, and the answer is built from this instance's cache, so it can change between pages
+ * and can differ between instances that serve the same trade platform.
  *
- * Cached read — instant local lookup, no MT4 round-trip. Useful for
- * bulk refresh of a quote panel or watchlist. Sort key is the symbol
- * name; cursors are opaque base64 strings.
+ * Cached read — instant local lookup, no trade-server round-trip, and it does not consume the
+ * native symbol-update queue: it is filled by the same quotes the SignalR tick streams
+ * deliver, so polling it takes nothing away from the stream or from `TickInfoLast`.
+ * For every tick use SignalR; this call is for a one-shot refresh of a quote panel or
+ * watchlist. Sort key is the symbol name; cursors are opaque base64 strings. A cursor selects
+ * the position in the order, so a record updated between pages keeps its place and is not
+ * returned twice; a symbol first quoted between pages appears in its sorted position, which
+ * can be before the cursor and therefore not on a later page. An empty list means no quote
+ * has been received yet; it is not an error.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
- * @summary List updated symbols (cached)
+ * @summary List latest symbol records (cached)
  */
 export const getSymbolInfoUpdated = async (tradePlatform: string,
     params?: GetSymbolInfoUpdatedParams, options?: Parameters<typeof customFetch>[1]): Promise<getSymbolInfoUpdatedResponse> => {
@@ -583,7 +593,7 @@ export const getPostSymbolSendTickUrl = (tradePlatform: string,
  * the symbol's last-known bid/ask if you only need to refresh the
  * timestamp; pass adjusted prices to actually move the quote.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Send synthetic tick
  */
 export const postSymbolSendTick = async (tradePlatform: string,
@@ -761,7 +771,7 @@ export const getPostSymbolsRefreshUrl = (tradePlatform: string,) => {
  * trade server itself. The call changes the platform's local state, so it
  * is a POST.
  *
- * **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Refresh symbol catalog
  */
 export const postSymbolsRefresh = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<postSymbolsRefreshResponse> => {

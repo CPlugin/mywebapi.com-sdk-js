@@ -14,8 +14,9 @@
  * v2 record mirroring the platform's `DailyReport`: one end-of-day
  * balance/equity/PnL snapshot for a single account. Used by the broker
  * daily-report family (per-login query, bulk pull, incremental sync).
- * Internal underscore-prefixed unix-time field, the `Next` pointer
- * chain, and the 3-int `Reserved` padding are intentionally excluded.
+ * The native reserved block is included; the raw unix-time backing field is
+ * not repeated (it holds the same instant as `Ctm`), and the `Next`
+ * member is a linked-list pointer to the following report, not caller data.
  * Note: `Ctm` is reported by the MT4 server in its local time zone,
  * not UTC — clients should treat it as "broker day boundary" and convert
  * as appropriate.
@@ -53,4 +54,9 @@ export interface MT4DailyReport {
   profit?: number;
   /** Closed-position profit/loss realised within the day */
   profitClosed?: number;
+  /**
+     * Platform reserved block (3 ints)
+     * @nullable
+     */
+  reserved?: number[] | null;
 }

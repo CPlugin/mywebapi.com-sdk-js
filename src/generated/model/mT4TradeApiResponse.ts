@@ -21,11 +21,9 @@ import type { MT4Trade } from './mT4Trade';
  */
 export interface MT4TradeApiResponse {
   /**
-     * v2 record mirroring the platform's TradeRecord. The set of fields is curated
-     * for typical client use-cases — order monitoring, P&L reporting, trade
-     * history reconciliation. Internal padding/reserved/gateway-internal/raw
-     * underscore-prefixed fields are intentionally excluded, as are the raw
-     * conversion-rate and API data blocks (ConvRates, ConvReserv, APIData).
+     * v2 record mirroring the platform's `TradeRecord`: the order itself, its
+     * accounting, the gateway execution details and the native conversion-rate,
+     * conversion-reserve and API-data blocks.
      * Enum members (TradeCommand, TradeRecordState, TradeRecordReason,
      * ActivationType) are returned as their names — e.g. "Buy" rather than 0.
      */

@@ -12,7 +12,8 @@
 
 /**
  * v2 record for MT4 plugin metadata (sidecar-only). Mirrors the platform's
- * `ConPlugin` with its embedded `PluginInfo` flattened.
+ * `ConPlugin` with its embedded `PluginInfo` flattened, including
+ * both reserved blocks.
  */
 export interface MT4Plugin {
   /** Configurable flag (plugin exposes editable parameters) */
@@ -29,6 +30,13 @@ export interface MT4Plugin {
      * @nullable
      */
   file?: string | null;
+  /**
+     * Platform reserved block of the embedded plugin-info record (32 ints). In an update
+     * request `null` keeps the value the trade server holds; an array must carry
+     * exactly 32 integers, and an empty array is rejected rather than read as "keep".
+     * @nullable
+     */
+  infoReserved?: number[] | null;
   /** Manager-terminal-accessible flag */
   managerAccess?: number;
   /**
@@ -36,6 +44,13 @@ export interface MT4Plugin {
      * @nullable
      */
   name?: string | null;
+  /**
+     * Platform reserved block of the plugin record (62 ints). In an update request
+     * `null` keeps the value the trade server holds; an array must carry exactly
+     * 62 integers, and an empty array is rejected rather than read as "keep".
+     * @nullable
+     */
+  reserved?: number[] | null;
   /** Plugin version (from `PluginInfo.Version`) */
   version?: number;
 }

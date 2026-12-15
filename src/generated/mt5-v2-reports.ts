@@ -433,7 +433,7 @@ export const getPostExposureCurrencyUrl = (tradePlatform: string,) => {
  * to every reader of the exposure table until it is set back. The trade server accepts only
  * currencies it knows; an unknown one is answered with a platform error.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Set the currency of the net total of the exposure table
  */
 export const postExposureCurrency = async (tradePlatform: string,
@@ -611,7 +611,7 @@ export const getPostSummaryCurrencyUrl = (tradePlatform: string,) => {
  * to every reader of the summary and the exposure tables until it is set back. The trade
  * server accepts only currencies it knows; an unknown one is answered with a platform error.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Set the summary currency of the trade server
  */
 export const postSummaryCurrency = async (tradePlatform: string,

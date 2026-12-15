@@ -37,6 +37,11 @@ export const getGetManagerCurrentUrl = (tradePlatform: string,) => {
 }
 
 /**
+ * Returns the account the service uses to connect to the trade server: its login, mailbox,
+ * rights and limits, together with the groups it processes (`Groups`), the ranges of IP
+ * addresses it may connect from (`Access`) and the reports it may see (`Reports`).
+ * The call requires access to the sensitive settings of the trade platform.
+ *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Get the current session manager
  */

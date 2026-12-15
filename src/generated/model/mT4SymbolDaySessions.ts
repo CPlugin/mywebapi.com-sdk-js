@@ -26,6 +26,11 @@ export interface MT4SymbolDaySessions {
   /** Whether quote sessions roll over midnight */
   quoteOvernight?: number;
   /**
+     * Platform reserved block for the day row (2 ints)
+     * @nullable
+     */
+  reserved?: number[] | null;
+  /**
      * Up to three trade (order acceptance) session windows for the day
      * @nullable
      */

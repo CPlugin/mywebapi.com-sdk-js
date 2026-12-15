@@ -138,7 +138,7 @@ export const getPostCfgDeleteAccessUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete IP firewall rule
  */
 export const postCfgDeleteAccess = async (tradePlatform: string,
@@ -191,7 +191,7 @@ export const getPostCfgDeleteDataServerUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete data-server entry
  */
 export const postCfgDeleteDataServer = async (tradePlatform: string,
@@ -244,7 +244,7 @@ export const getPostCfgDeleteFeederUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete feeder config
  */
 export const postCfgDeleteFeeder = async (tradePlatform: string,
@@ -297,7 +297,7 @@ export const getPostCfgDeleteGatewayAccountUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete gateway account
  */
 export const postCfgDeleteGatewayAccount = async (tradePlatform: string,
@@ -350,7 +350,7 @@ export const getPostCfgDeleteGatewayMarkupUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete gateway markup
  */
 export const postCfgDeleteGatewayMarkup = async (tradePlatform: string,
@@ -403,7 +403,7 @@ export const getPostCfgDeleteGatewayRuleUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete gateway rule
  */
 export const postCfgDeleteGatewayRule = async (tradePlatform: string,
@@ -456,7 +456,7 @@ export const getPostCfgDeleteHolidayUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete holiday entry
  */
 export const postCfgDeleteHoliday = async (tradePlatform: string,
@@ -509,7 +509,7 @@ export const getPostCfgDeleteLiveUpdateUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete LiveUpdate config
  */
 export const postCfgDeleteLiveUpdate = async (tradePlatform: string,
@@ -562,7 +562,7 @@ export const getPostCfgDeleteManagerUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete manager config
  */
 export const postCfgDeleteManager = async (tradePlatform: string,
@@ -615,7 +615,7 @@ export const getPostCfgDeleteSymbolUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete symbol config
  */
 export const postCfgDeleteSymbol = async (tradePlatform: string,
@@ -668,7 +668,7 @@ export const getPostCfgDeleteSyncUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete sync rule
  */
 export const postCfgDeleteSync = async (tradePlatform: string,
@@ -762,12 +762,10 @@ export const getGetCfgRequestBackupUrl = (tradePlatform: string,) => {
 /**
  * MT4 server backup configuration (full + archive + export schedules, watchdog HA pair settings).
  *
- * Returns the platform's ConBackup as
- * Backup schedule — full/archive/export schedule enums and paths, last
- * completion timestamps, and HA-watchdog fields. The platform's
- * `WatchPassword` (slave-server credential) is intentionally
- * dropped from the v2 contract for security and is NOT present in
- * the response payload.
+ * Returns the complete platform backup configuration: full/archive/export schedule enums and
+ * paths, last completion timestamps, the HA-watchdog fields and the watchdog credential
+ * (`WatchPassword`) as the platform stores it. The answer can contain that credential, so
+ * treat it as sensitive.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Get backup config
@@ -915,11 +913,10 @@ export const getGetCfgRequestFeederUrl = (tradePlatform: string,
  * All quote/news feeder configurations on the MT4 server, paginated by name and its file/server/login identity.
  *
  * Each entry: Name, File (loader
- * path), Server (upstream), Login, Keywords (news filter),
+ * path), Server (upstream), Login, the datafeed credential (`Password`), Keywords (news filter),
  * Enable flag, DataFeedMode (quotes/news/both), connection timeouts
  * (Timeout, TimeoutReconnect, TimeoutSleep, AttempsSleep),
- * NewsLangId. The platform's `Password` (datafeed credentials)
- * is intentionally excluded from the v2 contract.
+ * NewsLangId. The answer can contain that credential, so treat it as sensitive.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary List feeder configs
@@ -971,10 +968,9 @@ export const getGetCfgRequestGatewayAccountUrl = (tradePlatform: string,
  * Each entry describes an external
  * MT4 server connection used for STP order routing: public Name, an
  * internal Id (stable identifier — used as the cursor key), the
- * external server Login + Address, a NotifyLogins fixed-size array
- * of 8 broker-side recipients, and a Flags bitmap. The platform's
- * `Password` field (STP MT4 credential) is intentionally
- * excluded from the v2 contract.
+ * external server Login + Address, the STP credential (`Password`),
+ * a NotifyLogins fixed-size array of 8 broker-side recipients, and a Flags bitmap.
+ * The answer can contain that credential, so treat it as sensitive.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary List gateway accounts
@@ -1242,11 +1238,10 @@ export const getGetCfgRequestManagerUrl = (tradePlatform: string,
 /**
  * All MT4 manager-account configurations on the connected server, paginated by Login.
  *
- * Each entry surfaces the manager's
- * Login/Name/Groups/MailBox, the 19 boolean permission rights (Manager,
- * Money, Broker, Admin, Reports, Trades, MarketWatch, etc.), IP-filter
- * range, and InfoDepth. Internal platform fields (SecGroups, Unused,
- * ExpTime, Reserved) are dropped from the v2 contract.
+ * Each entry is the complete manager record: Login/Name/Groups/MailBox, the 19 boolean
+ * permission rights (Manager, Money, Broker, Admin, Reports, Trades, MarketWatch, etc.),
+ * IP-filter range, InfoDepth, the account expiry (`ExpTime`), the 32 per-security-group
+ * rights, and the platform's unused and reserved blocks.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary List manager configs
@@ -1298,10 +1293,10 @@ export const getGetCfgRequestSyncUrl = (tradePlatform: string,
  * Each rule pulls historical bars
  * from an upstream source — Server + Login identify
  * the source and together form the page key, so two rules for the same
- * server with different logins are both returned. Mode/From/To/Securities define the sync scope, and
- * TimeCorrection (minutes) adjusts incoming bar timestamps. The
- * the platform's `Password` (replication credentials) is
- * intentionally excluded from the v2 contract.
+ * server with different logins are both returned. Mode/From/To/Securities define the sync scope,
+ * TimeCorrection (minutes) adjusts incoming bar timestamps, and `Password` carries the
+ * replication credential as the platform stores it. The answer can contain that credential,
+ * so treat it as sensitive.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary List sync rules
@@ -1402,7 +1397,7 @@ export const getPostCfgShiftAccessUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Reorder IP firewall rule
  */
 export const postCfgShiftAccess = async (tradePlatform: string,
@@ -1455,7 +1450,7 @@ export const getPostCfgShiftDataServerUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Reorder data-server entry
  */
 export const postCfgShiftDataServer = async (tradePlatform: string,
@@ -1508,7 +1503,7 @@ export const getPostCfgShiftFeederUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Reorder feeder config
  */
 export const postCfgShiftFeeder = async (tradePlatform: string,
@@ -1561,7 +1556,7 @@ export const getPostCfgShiftGatewayAccountUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Reorder gateway account
  */
 export const postCfgShiftGatewayAccount = async (tradePlatform: string,
@@ -1614,7 +1609,7 @@ export const getPostCfgShiftGatewayMarkupUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Reorder gateway markup
  */
 export const postCfgShiftGatewayMarkup = async (tradePlatform: string,
@@ -1667,7 +1662,7 @@ export const getPostCfgShiftGatewayRuleUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Reorder gateway rule
  */
 export const postCfgShiftGatewayRule = async (tradePlatform: string,
@@ -1720,7 +1715,7 @@ export const getPostCfgShiftGroupUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Reorder trading group
  */
 export const postCfgShiftGroup = async (tradePlatform: string,
@@ -1773,7 +1768,7 @@ export const getPostCfgShiftHolidayUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Reorder holiday entry
  */
 export const postCfgShiftHoliday = async (tradePlatform: string,
@@ -1826,7 +1821,7 @@ export const getPostCfgShiftLiveUpdateUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Reorder LiveUpdate config
  */
 export const postCfgShiftLiveUpdate = async (tradePlatform: string,
@@ -1879,7 +1874,7 @@ export const getPostCfgShiftManagerUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Reorder manager config
  */
 export const postCfgShiftManager = async (tradePlatform: string,
@@ -1952,7 +1947,7 @@ export const getPostCfgShiftPluginUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Reorder plugin entry
  */
 export const postCfgShiftPlugin = async (tradePlatform: string,
@@ -2005,7 +2000,7 @@ export const getPostCfgShiftSymbolUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Reorder symbol entry
  */
 export const postCfgShiftSymbol = async (tradePlatform: string,
@@ -2058,7 +2053,7 @@ export const getPostCfgShiftSyncUrl = (tradePlatform: string,
  * remains a risk.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Reorder sync rule
  */
 export const postCfgShiftSync = async (tradePlatform: string,
@@ -2117,7 +2112,7 @@ export const getPostCfgUpdateAccessUrl = (tradePlatform: string,
  * are rejected with `error.code` = `Validation` before
  * anything is written.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update IP firewall rule
  */
 export const postCfgUpdateAccess = async (tradePlatform: string,
@@ -2175,13 +2170,14 @@ export const getPostCfgUpdateBackupUrl = (tradePlatform: string,) => {
  * the fields in `MT4Backup` onto it, and writes back via
  * `CfgUpdateBackup`. Two classes of preserved fields:
  * <list type="bullet"><item><b>Slave-server credential</b> — `WatchPassword` stays
- *         whatever the platform read live. It is unreachable from the
- *         v2 request body (the request does not carry it).</item><item><b>Last-completion timestamps</b> — `FullBackupLastTime`,
+ *         whatever the platform read live. The body may carry the field, but this call
+ *         never writes it; send a new value by changing the configuration on the trade
+ *         server itself.</item><item><b>Last-completion timestamps</b> — `FullBackupLastTime`,
  *         `ArchiveLastTime`, `ExportLastTime`, `WatchTimestamp`.
  *         Server-derived runtime state that clients must not overwrite.</item></list>
  * Echoes the merged `MT4Backup` in the response.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update backup config
  */
 export const postCfgUpdateBackup = async (tradePlatform: string,
@@ -2247,7 +2243,7 @@ export const getPostCfgUpdateCommonUrl = (tradePlatform: string,) => {
  * Idempotency-Key strongly recommended — overwriting common settings
  * affects every connected client.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update common config
  */
 export const postCfgUpdateCommon = async (tradePlatform: string,
@@ -2317,7 +2313,7 @@ export const getPostCfgUpdateDataServerUrl = (tradePlatform: string,
  * `Loading`/`IpInternal` in the body must fit in
  * `[0, uint.MaxValue]`.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update data-server entry
  */
 export const postCfgUpdateDataServer = async (tradePlatform: string,
@@ -2377,7 +2373,7 @@ export const getPostCfgUpdateFeederUrl = (tradePlatform: string,) => {
  * `CfgUpdateSync`; the datafeed credential (`Password`)
  * is preserved server-side.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update feeder config
  */
 export const postCfgUpdateFeeder = async (tradePlatform: string,
@@ -2439,7 +2435,7 @@ export const getPostCfgUpdateGatewayAccountUrl = (tradePlatform: string,) => {
  *         preserved.</item><item>Write the merged struct back.</item></list>
  * Echoes the merged `MT4GatewayAccount` in the response.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update gateway account
  */
 export const postCfgUpdateGatewayAccount = async (tradePlatform: string,
@@ -2499,7 +2495,7 @@ export const getPostCfgUpdateGatewayMarkupUrl = (tradePlatform: string,) => {
  * `CfgUpdateGatewayAccount`; the platform's 16-int reserved
  * padding is preserved.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update gateway markup
  */
 export const postCfgUpdateGatewayMarkup = async (tradePlatform: string,
@@ -2558,7 +2554,7 @@ export const getPostCfgUpdateGatewayRuleUrl = (tradePlatform: string,) => {
  * platform reserved padding blocks (`RequestRreserved` 32-int,
  * `ExeReserved` 25-int) are preserved server-side.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update gateway rule
  */
 export const postCfgUpdateGatewayRule = async (tradePlatform: string,
@@ -2628,7 +2624,7 @@ export const getPostCfgUpdateHolidayUrl = (tradePlatform: string,
  * (0/1); here it is a `bool`. The 13-int `Reserved` padding
  * and `Next` pointer are preserved.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update holiday entry
  */
 export const postCfgUpdateHoliday = async (tradePlatform: string,
@@ -2690,7 +2686,7 @@ export const getPostCfgUpdateLiveUpdateUrl = (tradePlatform: string,) => {
  * table and the runtime `Connections` counter are preserved
  * server-side.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update LiveUpdate config
  */
 export const postCfgUpdateLiveUpdate = async (tradePlatform: string,
@@ -2756,7 +2752,7 @@ export const getPostCfgUpdateManagerUrl = (tradePlatform: string,) => {
  * `error.code` = `Validation` before anything is written.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update manager config
  */
 export const postCfgUpdateManager = async (tradePlatform: string,
@@ -2823,7 +2819,7 @@ export const getPostCfgUpdateSymbolGroupUrl = (tradePlatform: string,
  * the index the server reports for it. `ConSymbolGroup` has no
  * reserved padding or internal pointers, so the overlay is trivial.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update symbol group
  */
 export const postCfgUpdateSymbolGroup = async (tradePlatform: string,
@@ -2886,7 +2882,7 @@ export const getPostCfgUpdateSyncUrl = (tradePlatform: string,) => {
  *         live struct is preserved.</item><item>Write the merged struct back.</item></list>
  * Echoes the merged `MT4Sync` in the response.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update sync rule
  */
 export const postCfgUpdateSync = async (tradePlatform: string,
@@ -2953,7 +2949,7 @@ export const getPostCfgUpdateTimeUrl = (tradePlatform: string,) => {
  *
  * Echoes the merged `MT4ServerTime` in the response.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update access-hour matrix
  */
 export const postCfgUpdateTime = async (tradePlatform: string,

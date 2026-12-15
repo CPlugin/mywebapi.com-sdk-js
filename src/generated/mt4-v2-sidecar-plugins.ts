@@ -89,9 +89,14 @@ export const getPostCfgUpdatePluginUrl = (tradePlatform: string,) => {
  * Server-side call to the platform's
  * `CfgUpdatePlugin(ConPlugin cp, PluginCfg[] cfgs)`. Body is
  * `MT4PluginParam` — the plugin metadata plus its parameter
- * array. Returns a bare-bool envelope.
+ * array. `Plugin.Reserved` and `Plugin.InfoReserved` may be omitted or null only when
+ * the manager account may read the plugin configuration; otherwise the update is refused with
+ * the `Validation` error (HTTP 200, the normal v2 envelope, no manager code) before
+ * anything is written, because it would overwrite the current blocks. That includes a manager that may configure plugins but not read them: the
+ * request must then send both blocks. Any array must carry exactly 62 and 32 integers
+ * respectively (an empty array is rejected). Returns a bare-bool envelope.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update plugin config
  */
 export const postCfgUpdatePlugin = async (tradePlatform: string,
@@ -185,12 +190,18 @@ export const getPostPluginUpdateUrl = (tradePlatform: string,) => {
 }
 
 /**
- * Apply a plugin parameter update via the live connection. Requires admin rights.
+ * Apply a plugin parameter update via the live connection. The trade server applies its own
+ * access check to the plugin table.
  *
  * Asks the trade server directly: `PluginUpdate(ConPluginParam cpp)`.
  * Body is `MT4PluginParam` (the same shape `PluginParamGet` returns).
+ * `Plugin.Reserved` and `Plugin.InfoReserved` may be omitted or null only when the
+ * manager account may read the plugin configuration: then the trade server's current values
+ * are kept. Otherwise the update is refused with a validation error and the request must send
+ * both blocks. Any array must carry exactly 62 and 32 integers respectively (an empty array is
+ * rejected), and those values are written unchanged.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update plugin parameter
  */
 export const postPluginUpdate = async (tradePlatform: string,

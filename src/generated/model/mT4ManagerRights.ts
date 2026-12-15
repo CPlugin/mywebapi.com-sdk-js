@@ -9,12 +9,13 @@
  * Every call that reaches an operation answers HTTP 200 with the envelope `{ data, error, meta }`: on success `data` carries the payload and `error` is null, on failure `data` is null and `error.code` says why, for example Validation, NoConnect, MT4Error, MT5Error, NotFound, Timeout, OutcomeUnknown, Busy or Conflict. A client that is not allowed the call is refused earlier, with HTTP 403. Check `error` before using `data`, and repeat a request with the same `Idempotency-Key` to get the result of the first call instead of running it twice.
  * OpenAPI spec version: 2.0
  */
+import type { MT4ManagerSec } from './mT4ManagerSec';
 
 /**
- * v2 record for an MT4 manager-account configuration entry. Curated subset
- * of the platform's ConManager struct — exposes Login/Name/Groups/MailBox,
- * the 19 boolean permission rights, IP-filter fields, and InfoDepth.
- * Drops internal fields: SecGroups, ExpTime, Unused, Reserved blocks.
+ * v2 record for an MT4 manager-account configuration entry: the full platform
+ * `ConManager` struct — identity, mailbox, the 19 boolean permission
+ * rights, the 32-entry per-security-group permission table, the account
+ * expiry time, IP-filter fields, InfoDepth and the reserved blocks.
  * IPFrom/IPTo are widened from uint to long so the JSON-serialized value
  * fits inside JS Number safely (no precision loss).
  */
@@ -22,6 +23,8 @@ export interface MT4ManagerRights {
   admin?: boolean;
   broker?: boolean;
   email?: boolean;
+  /** Manager account expiry time (Unix seconds; 0 = no expiry) */
+  expTime?: number;
   /**
      * Comma-separated list of managed group names (wildcard '*' allowed)
      * @nullable
@@ -57,10 +60,25 @@ export interface MT4ManagerRights {
   online?: boolean;
   plugins?: boolean;
   reports?: boolean;
+  /**
+     * Platform reserved block (22 ints)
+     * @nullable
+     */
+  reserved?: number[] | null;
   riskMan?: boolean;
+  /**
+     * 32 per-security-group permission entries
+     * @nullable
+     */
+  secGroups?: MT4ManagerSec[] | null;
   seeTrades?: boolean;
   serverReports?: boolean;
   techSupport?: boolean;
   trades?: boolean;
+  /**
+     * Platform unused block (9 ints)
+     * @nullable
+     */
+  unused?: number[] | null;
   userDetails?: boolean;
 }

@@ -17,6 +17,12 @@ export interface MT5BookItem {
   /** Price of the entry. */
   price?: number;
   /**
+     * Reserved words of the book entry, returned exactly as the trade server holds them.
+     * Always 6 elements; empty when the record was not read from the platform.
+     * @nullable
+     */
+  reserved?: number[] | null;
+  /**
      * Kind of the request: `Sell`, `Buy`, `SellMarket` or `BuyMarket`.
      * @nullable
      */

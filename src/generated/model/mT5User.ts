@@ -9,6 +9,8 @@
  * Every call that reaches an operation answers HTTP 200 with the envelope `{ data, error, meta }`: on success `data` carries the payload and `error` is null, on failure `data` is null and `error.code` says why, for example Validation, NoConnect, MT4Error, MT5Error, NotFound, Timeout, OutcomeUnknown, Busy or Conflict. A client that is not allowed the call is refused earlier, with HTTP 403. Check `error` before using `data`, and repeat a request with the same `Idempotency-Key` to get the result of the first call instead of running it twice.
  * OpenAPI spec version: 2.0
  */
+import type { MT5ApiDataEntry } from './mT5ApiDataEntry';
+import type { MT5ExternalAccount } from './mT5ExternalAccount';
 import type { MT5UserRights } from './mT5UserRights';
 
 /**
@@ -29,6 +31,12 @@ export interface MT5User {
   address?: string | null;
   /** Introducing agent login. */
   agent?: number;
+  /**
+     * Parameters the applications stored on the account, in table order; `null` when the
+     * store is empty. The platform provides at most sixteen slots for a user.
+     * @nullable
+     */
+  readonly apiData?: readonly MT5ApiDataEntry[] | null;
   /** Current account balance. */
   balance?: number;
   /** Balance at end of previous trading day. */
@@ -81,6 +89,15 @@ export interface MT5User {
   /** Equity at end of previous calendar month. */
   equityPrevMonth?: number;
   /**
+     * Accounts the user holds in external trading systems, each with the identifier of the gateway
+     * that links it to the platform; `null` when the record has none. The gateway identifier
+     * is a 64-bit unsigned integer carried as a decimal string, so every value survives a
+     * JavaScript client unchanged; the account number is returned exactly as the trade server
+     * stores it.
+     * @nullable
+     */
+  externalAccounts?: MT5ExternalAccount[] | null;
+  /**
      * Given name (first name).
      * @nullable
      */
@@ -131,6 +148,10 @@ export interface MT5User {
   leadSource?: string | null;
   /** Account leverage (e.g. 100 = 1:100). */
   leverage?: number;
+  /** Maximum number of open orders for the account; zero means no per-account limit. */
+  limitOrders?: number;
+  /** Maximum total value of open positions for the account; zero means no per-account limit. */
+  limitPositionsValue?: number;
   /** User login (identity, read-only). */
   login?: number;
   /**
@@ -139,15 +160,31 @@ export interface MT5User {
      */
   middleName?: string | null;
   /**
+     * MetaQuotes ID of the client's mobile terminal, used for push notifications. Usually empty —
+     *             the platform records it when the client signs in from a mobile application.
+     * @nullable
+     */
+  mqid?: string | null;
+  /**
      * Full display name of the account holder.
      * @nullable
      */
   name?: string | null;
   /**
+     * Shared secret that links the account to a one-time-password (2FA) generator. A credential.
+     * @nullable
+     */
+  otpSecret?: string | null;
+  /**
      * Client phone number.
      * @nullable
      */
   phone?: string | null;
+  /**
+     * Password a client uses for telephone trading. A credential: handle it like any other account password.
+     * @nullable
+     */
+  phonePassword?: string | null;
   /**
      * Account registration timestamp (UTC). Null when not set (unix 0).
      * @nullable
@@ -165,6 +202,13 @@ export interface MT5User {
      * @nullable
      */
   status?: string | null;
+  /**
+     * Platform-assigned visitor identifier of the account, as a decimal string: the platform
+     *             value is an unsigned 64-bit integer, and a JSON number cannot carry every value through
+     *             JavaScript clients unchanged.
+     * @nullable
+     */
+  visitorID?: string | null;
   /**
      * Client postal code.
      * @nullable

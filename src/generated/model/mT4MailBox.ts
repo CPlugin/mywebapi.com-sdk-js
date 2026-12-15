@@ -13,9 +13,9 @@ import type { Mt4BodyState } from './mt4BodyState';
 
 /**
  * v2 record for a single mailbox entry returned by `GET MailsRequest`
- * (sidecar-only). Curated subset of the platform's `MailBox` —
- * keeps the consumer-facing fields, drops the internal
- * `ReceiversCount` bookkeeping.
+ * (sidecar-only): the full platform `MailBox` record — header, recipient,
+ * read flag, the build range it was addressed to, the body and its state, and
+ * the native reserved word.
  */
 export interface MT4MailBox {
   /**
@@ -36,6 +36,12 @@ export interface MT4MailBox {
      * publishing such a record, so it does not occur in a successful answer.
      */
   bodyState?: Mt4BodyState;
+  /** Maximum terminal build the mail is addressed to */
+  buildMax?: number;
+  /** Minimum terminal build the mail is addressed to */
+  buildMin?: number;
+  /** Whether the recipient has read the mail */
+  readed?: boolean;
   /**
      * Raw body length (`bodylen`) the record declared, as a diagnostic value;
      * `null` when no native record supplied one (a mailbox record built in
@@ -46,6 +52,8 @@ export interface MT4MailBox {
      * @nullable
      */
   reportedBodyByteLength?: number | null;
+  /** Platform reserved word carried with the record */
+  reserved?: number;
   /** Sender login (0 when sent by anonymous source) */
   senderLogin?: number;
   /**
@@ -60,4 +68,6 @@ export interface MT4MailBox {
   subject?: string | null;
   /** Receive time (UTC) */
   time?: string;
+  /** Recipient login the mail was addressed to (0 when not addressed) */
+  to?: number;
 }

@@ -23,6 +23,12 @@ export interface MT5Time {
      * @nullable
      */
   timeServer?: string | null;
+  /**
+     * The server's weekly time table: seven days, Monday first, each with twenty-four hours
+     * counted from midnight. A mode is `0` — the hour is disabled, or `1` — enabled.
+     * @nullable
+     */
+  timeTable?: number[][] | null;
   /** Server time zone, minutes from GMT (0 = GMT, 60 = GMT+1). */
   timeZone?: number;
 }

@@ -22,11 +22,9 @@ import type { MT4NewsTopic } from './mT4NewsTopic';
 export interface MT4NewsTopicApiResponse {
   /**
      * v2 record describing a single news topic header as held in the platform's
-     * cached copy. Curated subset of the platform's NewsTopic: enough to render
-     * a list / browse view of broker-distributed news (Key for follow-up
-     * NewsBodyGet / NewsBodyRequest, Time, Topic, Category, Keywords, Priority,
-     * LangId). The news body is not part of the topic; fetch it with
-     * `NewsBodyGet(key)`.
+     * cached copy: Key (for follow-up NewsBodyGet / NewsBodyRequest), Time, Topic,
+     * Category, Keywords, Priority, LangId, the read flag, the reserved word, and
+     * the record's own body text with what the trade server proved about it.
      */
   data?: MT4NewsTopic | null;
   /**

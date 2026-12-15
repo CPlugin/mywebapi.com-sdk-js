@@ -9,16 +9,36 @@
  * Every call that reaches an operation answers HTTP 200 with the envelope `{ data, error, meta }`: on success `data` carries the payload and `error` is null, on failure `data` is null and `error.code` says why, for example Validation, NoConnect, MT4Error, MT5Error, NotFound, Timeout, OutcomeUnknown, Busy or Conflict. A client that is not allowed the call is refused earlier, with HTTP 403. Check `error` before using `data`, and repeat a request with the same `Idempotency-Key` to get the result of the first call instead of running it twice.
  * OpenAPI spec version: 2.0
  */
+import type { Mt4BodyState } from './mt4BodyState';
 
 /**
  * v2 record describing a single news topic header as held in the platform's
- * cached copy. Curated subset of the platform's NewsTopic: enough to render
- * a list / browse view of broker-distributed news (Key for follow-up
- * NewsBodyGet / NewsBodyRequest, Time, Topic, Category, Keywords, Priority,
- * LangId). The news body is not part of the topic; fetch it with
- * `NewsBodyGet(key)`.
+ * cached copy: Key (for follow-up NewsBodyGet / NewsBodyRequest), Time, Topic,
+ * Category, Keywords, Priority, LangId, the read flag, the reserved word, and
+ * the record's own body text with what the trade server proved about it.
  */
 export interface MT4NewsTopic {
+  /**
+     * Body text as carried by the record itself. Empty when the record reported
+     * no body, when a body exists but is not part of the record, or when no text
+     * was published; read MT4NewsTopic.BodyState to tell those cases apart from
+     * a genuinely empty body. A record that does not carry the text is fetched
+     * with `NewsBodyGet(key)`.
+     * @nullable
+     */
+  body?: string | null;
+  /**
+     * What the trade server proved about MT4NewsTopic.Body, serialized by name.
+     * Mt4BodyState.Available with an empty MT4NewsTopic.Body is a
+     * genuinely empty body; Mt4BodyState.NotReported means the record
+     * attached nothing and Mt4BodyState.NotIncluded means a body
+     * exists but was not part of the record (request it with
+     * `NewsBodyGet(key)`), so neither confirms an empty body.
+     * Mt4BodyState.Malformed means the declared length was unusable;
+     * the news request refuses the whole answer instead of publishing such a
+     * record, so it does not occur in a successful answer.
+     */
+  bodyState?: Mt4BodyState;
   /**
      * News category. Slash-separated path on the platform side (e.g.
      * "Markets\Asian Markets News") used by the MT4 client terminal to
@@ -45,6 +65,22 @@ export interface MT4NewsTopic {
   langId?: number;
   /** News priority: 0 = general, 1 = high. */
   priority?: number;
+  /** Whether the topic has been read */
+  readed?: boolean;
+  /**
+     * Raw body length (`bodylen`) the record declared, as a diagnostic value.
+     * It is kept even when MT4NewsTopic.BodyState is
+     * Mt4BodyState.Malformed, where MT4NewsTopic.Body holds no text,
+     * and it is `0` for Mt4BodyState.NotReported. Do not use it
+     * to infer MT4NewsTopic.BodyState.
+     * @nullable
+     */
+  reportedBodyByteLength?: number | null;
+  /**
+     * Platform reserved word carried with the topic
+     * @nullable
+     */
+  reserved?: number[] | null;
   /** Published time of the news topic (UTC). */
   time?: string;
   /**

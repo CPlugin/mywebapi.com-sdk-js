@@ -20,6 +20,7 @@ import type { MT5Position } from './mT5Position';
  * only transport failures (401, 403, 404, 400, 5xx) use other status codes.
  */
 export interface MT5PositionApiResponse {
+  /** Position, v2 read record: the whole v1 position record plus the per-application ApiData store. */
   data?: MT5Position | null;
   /**
      * v2 error body, present when a call failed even though it answered HTTP 200. Code is the

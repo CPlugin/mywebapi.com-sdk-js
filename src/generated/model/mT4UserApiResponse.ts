@@ -21,9 +21,9 @@ import type { MT4User } from './mT4User';
  */
 export interface MT4UserApiResponse {
   /**
-     * Trading account: identity, contact, financial and flag fields. Credentials and secrets are
-     * never returned. Account flags come as one bitfield in MT4User.EnableFlags, with the bits
-     * documented on that property.
+     * Trading account: the complete record the trade platform holds for the login — identity,
+     * contact, financial, credential, access and bookkeeping fields. Every field of the platform's
+     * account record is returned as the platform stores it; none is withheld or derived.
      */
   data?: MT4User | null;
   /**

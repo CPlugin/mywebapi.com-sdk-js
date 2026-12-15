@@ -10,6 +10,7 @@
  * OpenAPI spec version: 2.0
  */
 import type { MT5MailAttachment } from './mT5MailAttachment';
+import type { MT5MailRange } from './mT5MailRange';
 
 /**
  * Message of the internal mail system of the trade server.
@@ -59,4 +60,10 @@ export interface MT5Mail {
      * @nullable
      */
   toName?: string | null;
+  /**
+     * Ranges of logins the message is addressed to, when it was sent to a range instead of a
+     * single account. Empty when the message names its recipient in `To`.
+     * @nullable
+     */
+  toRanges?: MT5MailRange[] | null;
 }

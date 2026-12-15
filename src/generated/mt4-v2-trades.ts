@@ -72,7 +72,7 @@ export const getPostAdmTradeRecordModifyTicketUrl = (tradePlatform: string,
  * land twice — usually harmless, but generates audit log noise.
  *
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Modify trade record (admin)
  */
 export const postAdmTradeRecordModifyTicket = async (tradePlatform: string,
@@ -151,7 +151,7 @@ export const getPostAdmTradesDeleteUrl = (tradePlatform: string,
  * Pair with `Idempotency-Key` so retries don't re-process partial
  * failures.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete trades (admin)
  */
 export const postAdmTradesDelete = async (tradePlatform: string,
@@ -263,7 +263,7 @@ export const getPostTradeCheckStopsUrl = (tradePlatform: string,
  * `TradeTransaction` — saves a server round-trip for invalid
  * orders.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Validate order stops
  */
 export const postTradeCheckStops = async (tradePlatform: string,
@@ -326,7 +326,7 @@ export const getPostTradeClearRollbackOrderUrl = (tradePlatform: string,
  *
  * Idempotent on already-committed/already-rolled-back tickets.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Roll back trade transaction
  */
 export const postTradeClearRollbackOrder = async (tradePlatform: string,
@@ -558,7 +558,7 @@ export const getPostTradeTransactionUrl = (tradePlatform: string,) => {
  * repeated with the same idempotency key.
  *
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Submit trade transaction
  */
 export const postTradeTransaction = async (tradePlatform: string,
@@ -919,7 +919,7 @@ export const getPostTradesSyncStartUrl = (tradePlatform: string,
  * that platform: a second start replaces the first, and a read by one
  * caller drains what another started. Serialize imports per trade platform.
  *
- * **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Start trade-records sync
  */
 export const postTradesSyncStart = async (tradePlatform: string,

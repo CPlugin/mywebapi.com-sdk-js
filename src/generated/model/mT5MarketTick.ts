@@ -38,6 +38,14 @@ export interface MT5MarketTick {
      */
   last?: number | null;
   /**
+     * Reserved words of the tick record, passed to the trade server as given. Omit or send 26
+     * elements; the platform starts the record with a zeroed block when none are given.
+     * @minItems 26
+     * @maxItems 26
+     * @nullable
+     */
+  reserved?: number[] | null;
+  /**
      * Name of the trading instrument the quote belongs to. Mandatory.
      * @nullable
      */

@@ -113,7 +113,7 @@ export const getPostOnlineDisconnectLoginUrl = (tradePlatform: string,
  *             "not found" error. Repeating the call is harmless.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Disconnect a client from the trade server
  */
 export const postOnlineDisconnectLogin = async (tradePlatform: string,
@@ -161,7 +161,7 @@ export const getPostOnlineDisconnectBatchUrl = (tradePlatform: string,) => {
  *             safe to repeat: a login that was already dropped answers "not found" and changes nothing.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Disconnect several clients from the trade server
  */
 export const postOnlineDisconnectBatch = async (tradePlatform: string,
@@ -328,7 +328,7 @@ export const getPostSelectedAddUrl = (tradePlatform: string,) => {
  *             name the trade server does not know fails with a platform error.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add a symbol to the selected-symbol list
  */
 export const postSelectedAdd = async (tradePlatform: string,
@@ -382,7 +382,7 @@ export const getPostSelectedAddAllUrl = (tradePlatform: string,) => {
  * Puts every symbol the manager application is allowed to see into the selected list. The
  * call changes nothing else and is safe to repeat.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add every available symbol to the selected-symbol list
  */
 export const postSelectedAddAll = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<postSelectedAddAllResponse> => {
@@ -422,7 +422,7 @@ export const getPostSelectedAddBatchUrl = (tradePlatform: string,) => {
  * whole: the platform result covers the complete list. Names already present change
  * nothing. Repeating the call is harmless.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add several symbols to the selected-symbol list
  */
 export const postSelectedAddBatch = async (tradePlatform: string,
@@ -500,7 +500,7 @@ export const getPostSelectedDeleteUrl = (tradePlatform: string,
  *             with an internal error instead of reporting success.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Remove a symbol from the selected-symbol list
  */
 export const postSelectedDelete = async (tradePlatform: string,
@@ -571,7 +571,7 @@ export const getPostSelectedDeleteAllUrl = (tradePlatform: string,
  * When the list cannot be restored, the call fails with an internal error instead of
  * reporting success.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Clear the selected-symbol list
  */
 export const postSelectedDeleteAll = async (tradePlatform: string,
@@ -626,7 +626,7 @@ export const getPostSelectedDeleteBatchUrl = (tradePlatform: string,
  * permanent change to the list. When the list cannot be restored, the call fails with an
  * internal error instead of reporting success.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Remove several symbols from the selected-symbol list
  */
 export const postSelectedDeleteBatch = async (tradePlatform: string,

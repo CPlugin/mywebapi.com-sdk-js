@@ -21,11 +21,11 @@ import type { MT4Group } from './mT4Group';
  */
 export interface MT4GroupApiResponse {
   /**
-     * Trading group configuration: margin, leverage, rights and news settings.
-     * Server file paths, mail-server credentials and platform-internal arrays are not returned;
-     * the security entries of a group are read with `GroupSecGroupsGet` and
-     * `GroupSecMarginsGet`. Enums are returned as their names, and `GroupRights` is a
-     * flags string holding the names of the set bits.
+     * Trading group configuration: margin, leverage, rights, news settings and the full
+     * platform record, including the mail-server settings, the path template, the securities
+     * hash, the reserved blocks and the nested MT4Group.SecGroups/MT4Group.SecMargins
+     * tables. Enums are returned as their names, and `GroupRights` is a flags string
+     * holding the names of the set bits.
      */
   data?: MT4Group | null;
   /**

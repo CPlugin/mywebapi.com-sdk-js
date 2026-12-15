@@ -17,6 +17,11 @@
  * timezone — the trading server's clock is the reference frame).
  */
 export interface MT4SymbolSession {
+  /**
+     * Platform alignment block (7 shorts) carried with the session slot
+     * @nullable
+     */
+  align?: number[] | null;
   /** Session closes at this hour (0–23) */
   closeHour?: number;
   /** Session closes at this minute (0–59) */

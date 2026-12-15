@@ -11,30 +11,51 @@
  */
 import type { EnManagerLimit } from './enManagerLimit';
 import type { EnManagerRights } from './enManagerRights';
+import type { MT5ManagerAccess } from './mT5ManagerAccess';
+import type { MT5ManagerReport } from './mT5ManagerReport';
 
+/**
+ * The account the service uses to connect to the trade server, v2 read record: the manager's
+ * own fields together with the lists the platform keeps beside them.
+ */
 export interface MT5ConManager {
-  /** Get and set the time period of system logs available to a manager. */
+  /**
+     * Ranges of IP addresses the manager is allowed to connect from.
+     * @nullable
+     */
+  access?: MT5ManagerAccess[] | null;
+  /**
+     * Groups of accounts the manager is allowed to process, as the platform keeps them
+     * (full group paths). Empty when the manager processes none.
+     * @nullable
+     */
+  groups?: string[] | null;
+  /** Period of the system logs available to the manager. */
   limitLogs?: EnManagerLimit | null;
-  /** Get and set the time period of reports available to a manager. */
+  /** Period of the reports available to the manager. */
   limitReports?: EnManagerLimit | null;
   /**
-     * Get and set the login of a manager
+     * Login of the manager.
      * @nullable
      */
   login?: number | null;
   /**
-     * Get and set the name of a manager's mailbox in the internal mail system.
+     * Name of the manager's mailbox in the internal mail system.
      * @nullable
      */
   mailbox?: string | null;
   /**
-     * What is granted to manager.<br />
-     * Features not enlisted here means that such features is not permitted.<br />
+     * Reports the manager is allowed to see, with the permissions and the period of each.
+     * @nullable
+     */
+  reports?: MT5ManagerReport[] | null;
+  /**
+     * Rights granted to the manager; a right that is not listed is not permitted.
      * @nullable
      */
   right?: EnManagerRights[] | null;
   /**
-     * Get and set the ID of the trade server, to which the manager belongs.
+     * Identifier of the trade server the manager belongs to.
      * @nullable
      */
   server?: number | null;

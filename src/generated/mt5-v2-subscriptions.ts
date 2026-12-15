@@ -66,7 +66,7 @@ export const getPostSubscriptionCancelUrl = (tradePlatform: string,) => {
  *             already cancelled subscription fails with the platform error.
  *
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Cancel a subscription of an account
  */
 export const postSubscriptionCancel = async (tradePlatform: string,
@@ -128,7 +128,7 @@ export const getPostSubscriptionCancelBatchUrl = (tradePlatform: string,) => {
  *             applied, so read the code of every pair. The operation is not idempotent.
  *
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Cancel subscriptions of several accounts
  */
 export const postSubscriptionCancelBatch = async (tradePlatform: string,
@@ -373,7 +373,7 @@ export const getPostSubscriptionDeleteIdUrl = (tradePlatform: string,
  *             `MT_RET_ERR_NOTFOUND`.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete a subscription record
  */
 export const postSubscriptionDeleteId = async (tradePlatform: string,
@@ -421,7 +421,7 @@ export const getPostSubscriptionDeleteBatchUrl = (tradePlatform: string,) => {
  *             of it was applied, so read the code of every record.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete subscription records in bulk
  */
 export const postSubscriptionDeleteBatch = async (tradePlatform: string,
@@ -479,7 +479,7 @@ export const getPostSubscriptionHistoryDeleteIdUrl = (tradePlatform: string,
  * that owns it; a request that reaches another server is refused with
  * `MT_RET_ERR_NOTMAIN`, an unknown identifier with `MT_RET_ERR_NOTFOUND`.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete a subscription action record
  */
 export const postSubscriptionHistoryDeleteId = async (tradePlatform: string,
@@ -522,7 +522,7 @@ export const getPostSubscriptionHistoryDeleteBatchUrl = (tradePlatform: string,)
  * batch the server processed carries no `error` in the top-level envelope even when
  * only part of it was applied, so read the code of every record.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete subscription action records in bulk
  */
 export const postSubscriptionHistoryDeleteBatch = async (tradePlatform: string,
@@ -841,7 +841,7 @@ export const getPostSubscriptionHistoryUpdateUrl = (tradePlatform: string,) => {
  *             `MT_RET_ERR_NOTFOUND`.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update a subscription action record
  */
 export const postSubscriptionHistoryUpdate = async (tradePlatform: string,
@@ -898,7 +898,7 @@ export const getPostSubscriptionHistoryUpdateBatchUrl = (tradePlatform: string,)
  * processed carries no `error` in the top-level envelope even when only part of it
  * was applied, so read the code of every action.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update subscription action records in bulk
  */
 export const postSubscriptionHistoryUpdateBatch = async (tradePlatform: string,
@@ -954,7 +954,7 @@ export const getPostSubscriptionHistoryUpdateBatchArrayUrl = (tradePlatform: str
  * apart because the trade server accepts the records in two shapes; over the API both
  * take the same JSON array and return the same result codes.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update subscription action records in bulk (plain array form)
  */
 export const postSubscriptionHistoryUpdateBatchArray = async (tradePlatform: string,
@@ -1018,7 +1018,7 @@ export const getPostSubscriptionJoinUrl = (tradePlatform: string,) => {
  *             succeeded but whose answer was lost subscribes the account again and charges it again.
  *
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Subscribe an account to a subscription configuration
  */
 export const postSubscriptionJoin = async (tradePlatform: string,
@@ -1080,7 +1080,7 @@ export const getPostSubscriptionJoinBatchUrl = (tradePlatform: string,) => {
  *             applied, so read the code of every pair. The operation is not idempotent.
  *
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Subscribe several accounts to subscription configurations
  */
 export const postSubscriptionJoinBatch = async (tradePlatform: string,
@@ -1386,7 +1386,7 @@ export const getPostSubscriptionUpdateUrl = (tradePlatform: string,) => {
  *             that reaches another server is refused with the platform error `MT_RET_ERR_NOTMAIN`.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update a subscription record
  */
 export const postSubscriptionUpdate = async (tradePlatform: string,
@@ -1449,7 +1449,7 @@ export const getPostSubscriptionUpdateBatchUrl = (tradePlatform: string,) => {
  *             no array is returned.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update subscription records in bulk
  */
 export const postSubscriptionUpdateBatch = async (tradePlatform: string,
@@ -1512,7 +1512,7 @@ export const getPostSubscriptionUpdateBatchArrayUrl = (tradePlatform: string,) =
  *             only part of it was applied, so read the code of every record.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update subscription records in bulk (plain array form)
  */
 export const postSubscriptionUpdateBatchArray = async (tradePlatform: string,

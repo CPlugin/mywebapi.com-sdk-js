@@ -12,7 +12,7 @@
 
 /**
  * v2 record for a single plugin parameter pair (sidecar-only).
- * Mirrors the platform's `PluginCfg`.
+ * Mirrors the platform's `PluginCfg`, the reserved block included.
  */
 export interface MT4PluginConfig {
   /**
@@ -20,6 +20,11 @@ export interface MT4PluginConfig {
      * @nullable
      */
   name?: string | null;
+  /**
+     * Platform reserved block (16 ints); the fixed slot count is part of the record
+     * @nullable
+     */
+  reserved?: number[] | null;
   /**
      * Parameter value (free-form string)
      * @nullable

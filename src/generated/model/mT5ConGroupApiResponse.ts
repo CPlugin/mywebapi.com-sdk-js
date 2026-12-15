@@ -20,6 +20,10 @@ import type { MT5ConGroup } from './mT5ConGroup';
  * only transport failures (401, 403, 404, 400, 5xx) use other status codes.
  */
 export interface MT5ConGroupApiResponse {
+  /**
+     * Group configuration, v2 read record: the whole v1 group record plus the fields the frozen v1
+     * answer does not read.
+     */
   data?: MT5ConGroup | null;
   /**
      * v2 error body, present when a call failed even though it answered HTTP 200. Code is the

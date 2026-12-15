@@ -9,11 +9,13 @@
  * Every call that reaches an operation answers HTTP 200 with the envelope `{ data, error, meta }`: on success `data` carries the payload and `error` is null, on failure `data` is null and `error.code` says why, for example Validation, NoConnect, MT4Error, MT5Error, NotFound, Timeout, OutcomeUnknown, Busy or Conflict. A client that is not allowed the call is refused earlier, with HTTP 403. Check `error` before using `data`, and repeat a request with the same `Idempotency-Key` to get the result of the first call instead of running it twice.
  * OpenAPI spec version: 2.0
  */
+import type { MT4SymbolDaySessions } from './mT4SymbolDaySessions';
 
 /**
- * v2 record for a symbol's full server-side configuration. Curated from
- * `ConSymbol`; drops reserved / unused arrays and the nested
- * `Sessions` table (planned as its own endpoint).
+ * v2 record for a symbol's full server-side configuration, from `ConSymbol`.
+ * Every platform member is represented, including the reserved and unused arrays
+ * and the nested MT4SymbolConfig.Sessions trading-schedule table (also served by
+ * `SymbolSessionsGet`).
  *
  * Seven platform enum fields (`TradeMode`, `ProfitCalculationMode`,
  * `SymbolExecMode`, `SwapType`, `GTCMode`,
@@ -46,12 +48,19 @@ export interface MT4SymbolConfig {
   digits?: number;
   /** Symbol expiration date (UTC) */
   expiration?: string;
+  /**
+     * Platform external unused block (7 ints)
+     * @nullable
+     */
+  externalUnused?: number[] | null;
   /** Tick filter type */
   filter?: number;
   /** Tick filter counter (computed) */
   filterCounter?: number;
   /** Tick filter price-change limit */
   filterLimit?: number;
+  /** Platform filter-reserved value */
+  filterReserved?: number;
   /** Tick filter smoothing factor */
   filterSmoothing?: number;
   /** Freeze level (points before expiration to freeze trading) */
@@ -98,10 +107,17 @@ export interface MT4SymbolConfig {
      * @nullable
      */
   profitCalculationMode?: string | null;
+  /** Platform profit-reserved value */
+  profitReserved?: number;
   /** Quotes delay in seconds (0 = real time) */
   quotesDelay?: number;
   /** 0 = synthetic, non-zero = real-time feed */
   realtime?: number;
+  /**
+     * Seven-weekday trading schedule (index = day, 0 = Sunday)
+     * @nullable
+     */
+  sessions?: MT4SymbolDaySessions[] | null;
   /**
      * Data feed source identifier
      * @nullable
@@ -153,6 +169,11 @@ export interface MT4SymbolConfig {
   tradeMode?: string | null;
   /** Symbol type identifier */
   type?: number;
+  /**
+     * Platform unused block (21 ints)
+     * @nullable
+     */
+  unused?: number[] | null;
   /** Value date (UTC) */
   valueDate?: string;
 }

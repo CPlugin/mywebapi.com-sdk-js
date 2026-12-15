@@ -112,12 +112,14 @@ export interface MT5Daily {
      */
   name?: string | null;
   /**
-     * Pending orders of the account; `null` in a lightweight report.
+     * Pending orders of the account as the report stores them, each with its
+     *             per-application ApiData; `null` in a lightweight report.
      * @nullable
      */
   orders?: MT5Order[] | null;
   /**
-     * Open positions of the account; `null` in a lightweight report.
+     * Open positions of the account as the report stores them, each with its
+     *             per-application ApiData; `null` in a lightweight report.
      * @nullable
      */
   positions?: MT5Position[] | null;

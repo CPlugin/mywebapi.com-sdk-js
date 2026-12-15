@@ -188,7 +188,7 @@ export const getPostAdmBalanceFixUrl = (tradePlatform: string,
  * apply on an account whose original fix happened to land but whose
  * response was lost on the wire.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Fix account balances
  */
 export const postAdmBalanceFix = async (tradePlatform: string,
@@ -228,8 +228,9 @@ export const getGetAdmUsersRequestSafeGroupUrl = (tradePlatform: string,
 /**
  * All user accounts in a given group (admin scope) — the safe variant that honors permission checks server-side.
  *
- * Asks the trade server directly. Returns the curated `MT4User` projection
- * for every account in the specified group. The platform checks the manager's `Admin`
+ * Asks the trade server directly. Returns the complete `MT4User` record, credential
+ * fields included, for every account in the specified group; treat the answer as sensitive.
+ * The platform checks the manager's `Admin`
  * right on this call: a manager without it receives an error instead of a dropped
  * connection.
  *
@@ -288,7 +289,7 @@ export const getPatchUserRecordLoginMT4Url = (tradePlatform: string,
  * Passwords, secrets and fields the server derives are never taken from
  * the body — they keep their stored values.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Patch account
  */
 export const patchUserRecordLoginMT4 = async (tradePlatform: string,
@@ -344,10 +345,12 @@ export const getGetUserRecordGetLoginUrl = (tradePlatform: string,
  * Account record for a single login from the connected trade platform's pumping view.
  *
  * Read of the platform's `UserRecord` from the pumping connection, mapped to the v2
- * `MT4User` record. Secrets (passwords, OTP secret, API blob) are
- * never returned, whatever the client's permissions — they cannot be exposed via this endpoint
- * regardless of caller permissions. Returns NotFound envelope when the
- * cached copy does not contain the requested login.
+ * `MT4User` record. Every field the platform holds for the account is returned as the
+ * platform stores it, including the password fields, the one-time-password secret and the API
+ * data blob; a zero or empty native value is returned as it is, never replaced by a default.
+ * The answer can therefore contain account credentials: treat it as sensitive, and do not log
+ * it or forward it to an untrusted party. Returns a NotFound envelope when the cached copy does
+ * not contain the requested login.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Get account (cached)
@@ -408,7 +411,7 @@ export const getPostUserRecordNewUrl = (tradePlatform: string,) => {
  * can land twice when the original response was lost on the wire,
  * burning a second login id from the broker's sequence.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Create account
  */
 export const postUserRecordNew = async (tradePlatform: string,
@@ -464,8 +467,9 @@ export const getGetUserRecordRequestLoginUrl = (tradePlatform: string,
  *
  * Asks the trade server directly instead of answering from the live connection's cache,
  * with a single-login array. Slower than `UserRecordGet` but always fresh (just
- * changed group, balance fix, etc). Same curated record, same security
- * guarantees — passwords/OTP/API blob never cross the boundary.
+ * changed group, balance fix, etc). Same complete record as `UserRecordGet`, including the
+ * stored credential fields, so the same caution applies: the answer can contain account
+ * credentials and must be handled as sensitive.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Get account (live)
@@ -519,7 +523,7 @@ export const getPostUserRecordUpdateUrl = (tradePlatform: string,) => {
  * Idempotency-Key strongly recommended: a change to the account affects
  * trading immediately, and a blind retry can overwrite concurrent edits.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update account
  */
 export const postUserRecordUpdate = async (tradePlatform: string,
@@ -635,9 +639,11 @@ export const getGetUsersGetUrl = (tradePlatform: string,) => {
  * Every account stored in the connected trade platform's pumping view.
  *
  * Served from the pumping connection, without opening a separate manager request. Accounts are
- * keyed by login; the response is the values-only list of that view. Same
- * curated record as the single-account endpoints: passwords, OTP secret and
- * the API blob never cross the boundary.
+ * keyed by login; the response is the values-only list of that view. Each record is the complete
+ * platform account, the same shape as the single-account endpoints, including its stored
+ * password fields, one-time-password secret and API data blob. The answer can therefore contain
+ * account credentials: treat it as sensitive, and do not log it or forward it to an untrusted
+ * party.
  *
  * When the pumping connection cannot deliver the list (not yet in sync, or no
  * answer), the call is answered as `OutcomeUnknown` — an empty list always
@@ -694,7 +700,7 @@ export const getPostUsersGroupOpUrl = (tradePlatform: string,) => {
  * strongly recommended — bulk Delete / SetGroup operations are
  * destructive on customer-visible state.
  *
- * **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Bulk account operation
  */
 export const postUsersGroupOp = async (tradePlatform: string,
@@ -817,7 +823,7 @@ export const getPostUsersSyncStartUrl = (tradePlatform: string,
  * that platform: a second start replaces the first, and a read by one
  * caller drains what another started. Serialize imports per trade platform.
  *
- * **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Start user-records sync
  */
 export const postUsersSyncStart = async (tradePlatform: string,

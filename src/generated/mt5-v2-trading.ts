@@ -37,6 +37,33 @@ import type {
 import { customFetch } from '../mutator';
 
 
+
+// https://stackoverflow.com/questions/49579094/typescript-conditional-types-filter-out-readonly-properties-pick-only-requir/49579497#49579497
+type IfEquals<X, Y, A = X, B = never> = (<T>() => T extends X ? 1 : 2) extends <
+T,
+>() => T extends Y ? 1 : 2
+? A
+: B;
+
+type WritableKeys<T> = {
+[P in keyof T]-?: IfEquals<
+  { [Q in P]: T[P] },
+  { -readonly [Q in P]: T[P] },
+  P
+>;
+}[keyof T];
+
+type UnionToIntersection<U> =
+  (U extends any ? (k: U)=>void : never) extends ((k: infer I)=>void) ? I : never;
+type DistributeReadOnlyOverUnions<T> = T extends any ? NonReadonly<T> : never;
+
+type Writable<T> = Pick<T, WritableKeys<T>>;
+type NonReadonly<T> = [T] extends [UnionToIntersection<T>] ? {
+  [P in keyof Writable<T>]: T[P] extends object
+    ? NonReadonly<NonNullable<T[P]>>
+    : T[P];
+} : DistributeReadOnlyOverUnions<T>;
+
 export type postDealAddResponse200 = {
   data: BooleanApiResponse
   status: 200
@@ -66,11 +93,11 @@ export const getPostDealAddUrl = (tradePlatform: string,) => {
  * An uncertain result code is answered as `OutcomeUnknown`;
  * `MT_RET_REQUEST_DONE` and `MT_RET_REQUEST_DONE_PARTIAL` say the deal was stored.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add a deal
  */
 export const postDealAdd = async (tradePlatform: string,
-    mT5Deal?: MT5Deal, options?: Parameters<typeof customFetch>[1]): Promise<postDealAddResponse> => {
+    mT5Deal?: NonReadonly<MT5Deal>, options?: Parameters<typeof customFetch>[1]): Promise<postDealAddResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -123,11 +150,11 @@ export const getPostDealAddBatchUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome may add the deals a
  * second time.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add several deals
  */
 export const postDealAddBatch = async (tradePlatform: string,
-    mT5Deal?: MT5Deal[], options?: Parameters<typeof customFetch>[1]): Promise<postDealAddBatchResponse> => {
+    mT5Deal?: NonReadonly<MT5Deal[]>, options?: Parameters<typeof customFetch>[1]): Promise<postDealAddBatchResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -180,11 +207,11 @@ export const getPostDealAddBatchArrayUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome may add the deals a
  * second time.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add several deals (plain array form)
  */
 export const postDealAddBatchArray = async (tradePlatform: string,
-    mT5Deal?: MT5Deal[], options?: Parameters<typeof customFetch>[1]): Promise<postDealAddBatchArrayResponse> => {
+    mT5Deal?: NonReadonly<MT5Deal[]>, options?: Parameters<typeof customFetch>[1]): Promise<postDealAddBatchArrayResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -237,7 +264,7 @@ export const getPostDealDeleteTicketUrl = (tradePlatform: string,
  * on the server this request is addressed to.
  * The operation is not idempotent — a repeat after an unclear outcome answers "not found".
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete a deal
  */
 export const postDealDeleteTicket = async (tradePlatform: string,
@@ -296,11 +323,11 @@ export const getPostDealPerformUrl = (tradePlatform: string,) => {
  *             second time and moves the balance twice.
  *
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Perform a deal
  */
 export const postDealPerform = async (tradePlatform: string,
-    mT5Deal?: MT5Deal, options?: Parameters<typeof customFetch>[1]): Promise<postDealPerformResponse> => {
+    mT5Deal?: NonReadonly<MT5Deal>, options?: Parameters<typeof customFetch>[1]): Promise<postDealPerformResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -357,11 +384,11 @@ export const getPostDealPerformBatchUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome performs the trades a
  * second time.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Perform several deals
  */
 export const postDealPerformBatch = async (tradePlatform: string,
-    mT5Deal?: MT5Deal[], options?: Parameters<typeof customFetch>[1]): Promise<postDealPerformBatchResponse> => {
+    mT5Deal?: NonReadonly<MT5Deal[]>, options?: Parameters<typeof customFetch>[1]): Promise<postDealPerformBatchResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -414,11 +441,11 @@ export const getPostDealPerformBatchArrayUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome performs the trades a
  * second time.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Perform several deals (plain array form)
  */
 export const postDealPerformBatchArray = async (tradePlatform: string,
-    mT5Deal?: MT5Deal[], options?: Parameters<typeof customFetch>[1]): Promise<postDealPerformBatchArrayResponse> => {
+    mT5Deal?: NonReadonly<MT5Deal[]>, options?: Parameters<typeof customFetch>[1]): Promise<postDealPerformBatchArrayResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -582,11 +609,11 @@ export const getPostDealUpdateBatchUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome applies the changes a
  * second time.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update several deals
  */
 export const postDealUpdateBatch = async (tradePlatform: string,
-    mT5Deal?: MT5Deal[], options?: Parameters<typeof customFetch>[1]): Promise<postDealUpdateBatchResponse> => {
+    mT5Deal?: NonReadonly<MT5Deal[]>, options?: Parameters<typeof customFetch>[1]): Promise<postDealUpdateBatchResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -639,11 +666,11 @@ export const getPostDealUpdateBatchArrayUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome applies the changes a
  * second time.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update several deals (plain array form)
  */
 export const postDealUpdateBatchArray = async (tradePlatform: string,
-    mT5Deal?: MT5Deal[], options?: Parameters<typeof customFetch>[1]): Promise<postDealUpdateBatchArrayResponse> => {
+    mT5Deal?: NonReadonly<MT5Deal[]>, options?: Parameters<typeof customFetch>[1]): Promise<postDealUpdateBatchArrayResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -919,11 +946,11 @@ export const getPostOrderAddUrl = (tradePlatform: string,) => {
  * with another ticket. An uncertain result code is answered as `OutcomeUnknown`;
  * `MT_RET_REQUEST_DONE` and `MT_RET_REQUEST_DONE_PARTIAL` say the order was stored.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add an order
  */
 export const postOrderAdd = async (tradePlatform: string,
-    mT5Order?: MT5Order, options?: Parameters<typeof customFetch>[1]): Promise<postOrderAddResponse> => {
+    mT5Order?: NonReadonly<MT5Order>, options?: Parameters<typeof customFetch>[1]): Promise<postOrderAddResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -977,11 +1004,11 @@ export const getPostOrderAddBatchUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome may add the orders a
  * second time.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add several orders
  */
 export const postOrderAddBatch = async (tradePlatform: string,
-    mT5Order?: MT5Order[], options?: Parameters<typeof customFetch>[1]): Promise<postOrderAddBatchResponse> => {
+    mT5Order?: NonReadonly<MT5Order[]>, options?: Parameters<typeof customFetch>[1]): Promise<postOrderAddBatchResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -1034,11 +1061,11 @@ export const getPostOrderAddBatchArrayUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome may add the orders a
  * second time.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add several orders (plain array form)
  */
 export const postOrderAddBatchArray = async (tradePlatform: string,
-    mT5Order?: MT5Order[], options?: Parameters<typeof customFetch>[1]): Promise<postOrderAddBatchArrayResponse> => {
+    mT5Order?: NonReadonly<MT5Order[]>, options?: Parameters<typeof customFetch>[1]): Promise<postOrderAddBatchArrayResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -1092,7 +1119,7 @@ export const getPostOrderCancelTicketUrl = (tradePlatform: string,
  * The operation is not idempotent — a repeat after an unclear outcome is refused with the
  * state error of the trade server, not applied twice.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Cancel an order
  */
 export const postOrderCancelTicket = async (tradePlatform: string,
@@ -1135,7 +1162,7 @@ export const getPostOrderCancelBatchUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome is refused for the
  * tickets already cancelled.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Cancel several orders
  */
 export const postOrderCancelBatch = async (tradePlatform: string,
@@ -1191,7 +1218,7 @@ export const getPostOrderDeleteTicketUrl = (tradePlatform: string,
  * must have been created on the server this request is addressed to.
  * The operation is not idempotent — a repeat after an unclear outcome answers "not found".
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete an order
  */
 export const postOrderDeleteTicket = async (tradePlatform: string,
@@ -1473,11 +1500,11 @@ export const getPostOrderUpdateUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome applies the change a
  * second time and may overwrite a newer value.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update an order
  */
 export const postOrderUpdate = async (tradePlatform: string,
-    mT5Order?: MT5Order, options?: Parameters<typeof customFetch>[1]): Promise<postOrderUpdateResponse> => {
+    mT5Order?: NonReadonly<MT5Order>, options?: Parameters<typeof customFetch>[1]): Promise<postOrderUpdateResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -1531,11 +1558,11 @@ export const getPostOrderUpdateBatchUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome applies the changes a
  * second time.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update several orders
  */
 export const postOrderUpdateBatch = async (tradePlatform: string,
-    mT5Order?: MT5Order[], options?: Parameters<typeof customFetch>[1]): Promise<postOrderUpdateBatchResponse> => {
+    mT5Order?: NonReadonly<MT5Order[]>, options?: Parameters<typeof customFetch>[1]): Promise<postOrderUpdateBatchResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -1588,11 +1615,11 @@ export const getPostOrderUpdateBatchArrayUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome applies the changes a
  * second time.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update several orders (plain array form)
  */
 export const postOrderUpdateBatchArray = async (tradePlatform: string,
-    mT5Order?: MT5Order[], options?: Parameters<typeof customFetch>[1]): Promise<postOrderUpdateBatchArrayResponse> => {
+    mT5Order?: NonReadonly<MT5Order[]>, options?: Parameters<typeof customFetch>[1]): Promise<postOrderUpdateBatchArrayResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -1645,7 +1672,7 @@ export const getPostPositionDeleteByTicketTicketUrl = (tradePlatform: string,
  * server this request is addressed to.
  * The operation is not idempotent — a repeat after an unclear outcome answers "not found".
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete a position by ticket
  */
 export const postPositionDeleteByTicketTicket = async (tradePlatform: string,
@@ -2023,7 +2050,7 @@ export const getPostPositionSplitUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome splits the positions a
  * second time by the same ratio.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Split or consolidate positions
  */
 export const postPositionSplit = async (tradePlatform: string,
@@ -2080,11 +2107,11 @@ export const getPostPositionUpdateUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome applies the change a
  * second time and may overwrite a newer value.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update a position
  */
 export const postPositionUpdate = async (tradePlatform: string,
-    mT5Position?: MT5Position, options?: Parameters<typeof customFetch>[1]): Promise<postPositionUpdateResponse> => {
+    mT5Position?: NonReadonly<MT5Position>, options?: Parameters<typeof customFetch>[1]): Promise<postPositionUpdateResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -2138,11 +2165,11 @@ export const getPostPositionUpdateBatchUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome applies the changes a
  * second time.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update several positions
  */
 export const postPositionUpdateBatch = async (tradePlatform: string,
-    mT5Position?: MT5Position[], options?: Parameters<typeof customFetch>[1]): Promise<postPositionUpdateBatchResponse> => {
+    mT5Position?: NonReadonly<MT5Position[]>, options?: Parameters<typeof customFetch>[1]): Promise<postPositionUpdateBatchResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -2195,11 +2222,11 @@ export const getPostPositionUpdateBatchArrayUrl = (tradePlatform: string,) => {
  * The operation is not idempotent — a repeat after an unclear outcome applies the changes a
  * second time.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update several positions (plain array form)
  */
 export const postPositionUpdateBatchArray = async (tradePlatform: string,
-    mT5Position?: MT5Position[], options?: Parameters<typeof customFetch>[1]): Promise<postPositionUpdateBatchArrayResponse> => {
+    mT5Position?: NonReadonly<MT5Position[]>, options?: Parameters<typeof customFetch>[1]): Promise<postPositionUpdateBatchArrayResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};

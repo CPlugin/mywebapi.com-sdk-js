@@ -21,11 +21,10 @@ import type { MT4DataServer } from './mT4DataServer';
  */
 export interface MT4DataServerApiResponse {
   /**
-     * v2 record for a single MT4 access-server (DataServer) configuration entry.
-     * Curated subset of the platform's ConDataServer — drops the internal
-     * Reserved1/Reserved2 padding and the Next pointer chain. Loading and
-     * IpInternal are widened from uint to long for JSON-safe numeric
-     * serialization.
+     * v2 record for a single MT4 access-server (DataServer) configuration entry:
+     * every stored member of the platform's `ConDataServer`, including both
+     * reserved blocks. Loading and IpInternal are widened from uint to long for
+     * JSON-safe numeric serialization.
      */
   data?: MT4DataServer | null;
   /**

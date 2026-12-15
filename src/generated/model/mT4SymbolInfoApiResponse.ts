@@ -21,15 +21,11 @@ import type { MT4SymbolInfo } from './mT4SymbolInfo';
  */
 export interface MT4SymbolInfoApiResponse {
   /**
-     * v2 record describing a single symbol's market data and metadata as held in
-     * the platform's cached copy. Curated subset of the platform's SymbolInfo:
-     * covers what clients monitoring tick feeds / building a quote panel
-     * actually need — current Bid/Ask, session High/Low, tick precision
-     * (Digits, Point), current Spread (in points), last-tick direction, and
-     * the last-tick timestamp. Internal bookkeeping (Count, UpdateFlag,
-     * Visible, SpreadBalance, Commission, CommType) is intentionally omitted:
-     * those are cache mechanics or broker-side commission config
-     * that don't belong on a real-time market-data wire.
+     * v2 record describing a single symbol as held in the platform's cached
+     * copy: the full platform `SymbolInfo`. Besides the live quote fields
+     * (Bid/Ask, session High/Low, tick precision, spread, last-tick direction and
+     * timestamp) it carries the record's cache counters, the client visibility
+     * flag and the broker's commission configuration.
      */
   data?: MT4SymbolInfo | null;
   /**

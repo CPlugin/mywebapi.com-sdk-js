@@ -10,11 +10,15 @@
  * OpenAPI spec version: 2.0
  */
 import type { ActivationModes } from './activationModes';
+import type { MT5ApiDataEntry } from './mT5ApiDataEntry';
 import type { PositionActions } from './positionActions';
 import type { PositionReasons } from './positionReasons';
 import type { TradeActivationFlags } from './tradeActivationFlags';
 import type { TradeModifyFlags } from './tradeModifyFlags';
 
+/**
+ * Position, v2 read record: the whole v1 position record plus the per-application ApiData store.
+ */
 export interface MT5Position {
   /** PositionAction */
   action?: PositionActions | null;
@@ -30,6 +34,12 @@ export interface MT5Position {
   activationPrice?: number | null;
   /** @nullable */
   activationTime?: string | null;
+  /**
+     * Parameters the applications stored on the position, in table order; `null` when the
+     * store is empty. The platform provides at most eight slots for a position.
+     * @nullable
+     */
+  readonly apiData?: readonly MT5ApiDataEntry[] | null;
   /**
      * @maxLength 32
      * @nullable

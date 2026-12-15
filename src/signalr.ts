@@ -15,6 +15,20 @@
 
 import type { TokenProvider } from './auth';
 import type { MT4V2ClientOptions } from './client';
+// * The hub sends the same C# enums as the REST surface, so their members come from the generated
+// *   models instead of a second hand-kept list: `bun run generate` refreshes both at once.
+import { ActivationType } from './generated/model/activationType';
+import { GTCMode } from './generated/model/gTCMode';
+import { MarginCalculationMode } from './generated/model/marginCalculationMode';
+import { MarginControllingType } from './generated/model/marginControllingType';
+import { MarginLevelType } from './generated/model/marginLevelType';
+import { ProfitCalculationMode } from './generated/model/profitCalculationMode';
+import { SwapType } from './generated/model/swapType';
+import { SymbolExecMode } from './generated/model/symbolExecMode';
+import { TradeCommand } from './generated/model/tradeCommand';
+import { TradeMode } from './generated/model/tradeMode';
+import { TradeRecordReason } from './generated/model/tradeRecordReason';
+import { TradeRecordState } from './generated/model/tradeRecordState';
 import {
   MT4V2SignalRError,
   RealtimeHubClient,
@@ -22,12 +36,30 @@ import {
   type SignalRClientExtras,
 } from './signalr.core';
 
+export type {
+  ActivationType,
+  GTCMode,
+  MarginCalculationMode,
+  MarginControllingType,
+  MarginLevelType,
+  ProfitCalculationMode,
+  SwapType,
+  SymbolExecMode,
+  TradeCommand,
+  TradeMode,
+  TradeRecordReason,
+  TradeRecordState,
+};
+
 // * The error class and the shared options live in `signalr.core.ts`; they stay importable from here.
 export { MT4V2SignalRError };
 export type { SignalRClientExtras };
 
 // * --- Payload types (server contract) ---------------------------------------------
-// * Names and shapes mirror `WebAPI/Hubs/MT4/v2/MT4V2Payloads.cs` exactly.
+// * Names and shapes mirror `WebAPI/Hubs/MT4/v2/MT4V2Payloads.cs` exactly. Over the hub:
+// *   a `byte[]` is a Base64 string, a `DateTime` is an ISO-8601 string in the trade server's
+// *   time zone, an enum is its name, and a nullable server field arrives as `null`. 64-bit
+// *   numbers are plain JSON numbers, so values above 2^53 lose precision.
 
 export interface ConnectionStatusPayload {
   connected: boolean;
@@ -87,23 +119,43 @@ export interface TicksOhlcPayload {
 // *   the client accepts both and case-insensitive names, and exposes the canonical name. A value it
 // *   does not know is passed through as the raw value turned into a string (for example `"7"`).
 
-export type MarginControllingType = 'Percent' | 'Currency';
-export type MarginLevelType = 'Ok' | 'MarginCall' | 'StopOut';
-export type TradeCommand = 'Buy' | 'Sell' | 'BuyLimit' | 'SellLimit' | 'BuyStop' | 'SellStop' | 'Balance' | 'Credit';
-export type TradeMode = 'No' | 'Close' | 'Full';
 export type OnlineUpdateType = 'Add' | 'Delete' | 'Update' | 'ChangeGrp';
 
 const KIND_NAMES: readonly string[] = ['Added', 'Updated', 'Deleted'];
-const CONTROLLING_TYPE_NAMES: readonly MarginControllingType[] = ['Percent', 'Currency'];
-const LEVEL_TYPE_NAMES: readonly MarginLevelType[] = ['Ok', 'MarginCall', 'StopOut'];
-const TRADE_COMMAND_NAMES: readonly TradeCommand[] = ['Buy', 'Sell', 'BuyLimit', 'SellLimit', 'BuyStop', 'SellStop', 'Balance', 'Credit'];
-const TRADE_MODE_NAMES: readonly TradeMode[] = ['No', 'Close', 'Full'];
 const ONLINE_TYPE_NAMES: readonly OnlineUpdateType[] = ['Add', 'Delete', 'Update', 'ChangeGrp'];
+const CONTROLLING_TYPE_NAMES = Object.values(MarginControllingType);
+const LEVEL_TYPE_NAMES = Object.values(MarginLevelType);
+const TRADE_COMMAND_NAMES = Object.values(TradeCommand);
+const TRADE_MODE_NAMES = Object.values(TradeMode);
+const RECORD_STATE_NAMES = Object.values(TradeRecordState);
+const RECORD_REASON_NAMES = Object.values(TradeRecordReason);
+const ACTIVATION_TYPE_NAMES = Object.values(ActivationType);
+const PROFIT_CALC_MODE_NAMES = Object.values(ProfitCalculationMode);
+const SYMBOL_EXEC_MODE_NAMES = Object.values(SymbolExecMode);
+const SWAP_TYPE_NAMES = Object.values(SwapType);
+const GTC_MODE_NAMES = Object.values(GTCMode);
+const MARGIN_CALC_MODE_NAMES = Object.values(MarginCalculationMode);
 
 const marginEnumNames = <P extends object>(p: P): P =>
   withEnumNames(p, { controllingType: CONTROLLING_TYPE_NAMES, levelType: LEVEL_TYPE_NAMES } as { [K in keyof P]?: readonly string[] });
+const tradeRecordEnumNames = <P extends object>(p: P): P =>
+  withEnumNames(p, {
+    kind: KIND_NAMES,
+    cmd: TRADE_COMMAND_NAMES,
+    state: RECORD_STATE_NAMES,
+    reason: RECORD_REASON_NAMES,
+    activationType: ACTIVATION_TYPE_NAMES,
+  } as { [K in keyof P]?: readonly string[] });
 const symbolEnumNames = <P extends object>(p: P): P =>
-  withEnumNames(p, { kind: KIND_NAMES, tradeMode: TRADE_MODE_NAMES } as { [K in keyof P]?: readonly string[] });
+  withEnumNames(p, {
+    kind: KIND_NAMES,
+    tradeMode: TRADE_MODE_NAMES,
+    profitCalculationMode: PROFIT_CALC_MODE_NAMES,
+    symbolExecMode: SYMBOL_EXEC_MODE_NAMES,
+    swapType: SWAP_TYPE_NAMES,
+    gtcMode: GTC_MODE_NAMES,
+    marginCalculationMode: MARGIN_CALC_MODE_NAMES,
+  } as { [K in keyof P]?: readonly string[] });
 
 export interface MarginCallPayload {
   login: number;
@@ -134,7 +186,9 @@ export interface TradeUpdatePayload {
   volumeLots: number;
   openPrice: number;
   openTime: string;
+  /** Stop-loss price; 0 when none is set. */
   sl: number;
+  /** Take-profit price; 0 when none is set. */
   tp: number;
   closePrice: number;
   closeTime: string;
@@ -143,6 +197,40 @@ export interface TradeUpdatePayload {
   profit: number;
   taxes: number;
   comment: string;
+  /** State of the order as reported by the trade server. */
+  state?: TradeRecordState;
+  /** Why the order was created. */
+  reason?: TradeRecordReason;
+  /** How a pending order is activated. */
+  activationType?: ActivationType;
+  /** Magic number assigned by the expert advisor; 0 when none is set. */
+  magic?: number;
+  /** Margin rate applied to the order. */
+  marginRate?: number;
+  /** Price precision of the instrument at the time of the event. */
+  digits?: number;
+  /** Expiration time of a pending order; null when the order does not expire. */
+  expiration?: string | null;
+  /** When the trade server last changed the record. */
+  timeStamp?: string;
+  /** Agent commission charged. */
+  commissionAgent?: number;
+  /** Volume executed at the gateway, in the server's units. */
+  gatewayVolume?: number;
+  /** Volume executed at the gateway, in lots. */
+  gatewayVolumeLots?: number;
+  /** Order number assigned by the gateway. */
+  gatewayOrder?: number;
+  /** Open price assigned by the gateway. */
+  gatewayOpenPrice?: number;
+  /** Close price assigned by the gateway. */
+  gatewayClosePrice?: number;
+  /** Currency conversion rates recorded with the order. */
+  convRates?: number[];
+  /** Reserved conversion bytes recorded with the order, as a Base64 string (the wire form of a byte array). */
+  convReserv?: string;
+  /** API data blocks recorded with the order. */
+  apiData?: number[];
 }
 
 export type UserUpdateKind = 'Added' | 'Updated' | 'Deleted';
@@ -157,12 +245,68 @@ export interface UserUpdatePayload {
   balance: number;
   credit: number;
   enabled: boolean;
+  /** `true` when the account may log in but not trade. */
   readOnly: boolean;
   regDate: string;
   lastDate: string;
   email: string;
   phone: string;
   comment: string;
+  /** Raw enable-flags bitfield of the account. */
+  enableFlags?: number;
+  /** Raw password-change flag of the account record: 0 disallows, any other value allows (the trade server
+   *  also reports values above 1). */
+  enableChangePassword?: number;
+  /** Raw one-time-password flag of the account record: 0 disabled, any other value enabled (the trade
+   *  server also reports values above 1). */
+  enableOtp?: number;
+  /** Reserved enable-flag words of the account record. */
+  enableReserved?: number[];
+  /** When the account record was last changed. */
+  timeStamp?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+  address?: string;
+  leadSource?: string;
+  /** Additional identifier of the account holder. */
+  id?: string;
+  /** Free-form account status carried by the server. */
+  status?: string;
+  /** Login of the agent account, 0 when the account is not an agent's client. */
+  agentAccount?: number;
+  /** Last known IPv4 address of the account in integer form. */
+  lastIp?: number;
+  prevMonthBalance?: number;
+  prevBalance?: number;
+  interestRate?: number;
+  taxes?: number;
+  prevMonthEquity?: number;
+  prevEquity?: number;
+  /** Reserved block of the account record: the platform's two 64-bit values as sixteen raw bytes, Base64 on
+   *  the wire (the wire form of a byte array). The bits are not numbers and are published unchanged. */
+  reserved2?: string;
+  /** Raw report-delivery flag of the account record: 0 off, any other value on (the trade server also
+   *  reports values above 1). */
+  sendReports?: number;
+  /** Colour assigned to the account in the manager terminal. */
+  userColor?: number;
+  /** Reserved bytes of the account record, as a Base64 string (the wire form of a byte array). */
+  unused?: string;
+  /** Account password (the platform's fixed 16 bytes), as a Base64 string. */
+  password?: string;
+  /** Investor (read-only) password, as a Base64 string. */
+  passwordInvestor?: string;
+  /** Phone password of the account. */
+  passwordPhone?: string;
+  /** One-time-password secret (the platform's fixed 32 bytes), as a Base64 string. */
+  otpSecret?: string;
+  /** API data bytes of the account record, as a Base64 string. */
+  apiData?: string;
+  /** Secure reserved block of the account record. */
+  secureReserved?: string;
+  /** MetaQuotes ID of the terminal last associated with the account. */
+  mqid?: number;
 }
 
 export type SymbolUpdateKind = 'Added' | 'Updated' | 'Deleted';
@@ -183,6 +327,117 @@ export interface SymbolUpdatePayload {
   tickSize: number;
   marginInitial: number;
   marginMaintenance: number;
+  /** Data feed the quotes of the symbol come from. */
+  source?: string;
+  /** Symbol type identifier as reported by the trade server. */
+  type?: number;
+  /** Background colour of the symbol in the terminal, as a BGR integer. */
+  backgroundColor?: number;
+  /** Tick counter of the symbol. */
+  count?: number;
+  /** Tick counter of the symbol as the data feed reports it. */
+  countOriginal?: number;
+  /** Whether quotes arrive in real time; 0 when they are delayed. */
+  realtime?: number;
+  /** When quoting of the symbol starts. */
+  starting?: string;
+  /** When quoting of the symbol expires. */
+  expiration?: string;
+  /** How profit and margin are calculated for the symbol. */
+  profitCalculationMode?: ProfitCalculationMode;
+  /** Reserved profit-calculation word of the symbol record. */
+  profitReserved?: number;
+  /** Tick filter type of the symbol. */
+  filter?: number;
+  filterCounter?: number;
+  /** Tick filter price-change limit. */
+  filterLimit?: number;
+  /** Tick filter smoothing factor. */
+  filterSmoothing?: number;
+  /** Reserved tick-filter value of the symbol record. */
+  filterReserved?: number;
+  /** Whether the trade server logs events of the symbol. */
+  logging?: number;
+  /** Spread balance in points. */
+  spreadBalance?: number;
+  /** Order execution mode of the symbol. */
+  symbolExecMode?: SymbolExecMode;
+  /** 0 = swaps disabled, non-zero = enabled. */
+  swapEnable?: number;
+  /** How swaps are charged on the symbol. */
+  swapType?: SwapType;
+  swapLong?: number;
+  swapShort?: number;
+  /** Weekday (1-7) the triple swap is charged on. */
+  swapRollover3Days?: number;
+  /** How good-till-cancelled orders are handled. */
+  gtcMode?: GTCMode;
+  /** How margin is calculated for the symbol. */
+  marginCalculationMode?: MarginCalculationMode;
+  /** Hedged margin per lot. */
+  marginHedged?: number;
+  /** Divider applied when calculating margin. */
+  marginDivider?: number;
+  /** Percentage charged as commission on the symbol. */
+  percentage?: number;
+  /** Size of one point in price units. */
+  point?: number;
+  /** Price multiplier applied to the symbol's quotes. */
+  multiply?: number;
+  bidTickValue?: number;
+  askTickValue?: number;
+  /** 0 = long and short positions allowed, non-zero = long only. */
+  longOnly?: number;
+  /** Maximum volume of one instant-execution request; 0 = unlimited. */
+  instantMaxVolume?: number;
+  /** Currency margin is calculated in, when it differs from the deposit currency. */
+  marginCurrency?: string;
+  /** Strong hedged margin per lot. */
+  marginHedgedStrong?: number;
+  /** Value date of the instrument. */
+  valueDate?: string;
+  /** Quotes delay in seconds; 0 = real time. */
+  quotesDelay?: number;
+  /** 0 = standard swap charging, non-zero = use the open price. */
+  swapOpenPrice?: number;
+  /** 0 = swap, non-zero = variation margin. */
+  swapVariationMargin?: number;
+  /** Quote and trade sessions of the symbol, one entry per weekday, Sunday first. */
+  sessions?: MT4SymbolDaySessionsPayload[];
+  /** Reserved words of the symbol record. */
+  unused?: number[];
+  /** Reserved words of the symbol record used by external systems. */
+  externalUnused?: number[];
+}
+
+/** Quote and trade sessions of a symbol for one weekday. */
+export interface MT4SymbolDaySessionsPayload {
+  /** Weekday: 0 = Sunday, 1 = Monday, …, 6 = Saturday. */
+  dayOfWeek: number;
+  /** Whether quote sessions roll over midnight. */
+  quoteOvernight: number;
+  /** Whether trade sessions roll over midnight. */
+  tradeOvernight: number;
+  /** Reserved words of the weekday record. */
+  reserved: number[];
+  /** Quote (price) session windows of the day, in the server's positional order; unused slots are present as zeroed windows. */
+  quote: MT4SymbolSessionPayload[];
+  /** Trade (order acceptance) session windows of the day, in the server's positional order; unused slots are present as zeroed windows. */
+  trade: MT4SymbolSessionPayload[];
+}
+
+/** One open/close window of a symbol's quoting or trading session. */
+export interface MT4SymbolSessionPayload {
+  /** Session opens at this hour (0-23). */
+  openHour: number;
+  /** Session opens at this minute (0-59). */
+  openMinute: number;
+  /** Session closes at this hour (0-23). */
+  closeHour: number;
+  /** Session closes at this minute (0-59). */
+  closeMinute: number;
+  /** Alignment block the platform carries with the window, returned exactly as stored; always 7 elements. */
+  align?: number[];
 }
 
 /** Margin-level snapshots of several accounts, sent once per sampling period. */
@@ -403,8 +658,7 @@ export class MT4V2SignalRClient extends RealtimeHubClient {
   }
 
   streamTrades(): AsyncIterable<TradeUpdatePayload> {
-    return this.streamOf<TradeUpdatePayload>('StreamTrades', [], (p) =>
-      withEnumNames(p, { kind: KIND_NAMES, cmd: TRADE_COMMAND_NAMES }));
+    return this.streamOf<TradeUpdatePayload>('StreamTrades', [], tradeRecordEnumNames);
   }
 
   streamUserUpdates(): AsyncIterable<UserUpdatePayload> {

@@ -11,8 +11,8 @@
  */
 
 /**
- * v2 record for a single MT4 firewall (access) rule. Curated subset of
- * the platform's ConAccess struct — drops the 17-int Reserved padding.
+ * v2 record for a single MT4 firewall (access) rule: the action, the address
+ * range and the comment, plus the platform's reserved block.
  * IpFrom/IpTo are widened from uint to long so the JSON-serialized
  * numeric value fits inside JS Number safely (no precision loss).
  */
@@ -32,4 +32,9 @@ export interface MT4Access {
   ipFrom?: number;
   /** IP range end (uint widened to long for JSON safety) */
   ipTo?: number;
+  /**
+     * Platform reserved block (17 ints)
+     * @nullable
+     */
+  reserved?: number[] | null;
 }

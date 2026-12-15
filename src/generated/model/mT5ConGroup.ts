@@ -25,6 +25,10 @@ import type { EnTradeRightsFlags } from './enTradeRightsFlags';
 import type { EnTransferMode } from './enTransferMode';
 import type { MT5ConGroupCommissions } from './mT5ConGroupCommissions';
 
+/**
+ * Group configuration, v2 read record: the whole v1 group record plus the fields the frozen v1
+ * answer does not read.
+ */
 export interface MT5ConGroup {
   /** EnAuthMode */
   authMode?: EnAuthMode | null;
@@ -138,6 +142,12 @@ export interface MT5ConGroup {
   marginCall?: number | null;
   /** margin calculation flags EnMarginFlags */
   marginFlags?: EnMarginCalcFlags | null;
+  /**
+     * Floating leverage tiers of the group, as the platform keeps them (a textual
+     * configuration, returned verbatim).
+     * @nullable
+     */
+  marginFloatingLeverage?: string | null;
   /** EnFreeMarginMode */
   marginFreeMode?: EnFreeMarginMode | null;
   /**
@@ -186,12 +196,12 @@ export interface MT5ConGroup {
      */
   reportsSMTP?: string | null;
   /**
-     * reports SMTP server login
+     * reports SMTP server login (a credential of the broker's mail server; masked in logs)
      * @nullable
      */
   reportsSMTPLogin?: string | null;
   /**
-     * reports SMTP server password
+     * reports SMTP server password (a credential of the broker's mail server; masked in logs)
      * @nullable
      */
   reportsSMTPPass?: string | null;

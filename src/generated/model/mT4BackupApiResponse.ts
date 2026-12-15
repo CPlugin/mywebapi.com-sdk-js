@@ -21,8 +21,9 @@ import type { MT4Backup } from './mT4Backup';
  */
 export interface MT4BackupApiResponse {
   /**
-     * Backup configuration of the MT4 server. All fields except the slave-server password, which is never
-     * returned. Enumerations are returned as their names.
+     * Backup configuration of the MT4 server: every member of the platform's
+     * `ConBackup`, including the slave-server password. Enumerations are
+     * returned as their names.
      */
   data?: MT4Backup | null;
   /**

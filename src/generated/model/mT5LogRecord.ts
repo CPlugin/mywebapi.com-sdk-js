@@ -24,6 +24,12 @@ export interface MT5LogRecord {
      */
   message?: string | null;
   /**
+     * Reserved words of the journal record, returned exactly as the trade server holds them.
+     * Always 2 elements; empty when the record was not read from the platform.
+     * @nullable
+     */
+  reserved?: number[] | null;
+  /**
      * Source of the entry: the component of the trade server that recorded it.
      * @nullable
      */

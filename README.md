@@ -2,7 +2,7 @@
 
 TypeScript client for the CPlugin WebAPI v2 — a management API for trading-platform servers.
 
-**Status:** Version `0.9.0`. The package keeps the generated REST catalog and typed MT4/MT5 realtime clients in one entry point; minor releases may introduce breaking changes while the package remains at `0.x`. Pin a version in production.
+**Status:** Version `0.10.0`. The package keeps the generated REST catalog and typed MT4/MT5 realtime clients in one entry point; minor releases may introduce breaking changes while the package remains at `0.x`. Pin a version in production.
 
 - **Auto-generated types** from the live OpenAPI spec — all endpoints, DTOs, and enums are exact and stay in sync with the server.
 - **Unified entry point** — `CPluginWebApiClient` with `mt4` and `mt5` namespaces; credentials and token management configured once at instantiation.
@@ -334,6 +334,8 @@ await client.mt4.postTradeTransaction(tp, transaction, {
 
 Keys are private to your API client and to the operation. A repeated key returns the original result instead of executing again; see [Safe recovery with `Idempotency-Key`](#safe-recovery-with-idempotency-key).
 
+A refusal with HTTP 422 and the `Validation` code means the key cannot be used for this request: it was already used for a different request, the caller does not match the one that stored the answer, or the deployment does not know the stored answer. It does not prove the original operation did not run — a trade sent under that key may already have executed. Check the original request's stored answer or the server state (for example the account's open trades) before sending anything, and do not resend with a fresh key on the assumption that nothing happened. The SDK never retries a 422 automatically.
+
 ## Pagination helpers
 
 The SDK exports `paged()`, `paginate()`, and `collectAll()` helpers for paginated endpoints.
@@ -394,7 +396,7 @@ bun run build         # outputs dist/index.js + dist/*.d.ts
 Real-time streaming clients are exported from this package. `@microsoft/signalr` is a required runtime dependency and is installed with the SDK; the build keeps the official package external so consumers can use their normal bundler/runtime.
 
 
-Open a hub from the same client — it reuses the client's environment and OAuth token:
+Open a hub from the same client — it reuses the client's environment, OAuth token and loopback policy: with `allowInsecureLoopback: true` (plain HTTP, only for explicit loopback tests) the hub clients get the same allowance; a per-hub `{ allowInsecureLoopback: false }` tightens it back to strict HTTPS, and a non-loopback plain-HTTP host is refused either way.
 
 ```ts
 const rt = client.realtime.mt4(tradePlatform);   // or client.realtime.mt5(tradePlatform)
