@@ -2,9 +2,9 @@
 
 All notable changes to `@mywebapi.com/sdk`. The package follows [semver](https://semver.org/); while it is at `0.x`, a minor release may contain breaking changes.
 
-## [0.9.0] - 2026-12-14
+## [0.9.0] - 2026-12-15
 
-Regenerated from the WebAPI v2 document of 14.12.2026 (main x64 and the MT4 x86 companion host, 455 operations).
+Regenerated from the WebAPI v2 document of 15.12.2026 (main x64 and the MT4 x86 companion host, 455 operations).
 
 ### Changed
 
