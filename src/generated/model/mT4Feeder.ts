@@ -12,9 +12,9 @@
 import type { DataFeedMode } from './dataFeedMode';
 
 /**
- * v2 record for a single MT4 quote/news feeder configuration. Curated
- * subset of the platform's ConFeeder — drops the platform's Unused
- * reserved blob AND the `Password` field (datafeed credentials).
+ * v2 record for a single MT4 quote/news feeder configuration: every member of
+ * the platform's `ConFeeder`, including the datafeed password and the
+ * reserved blob.
  */
 export interface MT4Feeder {
   /** Reconnect count before switching to sleep timeout */
@@ -46,6 +46,11 @@ export interface MT4Feeder {
   /** News language id */
   newsLangId?: number;
   /**
+     * Datafeed password (upstream credential)
+     * @nullable
+     */
+  password?: string | null;
+  /**
      * Upstream feeder server address
      * @nullable
      */
@@ -56,4 +61,9 @@ export interface MT4Feeder {
   timeoutReconnect?: number;
   /** Reconnect delay after "sleep" attempts threshold (default ~60s) */
   timeoutSleep?: number;
+  /**
+     * Platform reserved blob (132 characters)
+     * @nullable
+     */
+  unused?: string | null;
 }

@@ -11,9 +11,8 @@
  */
 
 /**
- * v2 record for a single MT4 backup file descriptor. Curated subset of
- * the platform's `BackupInfo` — drops the 6-int reserved blob and
- * keeps only the three consumer-facing fields.
+ * v2 record for a single MT4 backup file descriptor: the file name, size and
+ * modification time, plus the platform's reserved block.
  */
 export interface MT4BackupInfo {
   /**
@@ -21,6 +20,11 @@ export interface MT4BackupInfo {
      * @nullable
      */
   file?: string | null;
+  /**
+     * Platform reserved block (6 ints)
+     * @nullable
+     */
+  reserved?: number[] | null;
   /**
      * File size in bytes. Source field is a 32-bit signed int —
      * widened to `long` here to give the client JSON-safe

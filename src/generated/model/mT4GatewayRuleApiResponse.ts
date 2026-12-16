@@ -22,8 +22,8 @@ import type { MT4GatewayRule } from './mT4GatewayRule';
 export interface MT4GatewayRuleApiResponse {
   /**
      * v2 record for a single MT4 gateway-rule entry (STP execution routing
-     * policy). Curated subset of the platform's ConGatewayRule — drops the
-     * internal RequestRreserved/ExeReserved padding blocks.
+     * policy): every member of the platform's `ConGatewayRule`, including
+     * the request and execution reserved blocks.
      * <br>
      * Each rule selects orders by RequestSymbol and RequestGroup (each can
      * be an exact name, a wildcard mask, or a group identifier), then

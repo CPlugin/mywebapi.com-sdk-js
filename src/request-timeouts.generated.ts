@@ -278,6 +278,7 @@ export const OPERATION_TIMEOUTS: ReadonlyArray<readonly [method: string, path: s
   ["PATCH", "/api/v2/MT5/{tradePlatform}/GroupRecord/{group}", 15],
   ["GET", "/api/v2/MT5/{tradePlatform}/GroupRequest/{group}", 10],
   ["GET", "/api/v2/MT5/{tradePlatform}/GroupRequestArray/{mask}", 10],
+  ["GET", "/api/v2/MT5/{tradePlatform}/GroupSymbols/{group}", 10],
   ["POST", "/api/v2/MT5/{tradePlatform}/GroupUpdate/{group}", 15],
   ["POST", "/api/v2/MT5/{tradePlatform}/GroupUpdateBatch", 15],
   ["GET", "/api/v2/MT5/{tradePlatform}/HistoryRequest/{login}", 30],

@@ -11,9 +11,9 @@
  */
 
 /**
- * Trading account: identity, contact, financial and flag fields. Credentials and secrets are
- * never returned. Account flags come as one bitfield in MT4User.EnableFlags, with the bits
- * documented on that property.
+ * Trading account: the complete record the trade platform holds for the login — identity,
+ * contact, financial, credential, access and bookkeeping fields. Every field of the platform's
+ * account record is returned as the platform stores it; none is withheld or derived.
  */
 export interface MT4User {
   /**
@@ -23,6 +23,12 @@ export interface MT4User {
   address?: string | null;
   /** IB / agent account number that referred this client */
   agentAccount?: number;
+  /**
+     * The platform's API data block for this account: a fixed 16 bytes, returned as stored.
+     * Sent as a Base64 string.
+     * @nullable
+     */
+  apiData?: string | null;
   /** Current balance */
   balance?: number;
   /**
@@ -48,15 +54,39 @@ export interface MT4User {
      */
   email?: string | null;
   /**
-     * Account flag bitfield (the platform's `EnableFlags`). Documented bits:
-     *   * 0x01 = account enabled (login allowed)
-     *   * 0x02 = client may change password
-     *   * 0x04 = account is read-only (no trading)
-     *   * 0x08 = OTP enrolment required at login
-     * Bit positions reflect MT4 build 1455. Verify against the current MT4
-     * Manager docs if pinning behaviour to a specific bit.
+     * Raw "account enabled" switch: zero = disabled, non-zero = enabled. An independent
+     * trade-platform value — never derivable from MT4User.EnableFlags.
+     */
+  enable?: number;
+  /**
+     * Raw "client may change the password" switch: zero = not allowed, non-zero = allowed.
+     * An independent trade-platform value — never derivable from MT4User.EnableFlags.
+     */
+  enableChangePassword?: number;
+  /**
+     * The platform's additional access-flags bitfield, returned as the trade platform stores it.
+     * Its bit positions are a trade-platform build detail and are not interpreted here; the
+     * account's per-purpose access switches are the separate MT4User.Enable,
+     * MT4User.EnableReadOnly, MT4User.EnableChangePassword and
+     * MT4User.EnableOTP fields, which are independent values — not bits of this one.
      */
   enableFlags?: number;
+  /**
+     * Raw "one-time password allowed" switch: zero = not allowed, non-zero = allowed.
+     * An independent trade-platform value — never derivable from MT4User.EnableFlags.
+     */
+  enableOTP?: number;
+  /**
+     * Raw read-only switch: zero = normal trading account, non-zero = read-only.
+     * An independent trade-platform value — never derivable from MT4User.EnableFlags.
+     */
+  enableReadOnly?: number;
+  /**
+     * Reserved by the trade platform for future use — one integer, returned as stored
+     * (not an access switch, despite the name).
+     * @nullable
+     */
+  enableReserved?: number[] | null;
   /**
      * External customer identifier (e.g. CRM/KYC link). The platform's `Id` field.
      * @nullable
@@ -69,9 +99,12 @@ export interface MT4User {
   group?: string | null;
   /** Interest rate (broker-defined, often used for swaps) */
   interestRate?: number;
-  /** UTC timestamp of the last MT4 server interaction */
+  /**
+     * Timestamp of the last trade-server interaction, in the same server clock and with the
+     * same no-time-zone caveat as MT4User.RegistrationDate.
+     */
   lastDate?: string;
-  /** Last connection IP as raw int (use platform helpers to format) */
+  /** Last connection address as the raw packed 32-bit value; the caller formats it */
   lastIP?: number;
   /**
      * Lead source / referral channel tag
@@ -84,10 +117,8 @@ export interface MT4User {
   login?: number;
   /**
      * MetaQuotes ID for mobile push notifications (0 if not linked).
-     * Typed as `long` in v2 even though current builds store it in
-     * 32 bits — the platform exposes a wider underlying type and a checked
-     * narrowing cast would crash for accounts whose mqid sits above
-     * Int32.MaxValue. Future-proofs the contract against MQ widening.
+     * The trade platform stores it as an unsigned 32-bit value, so v2 publishes it as
+     * `long`: the full 0..4294967295 range is representable without a narrowing cast.
      */
   mqid?: number;
   /**
@@ -95,6 +126,31 @@ export interface MT4User {
      * @nullable
      */
   name?: string | null;
+  /**
+     * One-time-password secret: the platform's fixed 32-byte OTP key.
+     * Sent as a Base64 string.
+     * @nullable
+     */
+  otpSecret?: string | null;
+  /**
+     * Trading password, exactly the bytes the trade platform stores for the login (the platform
+     * keeps a fixed 16-byte value; a password that was never set is 16 zero bytes, not an absent
+     * property). Sent as a Base64 string.
+     * @nullable
+     */
+  password?: string | null;
+  /**
+     * Investor (read-only) password: the same fixed 16 bytes as MT4User.Password.
+     * Sent as a Base64 string.
+     * @nullable
+     */
+  passwordInvestor?: string | null;
+  /**
+     * The account's telephone password, as text in the code page of the trade platform's
+     * connection. Returned as stored.
+     * @nullable
+     */
+  passwordPhone?: string | null;
   /**
      * Contact phone
      * @nullable
@@ -108,8 +164,26 @@ export interface MT4User {
   prevMonthBalance?: number;
   /** Equity at the start of the previous calendar month */
   prevMonthEquity?: number;
-  /** UTC timestamp when the account was created */
+  /**
+     * Creation timestamp in the trade platform's server clock. It carries no time zone and the
+     * value's `DateTimeKind` is not meaningful.
+     */
   registrationDate?: string;
+  /**
+     * Reserved by the trade platform for future use — its two 64-bit values as sixteen raw bytes
+     * (Base64 on the wire), returned exactly as the platform stores them.
+     * The bits are not numbers: the block may hold a signaling NaN payload, a negative zero or any
+     * other pattern, and a floating-point load is allowed to quiet a signaling NaN. It therefore
+     * travels as bytes and is never converted to or from a System.Double.
+     * @nullable
+     */
+  reserved2?: string | null;
+  /**
+     * Reserved by the trade platform for future use — fixed-width text in the code page of the
+     * connection, returned as stored.
+     * @nullable
+     */
+  secureReserved?: string | null;
   /** 0 = no reports, non-zero = nightly email reports enabled */
   sendReports?: number;
   /**
@@ -124,6 +198,18 @@ export interface MT4User {
   status?: string | null;
   /** Tax rate applied to the account */
   taxes?: number;
+  /**
+     * Record timestamp in the trade platform's server clock. It carries no time zone and the
+     * value's `DateTimeKind` is not meaningful; fractions of a second are rounded to the
+     * nearest second. Distinct from MT4User.RegistrationDate and MT4User.LastDate.
+     */
+  timeStamp?: string;
+  /**
+     * Reserved by the trade platform for future use — a fixed 40 bytes, returned as stored.
+     * Sent as a Base64 string.
+     * @nullable
+     */
+  unused?: string | null;
   /** UI tint color in terminal client lists */
   userColor?: number;
   /**

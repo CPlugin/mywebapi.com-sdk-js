@@ -36,6 +36,33 @@ import type {
 import { customFetch } from '../mutator';
 
 
+
+// https://stackoverflow.com/questions/49579094/typescript-conditional-types-filter-out-readonly-properties-pick-only-requir/49579497#49579497
+type IfEquals<X, Y, A = X, B = never> = (<T>() => T extends X ? 1 : 2) extends <
+T,
+>() => T extends Y ? 1 : 2
+? A
+: B;
+
+type WritableKeys<T> = {
+[P in keyof T]-?: IfEquals<
+  { [Q in P]: T[P] },
+  { -readonly [Q in P]: T[P] },
+  P
+>;
+}[keyof T];
+
+type UnionToIntersection<U> =
+  (U extends any ? (k: U)=>void : never) extends ((k: infer I)=>void) ? I : never;
+type DistributeReadOnlyOverUnions<T> = T extends any ? NonReadonly<T> : never;
+
+type Writable<T> = Pick<T, WritableKeys<T>>;
+type NonReadonly<T> = [T] extends [UnionToIntersection<T>] ? {
+  [P in keyof Writable<T>]: T[P] extends object
+    ? NonReadonly<NonNullable<T[P]>>
+    : T[P];
+} : DistributeReadOnlyOverUnions<T>;
+
 export type postDealDeleteBatchResponse200 = {
   data: MT5ResultListApiResponse
   status: 200
@@ -64,7 +91,7 @@ export const getPostDealDeleteBatchUrl = (tradePlatform: string,) => {
  * Deleting deals does not change balances or open positions, so the
  * account may afterwards fail consistency checks.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete deals in bulk
  */
 export const postDealDeleteBatch = async (tradePlatform: string,
@@ -477,11 +504,11 @@ export const getPostDealUpdateUrl = (tradePlatform: string,) => {
  * so fields left null keep their current values. Required fields of the deal must still be
  * valid on the server (login, symbol, action, volume, price, time, digits, contract size).
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update a deal
  */
 export const postDealUpdate = async (tradePlatform: string,
-    mT5Deal?: MT5Deal, options?: Parameters<typeof customFetch>[1]): Promise<postDealUpdateResponse> => {
+    mT5Deal?: NonReadonly<MT5Deal>, options?: Parameters<typeof customFetch>[1]): Promise<postDealUpdateResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};
@@ -692,7 +719,7 @@ export const getPostOrderDeleteBatchUrl = (tradePlatform: string,) => {
  * ticket and the caller inspects them itself; on a complete failure no array is
  * returned. A request without tickets is rejected as invalid input.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete several orders at once
  */
 export const postOrderDeleteBatch = async (tradePlatform: string,
@@ -1139,7 +1166,7 @@ export const getPostPositionDeleteBatchUrl = (tradePlatform: string,) => {
  * Deleting positions does not touch the deal history, so the account may
  * afterwards fail consistency checks.
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete positions in bulk
  */
 export const postPositionDeleteBatch = async (tradePlatform: string,

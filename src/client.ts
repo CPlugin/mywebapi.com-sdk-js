@@ -359,9 +359,12 @@ export class CPluginWebApiClient {
 
   // Immutable connection config; each operation gets context through RequestInit.
   private readonly base: BaseContext;
+  /** The client-wide loopback policy, inherited by the realtime accessor. Strict HTTPS unless set. */
+  private readonly allowInsecureLoopback: boolean;
 
   constructor(init: CPluginWebApiClientInit) {
     const env = resolveEnvironment(init);
+    this.allowInsecureLoopback = env.allowInsecureLoopback === true;
 
     const tokenProvider: TokenProvider = new ClientCredentialsTokenProvider({
       clientId: init.clientId,
@@ -443,12 +446,15 @@ export class CPluginWebApiClient {
     // * Wire realtime accessor — captures base so the SignalR client shares
     // *   the same tokenProvider and apiBaseUrl as the REST namespaces above.
     const base = this.base;
+    const insecureLoopback = this.allowInsecureLoopback ? { allowInsecureLoopback: true as const } : {};
     this.realtime = {
       mt4: (tradePlatform, extras) =>
         new MT4V2SignalRClient({
           tokenProvider: base.tokenProvider,
           baseUrl: base.apiBaseUrl,
           tradePlatform,
+          ...insecureLoopback,
+          // * An explicit extras value wins over the client-wide policy in both directions.
           ...(extras ?? {}),
         }),
       mt5: (tradePlatform, extras) =>
@@ -456,6 +462,7 @@ export class CPluginWebApiClient {
           tokenProvider: base.tokenProvider,
           baseUrl: base.apiBaseUrl,
           tradePlatform,
+          ...insecureLoopback,
           ...(extras ?? {}),
         }),
     };

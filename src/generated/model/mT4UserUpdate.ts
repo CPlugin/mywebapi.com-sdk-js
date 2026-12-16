@@ -55,7 +55,8 @@ export interface MT4UserUpdate {
      */
   email?: string | null;
   /**
-     * Account flag bitfield — see MT4User.EnableFlags for bit semantics
+     * Account flag bitfield, written to the platform as supplied. The per-purpose access
+     * switches are separate platform fields, not bits of this value.
      * @nullable
      */
   enableFlags?: number | null;

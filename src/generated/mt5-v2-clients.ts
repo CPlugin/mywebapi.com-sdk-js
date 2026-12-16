@@ -72,7 +72,7 @@ export const getPostAttachmentAddUrl = (tradePlatform: string,) => {
  *             The operation is not idempotent — a repeat after an unclear outcome creates a second record.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Store a file and link it to a document or a comment
  */
 export const postAttachmentAdd = async (tradePlatform: string,
@@ -129,7 +129,7 @@ export const getPostAttachmentAddBatchUrl = (tradePlatform: string,) => {
  * server assigned; a failure of the link is reported in the entry of that file.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Store files and link them in bulk
  */
 export const postAttachmentAddBatch = async (tradePlatform: string,
@@ -184,7 +184,7 @@ export const getPostAttachmentAddBatchArrayUrl = (tradePlatform: string,) => {
  * and link target, and one entry per file is returned with the identifier the server assigned.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Store files and link them in bulk (plain array)
  */
 export const postAttachmentAddBatchArray = async (tradePlatform: string,
@@ -293,7 +293,7 @@ export const getPostClientAddUrl = (tradePlatform: string,) => {
  * record is returned as stored by the server, including the identifier it was assigned.
  * A client with the same details is not deduplicated: every call creates a new record.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Create a client
  */
 export const postClientAdd = async (tradePlatform: string,
@@ -350,7 +350,7 @@ export const getPostClientAddBatchUrl = (tradePlatform: string,) => {
  * per client, so inspect each result instead of trusting the batch as a whole.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add clients in bulk
  */
 export const postClientAddBatch = async (tradePlatform: string,
@@ -405,7 +405,7 @@ export const getPostClientAddBatchArrayUrl = (tradePlatform: string,) => {
  * one entry per client is returned, together with the identifier the server assigned.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add clients in bulk (plain array)
  */
 export const postClientAddBatchArray = async (tradePlatform: string,
@@ -462,7 +462,7 @@ export const getPostClientDeleteClientIdUrl = (tradePlatform: string,
  * call and stay on the server. The response carries the platform result code of the
  * operation.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete a client
  */
 export const postClientDeleteClientId = async (tradePlatform: string,
@@ -503,7 +503,7 @@ export const getPostClientDeleteBatchUrl = (tradePlatform: string,) => {
  * reversible. Accounts and documents attached to the clients are not deleted by this call.
  * One entry per identifier is returned, so a partial failure names the records that survived.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete clients in bulk
  */
 export const postClientDeleteBatch = async (tradePlatform: string,
@@ -704,7 +704,7 @@ export const getPostClientUpdateUrl = (tradePlatform: string,) => {
  * refused. A client can only be changed from the server that created it; a record that does not
  * exist is answered with a platform error. The response carries the record as stored by the server.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update a client
  */
 export const postClientUpdate = async (tradePlatform: string,
@@ -759,7 +759,7 @@ export const getPostClientUpdateBatchUrl = (tradePlatform: string,) => {
  * must be complete, not only the changed fields. One entry per client is returned, so a partial
  * failure names the clients that were refused.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update clients in bulk
  */
 export const postClientUpdateBatch = async (tradePlatform: string,
@@ -813,7 +813,7 @@ export const getPostClientUpdateBatchArrayUrl = (tradePlatform: string,) => {
  * Same operation as `ClientUpdateBatch` with the same rules: every record must be complete and
  * one entry per client is returned.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update clients in bulk (plain array)
  */
 export const postClientUpdateBatchArray = async (tradePlatform: string,
@@ -871,7 +871,7 @@ export const getPostClientUserAddClientIdLoginUrl = (tradePlatform: string,
  * to another client may fail with a platform error. The response carries the platform
  * result code of the operation.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Attach a trading account to a client
  */
 export const postClientUserAddClientIdLogin = async (tradePlatform: string,
@@ -914,7 +914,7 @@ export const getPostClientUserAddBatchClientIdUrl = (tradePlatform: string,
  * the call does not create them — and the account data is not copied into the client. One entry
  * per login is returned, so a partial failure names the accounts that stayed unbound.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Bind trading accounts to a client in bulk
  */
 export const postClientUserAddBatchClientId = async (tradePlatform: string,
@@ -971,7 +971,7 @@ export const getPostClientUserDeleteClientIdLoginUrl = (tradePlatform: string,
  * Removes the link between the account and the client record. The account itself is not deleted
  * and stays on the server. The response carries the platform result code of the operation.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Unbind a trading account from a client
  */
 export const postClientUserDeleteClientIdLogin = async (tradePlatform: string,
@@ -1014,7 +1014,7 @@ export const getPostClientUserDeleteBatchClientIdUrl = (tradePlatform: string,
  * themselves are not deleted. One entry per login is returned, so a partial failure names the
  * accounts that stayed bound.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Unbind trading accounts from a client in bulk
  */
 export const postClientUserDeleteBatchClientId = async (tradePlatform: string,
@@ -1113,7 +1113,7 @@ export const getPostCommentAddUrl = (tradePlatform: string,) => {
  * server that holds the client. Files are attached to the comment separately.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add a comment to a client or a document
  */
 export const postCommentAdd = async (tradePlatform: string,
@@ -1168,7 +1168,7 @@ export const getPostCommentAddBatchUrl = (tradePlatform: string,) => {
  * comment is returned with the identifier the server assigned.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add comments in bulk
  */
 export const postCommentAddBatch = async (tradePlatform: string,
@@ -1223,7 +1223,7 @@ export const getPostCommentAddBatchArrayUrl = (tradePlatform: string,) => {
  * together with the identifier the server assigned.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add comments in bulk (plain array)
  */
 export const postCommentAddBatchArray = async (tradePlatform: string,
@@ -1278,7 +1278,7 @@ export const getPostCommentDeleteCommentIdUrl = (tradePlatform: string,
  * Removes the comment from the client or document it belongs to. The operation is not reversible and
  * does not delete the files attached to the comment. The response carries the platform result code.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete a comment
  */
 export const postCommentDeleteCommentId = async (tradePlatform: string,
@@ -1319,7 +1319,7 @@ export const getPostCommentDeleteBatchUrl = (tradePlatform: string,) => {
  * attached files. One entry per identifier is returned, so a partial failure names the comments
  * that survived.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete comments in bulk
  */
 export const postCommentDeleteBatch = async (tradePlatform: string,
@@ -1518,7 +1518,7 @@ export const getPostCommentUpdateUrl = (tradePlatform: string,) => {
  * it first and change what is needed. The client and, for a document comment, the document must be
  * identified. A comment can only be changed from the server that holds its client.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Change a comment
  */
 export const postCommentUpdate = async (tradePlatform: string,
@@ -1572,7 +1572,7 @@ export const getPostCommentUpdateBatchUrl = (tradePlatform: string,) => {
  * Writes several changed comments back in one call with the same rules as the single change:
  * every record must be complete. One entry per comment is returned.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Change comments in bulk
  */
 export const postCommentUpdateBatch = async (tradePlatform: string,
@@ -1626,7 +1626,7 @@ export const getPostCommentUpdateBatchArrayUrl = (tradePlatform: string,) => {
  * Same operation as `CommentUpdateBatch` with the same rules: every record must be complete
  * and one entry per comment is returned.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Change comments in bulk (plain array)
  */
 export const postCommentUpdateBatchArray = async (tradePlatform: string,
@@ -1683,7 +1683,7 @@ export const getPostDocumentAddUrl = (tradePlatform: string,) => {
  * document separately, by the attachment routes.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add a document to a client record
  */
 export const postDocumentAdd = async (tradePlatform: string,
@@ -1739,7 +1739,7 @@ export const getPostDocumentAddBatchUrl = (tradePlatform: string,) => {
  * documents that were refused.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add documents in bulk
  */
 export const postDocumentAddBatch = async (tradePlatform: string,
@@ -1794,7 +1794,7 @@ export const getPostDocumentAddBatchArrayUrl = (tradePlatform: string,) => {
  * returned together with the identifier the server assigned.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add documents in bulk (plain array)
  */
 export const postDocumentAddBatchArray = async (tradePlatform: string,
@@ -1849,7 +1849,7 @@ export const getPostDocumentDeleteDocumentIdUrl = (tradePlatform: string,
  * Removes the document from the client record. The operation is not reversible; the files attached
  * to the document are not deleted by this call. The response carries the platform result code.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete a document
  */
 export const postDocumentDeleteDocumentId = async (tradePlatform: string,
@@ -1890,7 +1890,7 @@ export const getPostDocumentDeleteBatchUrl = (tradePlatform: string,) => {
  * attached files. One entry per identifier is returned, so a partial failure names the documents
  * that survived.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete documents in bulk
  */
 export const postDocumentDeleteBatch = async (tradePlatform: string,
@@ -2080,7 +2080,7 @@ export const getPostDocumentUpdateUrl = (tradePlatform: string,) => {
  * fields that changed — read it first and change what is needed. A document can only be changed
  * from the server that holds its client. The response carries the document as stored.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Change a document of a client record
  */
 export const postDocumentUpdate = async (tradePlatform: string,
@@ -2134,7 +2134,7 @@ export const getPostDocumentUpdateBatchUrl = (tradePlatform: string,) => {
  * Writes several changed documents back in one call with the same rules as the single change:
  * every record must be complete. One entry per document is returned.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Change documents in bulk
  */
 export const postDocumentUpdateBatch = async (tradePlatform: string,
@@ -2188,7 +2188,7 @@ export const getPostDocumentUpdateBatchArrayUrl = (tradePlatform: string,) => {
  * Same operation as `DocumentUpdateBatch` with the same rules: every record must be complete
  * and one entry per document is returned.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Change documents in bulk (plain array)
  */
 export const postDocumentUpdateBatchArray = async (tradePlatform: string,

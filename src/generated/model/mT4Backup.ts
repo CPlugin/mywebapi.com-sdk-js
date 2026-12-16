@@ -19,8 +19,9 @@ import type { WatchdogFailoverMode } from './watchdogFailoverMode';
 import type { WatchdogState } from './watchdogState';
 
 /**
- * Backup configuration of the MT4 server. All fields except the slave-server password, which is never
- * returned. Enumerations are returned as their names.
+ * Backup configuration of the MT4 server: every member of the platform's
+ * `ConBackup`, including the slave-server password. Enumerations are
+ * returned as their names.
  */
 export interface MT4Backup {
   /** Last archive backup completion timestamp (UTC) */
@@ -74,6 +75,11 @@ export interface MT4Backup {
      * @nullable
      */
   watchOpposite?: string | null;
+  /**
+     * Slave-server (watchdog peer) password
+     * @nullable
+     */
+  watchPassword?: string | null;
   /** Server role in HA pair (stand-alone / master / slave) */
   watchRole?: ServerRole;
   /** Watchdog state */

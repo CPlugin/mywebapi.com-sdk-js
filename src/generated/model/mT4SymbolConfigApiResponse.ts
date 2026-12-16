@@ -21,9 +21,10 @@ import type { MT4SymbolConfig } from './mT4SymbolConfig';
  */
 export interface MT4SymbolConfigApiResponse {
   /**
-     * v2 record for a symbol's full server-side configuration. Curated from
-     * `ConSymbol`; drops reserved / unused arrays and the nested
-     * `Sessions` table (planned as its own endpoint).
+     * v2 record for a symbol's full server-side configuration, from `ConSymbol`.
+     * Every platform member is represented, including the reserved and unused arrays
+     * and the nested MT4SymbolConfig.Sessions trading-schedule table (also served by
+     * `SymbolSessionsGet`).
      *
      * Seven platform enum fields (`TradeMode`, `ProfitCalculationMode`,
      * `SymbolExecMode`, `SwapType`, `GTCMode`,

@@ -52,7 +52,7 @@ export const getGetTradesUserHistoryLoginUrl = (tradePlatform: string,
  * Round-trips to the trade server. Default time range
  * is "everything" (epoch → MaxValue) when query params are omitted.
  * Returns an empty list if the account has no closed trades in the
- * window. Trades are mapped to the curated `MT4Trade` record; same
+ * window. Trades are mapped to the complete `MT4Trade` record; same
  * shape as live `TradesGetByMarket` / `TradesGetBySymbol`.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.

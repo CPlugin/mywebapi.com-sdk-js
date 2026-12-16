@@ -20,6 +20,10 @@ import type { MT5ConManager } from './mT5ConManager';
  * only transport failures (401, 403, 404, 400, 5xx) use other status codes.
  */
 export interface MT5ConManagerApiResponse {
+  /**
+     * The account the service uses to connect to the trade server, v2 read record: the manager's
+     * own fields together with the lists the platform keeps beside them.
+     */
   data?: MT5ConManager | null;
   /**
      * v2 error body, present when a call failed even though it answered HTTP 200. Code is the

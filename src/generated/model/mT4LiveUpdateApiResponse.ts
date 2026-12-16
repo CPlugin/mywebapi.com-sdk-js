@@ -21,14 +21,10 @@ import type { MT4LiveUpdate } from './mT4LiveUpdate';
  */
 export interface MT4LiveUpdateApiResponse {
   /**
-     * v2 record for a single MT4 LiveUpdate configuration entry. Curated
-     * subset of the platform's ConLiveUpdate — exposes the metadata
-     * (Company, Path, Version/Build, connection limits and counters,
-     * Type, Enable, TotalFiles). The platform's `Files` array
-     * (128-element LiveInfoFile descriptor table) is intentionally
-     * deferred to a future endpoint to keep this payload tractable; v2
-     * callers needing per-file detail will get a separate
-     * `CfgRequestLiveUpdateFiles` in a later slice.
+     * v2 record for a single MT4 LiveUpdate configuration entry: the metadata
+     * (Company, Path, Version/Build, connection limits and counters, Type, Enable,
+     * TotalFiles), the full 128-slot MT4LiveUpdate.Files descriptor table and the
+     * reserved block.
      */
   data?: MT4LiveUpdate | null;
   /**

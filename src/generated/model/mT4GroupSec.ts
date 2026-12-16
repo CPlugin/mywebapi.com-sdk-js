@@ -12,8 +12,8 @@
 
 /**
  * v2 record for one entry in a group's `SecGroups` array (32 elements
- * indexed by symbol-group). Curated from `ConGroupSec`; drops the
- * `Reserved` int[3] padding. Enum fields are returned as their names.
+ * indexed by symbol-group). From `ConGroupSec`, the `Reserved`
+ * int[3] block included. Enum fields are returned as their names.
  */
 export interface MT4GroupSec {
   /** Agent commission */
@@ -64,6 +64,11 @@ export interface MT4GroupSec {
   lotMin?: number;
   /** Lot step (10 lot = 1000, 1 lot = 100, 0.1 lot = 10) */
   lotStep?: number;
+  /**
+     * Platform reserved block (3 ints)
+     * @nullable
+     */
+  reserved?: number[] | null;
   /** 0 = security group hidden from clients, non-zero = visible */
   show?: number;
   /** Spread difference compared to default symbol spread */

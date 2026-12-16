@@ -12,8 +12,12 @@
 import type { DealAction } from './dealAction';
 import type { DealReason } from './dealReason';
 import type { EntryFlag } from './entryFlag';
+import type { MT5ApiDataEntry } from './mT5ApiDataEntry';
 import type { TradeModifyFlags } from './tradeModifyFlags';
 
+/**
+ * Deal, v2 read record: the whole v1 deal record plus the per-application ApiData store.
+ */
 export interface MT5Deal {
   /** DealAction */
   action?: DealAction | null;
@@ -22,6 +26,12 @@ export interface MT5Deal {
      * @nullable
      */
   actionGateway?: number | null;
+  /**
+     * Parameters the applications stored on the deal, in table order; `null` when the
+     * store is empty. The platform provides at most eight slots for a deal.
+     * @nullable
+     */
+  readonly apiData?: readonly MT5ApiDataEntry[] | null;
   /**
      * deal comment
      * @nullable

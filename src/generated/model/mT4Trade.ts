@@ -15,17 +15,20 @@ import type { TradeRecordReason } from './tradeRecordReason';
 import type { TradeRecordState } from './tradeRecordState';
 
 /**
- * v2 record mirroring the platform's TradeRecord. The set of fields is curated
- * for typical client use-cases — order monitoring, P&L reporting, trade
- * history reconciliation. Internal padding/reserved/gateway-internal/raw
- * underscore-prefixed fields are intentionally excluded, as are the raw
- * conversion-rate and API data blocks (ConvRates, ConvReserv, APIData).
+ * v2 record mirroring the platform's `TradeRecord`: the order itself, its
+ * accounting, the gateway execution details and the native conversion-rate,
+ * conversion-reserve and API-data blocks.
  * Enum members (TradeCommand, TradeRecordState, TradeRecordReason,
  * ActivationType) are returned as their names — e.g. "Buy" rather than 0.
  */
 export interface MT4Trade {
   /** How a pending order was activated */
   activationType?: ActivationType;
+  /**
+     * Native API data block (4 values)
+     * @nullable
+     */
+  apiData?: number[] | null;
   /** Price at which the order was closed */
   closePrice?: number;
   /** Order close timestamp (default for still-open orders) */
@@ -39,10 +42,30 @@ export interface MT4Trade {
   commission?: number;
   /** Agent (IB) commission */
   commissionAgent?: number;
+  /**
+     * Native conversion rates block (2 values)
+     * @nullable
+     */
+  convRates?: number[] | null;
+  /**
+     * Native conversion reserve block (3 bytes)
+     * @nullable
+     */
+  convReserv?: string | null;
   /** Symbol precision (number of digits after the decimal point) */
   digits?: number;
   /** Expiration timestamp for pending orders */
   expiration?: string;
+  /** Gateway execution close price */
+  gatewayClosePrice?: number;
+  /** Gateway execution open price */
+  gatewayOpenPrice?: number;
+  /** Gateway order ticket on the execution venue (0 when not routed) */
+  gatewayOrder?: number;
+  /** Volume routed to the gateway, stored ×100 (see GatewayVolumeLots) */
+  gatewayVolume?: number;
+  /** Volume routed to the gateway, in lots (GatewayVolume / 100) */
+  gatewayVolumeLots?: number;
   /** Owner account login */
   login?: number;
   /** Expert advisor magic number — client-supplied tag */

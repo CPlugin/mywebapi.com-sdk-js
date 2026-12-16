@@ -11,11 +11,10 @@
  */
 
 /**
- * v2 record for a single MT4 access-server (DataServer) configuration entry.
- * Curated subset of the platform's ConDataServer — drops the internal
- * Reserved1/Reserved2 padding and the Next pointer chain. Loading and
- * IpInternal are widened from uint to long for JSON-safe numeric
- * serialization.
+ * v2 record for a single MT4 access-server (DataServer) configuration entry:
+ * every stored member of the platform's `ConDataServer`, including both
+ * reserved blocks. Loading and IpInternal are widened from uint to long for
+ * JSON-safe numeric serialization.
  */
 export interface MT4DataServer {
   /**
@@ -35,6 +34,13 @@ export interface MT4DataServer {
   loading?: number;
   /** Connection priority: 0-7 base, 255 = idle */
   priority?: number;
+  /**
+     * Platform reserved block (3 bytes)
+     * @nullable
+     */
+  reserved1?: string | null;
+  /** Platform reserved value */
+  reserved2?: number;
   /**
      * Server address as "host:port" or "host"
      * @nullable

@@ -13,9 +13,10 @@
 /**
  * v2 record for a single MT4 server datafeed description, projected from the
  * SDK's `ServerFeed` (`char file[256]` plus the embedded
- * `FeedDescription`). This is a different source than
- * MT4Feeder, which is a `ConFeeder` configuration
- * projection and does not carry the DLL description block.
+ * `FeedDescription`), including the datafeed user password and the
+ * reserved block. This is a different source than MT4Feeder,
+ * which is a `ConFeeder` configuration projection and does not carry the
+ * DLL description block.
  */
 export interface MT4ServerFeed {
   /**
@@ -54,6 +55,11 @@ export interface MT4ServerFeed {
      */
   name?: string | null;
   /**
+     * Platform reserved block (54 ints)
+     * @nullable
+     */
+  reserved?: number[] | null;
+  /**
      * Feed server address
      * @nullable
      */
@@ -63,6 +69,11 @@ export interface MT4ServerFeed {
      * @nullable
      */
   username?: string | null;
+  /**
+     * Datafeed user password reported by the DLL
+     * @nullable
+     */
+  userpass?: string | null;
   /** Feed protocol version */
   version?: number;
   /**

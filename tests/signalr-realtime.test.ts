@@ -53,3 +53,52 @@ describe('CPluginWebApiClient.realtime', () => {
     expect(() => client.realtime.mt5('')).toThrow();
   });
 });
+
+// * The realtime accessor must inherit the client-wide insecure-loopback policy: a REST client that
+// *   was allowed to talk to a loopback endpoint over plain HTTP must build its hub clients with the
+// *   same allowance, and strict HTTPS stays the default. An explicit per-client value wins either way.
+describe('CPluginWebApiClient.realtime — insecure loopback policy', () => {
+  const loopback = {
+    env: 'custom' as const,
+    apiBaseUrl: 'http://127.0.0.1:5002',
+    authority: 'http://127.0.0.1:5001',
+    clientId: 'c',
+    clientSecret: 's',
+  };
+
+  test('default: strict HTTPS — a plain-HTTP loopback client is refused at construction', () => {
+    expect(() => new CPluginWebApiClient(loopback)).toThrow(/HTTPS/i);
+    expect(() => new CPluginWebApiClient({ ...loopback, allowInsecureLoopback: false })).toThrow(/HTTPS/i);
+  });
+
+  test('default: the realtime hub URL of an HTTPS client is HTTPS', () => {
+    const client = new CPluginWebApiClient({
+      env: 'custom', apiBaseUrl: 'https://api.example.test', authority: 'https://identity.example.test',
+      clientId: 'c', clientSecret: 's',
+    });
+    expect(client.realtime.mt4('tp').hubUrlForTest).toBe('https://api.example.test/hubs/mt4/v2?tradePlatform=tp');
+    expect(client.realtime.mt5('tp').hubUrlForTest).toBe('https://api.example.test/hubs/mt5/v2?tradePlatform=tp');
+  });
+
+  test('allowInsecureLoopback: true reaches both hubs without extra options', () => {
+    const client = new CPluginWebApiClient({ ...loopback, allowInsecureLoopback: true });
+    expect(client.realtime.mt4('tp').hubUrlForTest).toBe('http://127.0.0.1:5002/hubs/mt4/v2?tradePlatform=tp');
+    expect(client.realtime.mt5('tp').hubUrlForTest).toBe('http://127.0.0.1:5002/hubs/mt5/v2?tradePlatform=tp');
+  });
+
+  test('an explicit false override keeps the hub client on strict HTTPS', () => {
+    const client = new CPluginWebApiClient({ ...loopback, allowInsecureLoopback: true });
+    expect(client.realtime.mt4('tp').hubUrlForTest).toContain('http://127.0.0.1:5002/');
+    expect(() => client.realtime.mt4('tp', { allowInsecureLoopback: false })).toThrow(/HTTPS/i);
+    expect(() => client.realtime.mt5('tp', { allowInsecureLoopback: false })).toThrow(/HTTPS/i);
+    expect(client.realtime.mt5('tp', { allowInsecureLoopback: true }).hubUrlForTest)
+      .toBe('http://127.0.0.1:5002/hubs/mt5/v2?tradePlatform=tp');
+  });
+
+  test('the flag never permits a non-loopback plain-HTTP host', () => {
+    expect(() => new CPluginWebApiClient({
+      env: 'custom', apiBaseUrl: 'http://api.example.test', authority: 'https://identity.example.test',
+      clientId: 'c', clientSecret: 's', allowInsecureLoopback: true,
+    })).toThrow(/HTTPS|loopback/i);
+  });
+});

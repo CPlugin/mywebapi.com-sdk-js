@@ -21,11 +21,10 @@ import type { MT4GatewayAccount } from './mT4GatewayAccount';
  */
 export interface MT4GatewayAccountApiResponse {
   /**
-     * v2 record for a single MT4 STP gateway-account configuration entry.
-     * Curated subset of the platform's ConGatewayAccount — drops the
-     * 23-int Reserved block AND the `Password` field (STP MT4
-     * credential to the external server). NotifyLogins is preserved
-     * as int[8] because the platform exposes a fixed-size 8-slot array.
+     * v2 record for a single MT4 STP gateway-account configuration entry: every
+     * member of the platform's `ConGatewayAccount`, including the STP password
+     * and the reserved block. NotifyLogins is preserved as int[8] because the
+     * platform exposes a fixed-size 8-slot array.
      */
   data?: MT4GatewayAccount | null;
   /**

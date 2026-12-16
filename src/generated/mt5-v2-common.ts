@@ -38,6 +38,10 @@ export const getGetTimeGetUrl = (tradePlatform: string,) => {
 }
 
 /**
+ * Returns the platform's server-time settings together with the weekly time table: seven
+ * days, Monday first, each with twenty-four hours counted from midnight, where a mode of
+ * `0` disables the hour and `1` enables it.
+ *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Get server time configuration
  */

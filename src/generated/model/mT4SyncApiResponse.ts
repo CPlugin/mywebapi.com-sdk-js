@@ -21,10 +21,10 @@ import type { MT4Sync } from './mT4Sync';
  */
 export interface MT4SyncApiResponse {
   /**
-     * v2 record for a single MT4 chart-history synchronization rule. Curated
-     * subset of the platform's ConSync — drops the Reserved padding, the
-     * Next pointer chain, the unused port slot, AND the `Password`
-     * field (replication credentials to the upstream sync source).
+     * v2 record for a single MT4 chart-history synchronization rule: every member
+     * of the platform's `ConSync` except the native next-record pointer,
+     * including the replication password, the unused port slot and the reserved
+     * block.
      */
   data?: MT4Sync | null;
   /**

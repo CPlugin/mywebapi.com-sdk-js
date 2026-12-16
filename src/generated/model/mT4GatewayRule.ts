@@ -12,8 +12,8 @@
 
 /**
  * v2 record for a single MT4 gateway-rule entry (STP execution routing
- * policy). Curated subset of the platform's ConGatewayRule — drops the
- * internal RequestRreserved/ExeReserved padding blocks.
+ * policy): every member of the platform's `ConGatewayRule`, including
+ * the request and execution reserved blocks.
  * <br>
  * Each rule selects orders by RequestSymbol and RequestGroup (each can
  * be an exact name, a wildcard mask, or a group identifier), then
@@ -44,6 +44,11 @@ export interface MT4GatewayRule {
   exeMaxProfitSlippage?: number;
   /** Maximum slippage volume in lots on profit-side execution */
   exeMaxProfitSlippageLots?: number;
+  /**
+     * Platform reserved block of the execution side (25 ints)
+     * @nullable
+     */
+  exeReserved?: number[] | null;
   /** Coverage percentage (volume routed externally vs. internal book) */
   exeVolumePercent?: number;
   /**
@@ -56,6 +61,11 @@ export interface MT4GatewayRule {
      * @nullable
      */
   requestGroup?: string | null;
+  /**
+     * Platform reserved block of the request side (32 ints)
+     * @nullable
+     */
+  requestReserved?: number[] | null;
   /**
      * Order-matching symbol name, mask, or symbol-group identifier
      * @nullable

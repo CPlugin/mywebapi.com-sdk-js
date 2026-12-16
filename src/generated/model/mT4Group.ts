@@ -12,15 +12,17 @@
 import type { GroupRights } from './groupRights';
 import type { MarginControllingType } from './marginControllingType';
 import type { MarginMode } from './marginMode';
+import type { MT4GroupMargin } from './mT4GroupMargin';
+import type { MT4GroupSec } from './mT4GroupSec';
 import type { NewsMode } from './newsMode';
 import type { OTPMode } from './oTPMode';
 
 /**
- * Trading group configuration: margin, leverage, rights and news settings.
- * Server file paths, mail-server credentials and platform-internal arrays are not returned;
- * the security entries of a group are read with `GroupSecGroupsGet` and
- * `GroupSecMarginsGet`. Enums are returned as their names, and `GroupRights` is a
- * flags string holding the names of the set bits.
+ * Trading group configuration: margin, leverage, rights, news settings and the full
+ * platform record, including the mail-server settings, the path template, the securities
+ * hash, the reserved blocks and the nested MT4Group.SecGroups/MT4Group.SecMargins
+ * tables. Enums are returned as their names, and `GroupRights` is a flags string
+ * holding the names of the set bits.
  */
 export interface MT4Group {
   /** Maximum balance under which an account is eligible for archiving */
@@ -80,19 +82,61 @@ export interface MT4Group {
   maxPositions?: number;
   /** Max simultaneously open securities */
   maxSecurities?: number;
+  /**
+     * News language ids delivered to the group (fixed 8-slot platform array)
+     * @nullable
+     */
+  newsLanguages?: number[] | null;
+  /** Number of news languages in use */
+  newsLanguagesTotal?: number;
   /** News delivery mode */
   newsMode?: NewsMode;
   /** One-time password requirement mode */
   otpMode?: OTPMode;
   /** 0 = statements disabled, non-zero = nightly statements enabled */
   reports?: number;
+  /**
+     * Platform reserved block
+     * @nullable
+     */
+  reserved?: number[] | null;
+  /**
+     * 32 per-security-group overrides (index = symbol security group)
+     * @nullable
+     */
+  secGroups?: MT4GroupSec[] | null;
+  /**
+     * 128 per-symbol margin and swap overrides (unused slots are all-zero rows)
+     * @nullable
+     */
+  secMargins?: MT4GroupMargin[] | null;
   /** Count of special securities settings (SecMargins) in use */
   secMarginsTotal?: number;
+  /**
+     * Platform hash of the group's security settings (bookkeeping value)
+     * @nullable
+     */
+  securitiesHash?: string | null;
   /**
      * Statement signature line
      * @nullable
      */
   signature?: string | null;
+  /**
+     * SMTP account login used for statement mail
+     * @nullable
+     */
+  smtpLogin?: string | null;
+  /**
+     * SMTP account password used for statement mail
+     * @nullable
+     */
+  smtpPassword?: string | null;
+  /**
+     * SMTP server used for statement mail (host name or address)
+     * @nullable
+     */
+  smtpServer?: string | null;
   /** 0 = include hedged accounts in stop-out checks, non-zero = skip them */
   stopoutSkipHedged?: number;
   /**
@@ -105,8 +149,18 @@ export interface MT4Group {
      * @nullable
      */
   supportPage?: string | null;
+  /**
+     * Statement template path on the trade server
+     * @nullable
+     */
+  templates?: string | null;
   /** Trade confirmation timeout, seconds */
   timeout?: number;
+  /**
+     * Unused rights block kept for wire compatibility
+     * @nullable
+     */
+  unusedRights?: number[] | null;
   /** 0 = no rollovers, non-zero = use rollovers and interest rate */
   useSwap?: number;
 }

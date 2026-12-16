@@ -9,24 +9,27 @@
  * Every call that reaches an operation answers HTTP 200 with the envelope `{ data, error, meta }`: on success `data` carries the payload and `error` is null, on failure `data` is null and `error.code` says why, for example Validation, NoConnect, MT4Error, MT5Error, NotFound, Timeout, OutcomeUnknown, Busy or Conflict. A client that is not allowed the call is refused earlier, with HTTP 403. Check `error` before using `data`, and repeat a request with the same `Idempotency-Key` to get the result of the first call instead of running it twice.
  * OpenAPI spec version: 2.0
  */
+import type { CommissionType } from './commissionType';
 import type { SymbolPriceDirection } from './symbolPriceDirection';
 
 /**
- * v2 record describing a single symbol's market data and metadata as held in
- * the platform's cached copy. Curated subset of the platform's SymbolInfo:
- * covers what clients monitoring tick feeds / building a quote panel
- * actually need — current Bid/Ask, session High/Low, tick precision
- * (Digits, Point), current Spread (in points), last-tick direction, and
- * the last-tick timestamp. Internal bookkeeping (Count, UpdateFlag,
- * Visible, SpreadBalance, Commission, CommType) is intentionally omitted:
- * those are cache mechanics or broker-side commission config
- * that don't belong on a real-time market-data wire.
+ * v2 record describing a single symbol as held in the platform's cached
+ * copy: the full platform `SymbolInfo`. Besides the live quote fields
+ * (Bid/Ask, session High/Low, tick precision, spread, last-tick direction and
+ * timestamp) it carries the record's cache counters, the client visibility
+ * flag and the broker's commission configuration.
  */
 export interface MT4SymbolInfo {
   /** Current ask price */
   ask?: number;
   /** Current bid price */
   bid?: number;
+  /** Commission unit (Money / Pips / Percent) */
+  commType?: CommissionType;
+  /** Broker commission charged for the symbol */
+  commission?: number;
+  /** Tick counter of the cached record (platform bookkeeping) */
+  count?: number;
   /** Number of digits after decimal point for prices on this symbol */
   digits?: number;
   /** Direction of the last tick (Up/Down/Flat) — useful for UI flash highlights */
@@ -45,6 +48,8 @@ export interface MT4SymbolInfo {
   point?: number;
   /** Current spread, in points */
   spread?: number;
+  /** Spread balance correction of the cached record */
+  spreadBalance?: number;
   /**
      * Symbol name (e.g. "EURUSD")
      * @nullable
@@ -52,4 +57,8 @@ export interface MT4SymbolInfo {
   symbol?: string | null;
   /** Security group index this symbol belongs to (refers to ConGroupSec) */
   type?: number;
+  /** Update flag of the cached record (platform bookkeeping) */
+  updateFlag?: number;
+  /** Whether the symbol is visible to client terminals */
+  visible?: boolean;
 }

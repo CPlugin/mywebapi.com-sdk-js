@@ -11,6 +11,7 @@
  */
 import type {
   MT5ConGroupApiResponse,
+  MT5GroupSymbolListApiResponse,
   PatchGroupRecordGroupMT5Body
 } from './model';
 
@@ -42,8 +43,8 @@ export const getGetGroupGetGroupUrl = (tradePlatform: string,
  * The configuration of the group as the service already holds it, without a round trip
  * to the trade server: cheap, and as fresh as the last update the connection applied.
  *
- * Use `GroupRequest` when the answer has to come from the server. The SMTP
- * credentials of the mail reports server are never returned here either.
+ * Use `GroupRequest` when the answer has to come from the server. The answer carries
+ * the same whole record, including the SMTP credentials of the mail reports server.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Get a group from the cached copy
@@ -92,10 +93,10 @@ export const getPatchGroupRecordGroupMT5Url = (tradePlatform: string,
  * `OutcomeUnknown` rather than an error: the update is in place and only the
  * echo is missing, so read the group before repeating the change.
  *
- * The SMTP credentials of the mail reports server (`ReportsSMTPLogin`,
- * `ReportsSMTPPass`) are never returned: both fields are always empty.
+ * The answer carries the whole updated record, including the SMTP credentials of the mail
+ * reports server (`ReportsSMTPLogin`, `ReportsSMTPPass`).
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Partially update a group
  */
 export const patchGroupRecordGroupMT5 = async (tradePlatform: string,
@@ -150,8 +151,10 @@ export const getGetGroupRequestGroupUrl = (tradePlatform: string,
 /**
  * Returns the configuration of the group as stored on the trade server. The read is
  * served by the server itself, so it reflects changes made on the server side at once.
- * The SMTP credentials of the mail reports server (`ReportsSMTPLogin`,
- * `ReportsSMTPPass`) are never returned: both fields are always empty.
+ * The whole platform record is returned, including the SMTP credentials of the mail
+ * reports server (`ReportsSMTPLogin`, `ReportsSMTPPass`) and the floating
+ * leverage tiers (`MarginFloatingLeverage`). The credentials are masked when the
+ * record is written to the service log.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Get a group by name
@@ -160,6 +163,49 @@ export const getGroupRequestGroup = async (tradePlatform: string,
     group: string, options?: Parameters<typeof customFetch>[1]): Promise<getGroupRequestGroupResponse> => {
 
   return customFetch<getGroupRequestGroupResponse>(getGetGroupRequestGroupUrl(tradePlatform,group),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+export type getGroupSymbolsGroupResponse200 = {
+  data: MT5GroupSymbolListApiResponse
+  status: 200
+}
+
+export type getGroupSymbolsGroupResponseSuccess = (getGroupSymbolsGroupResponse200) & {
+  headers: Headers;
+};
+;
+
+export type getGroupSymbolsGroupResponse = (getGroupSymbolsGroupResponseSuccess)
+
+export const getGetGroupSymbolsGroupUrl = (tradePlatform: string,
+    group: string,) => {
+
+
+
+
+  return `/api/v2/MT5/${encodeURIComponent(String(tradePlatform))}/GroupSymbols/${encodeURIComponent(String(group))}`
+}
+
+/**
+ * Returns every symbol entry the group holds, each as the whole platform record: the value in
+ * effect for the group and the default value the symbol has without the group's override. The
+ * list is read from the trade server, so it reflects changes made on the server side at once.
+ * A group that does not exist is answered with the platform error that explains it.
+ *
+ * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ * @summary Get the symbol settings of a group
+ */
+export const getGroupSymbolsGroup = async (tradePlatform: string,
+    group: string, options?: Parameters<typeof customFetch>[1]): Promise<getGroupSymbolsGroupResponse> => {
+
+  return customFetch<getGroupSymbolsGroupResponse>(getGetGroupSymbolsGroupUrl(tradePlatform,group),
   {
     ...options,
     method: 'GET'

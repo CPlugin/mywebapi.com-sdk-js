@@ -44,8 +44,15 @@ export const getGetNewsBodyGetKeyUrl = (tradePlatform: string,
 /**
  * Body text of a cached news item by its key.
  *
- * Cached read — pair with `NewsTotal` and `NewsGet` (later)
- * to enumerate cached news. The key is the news item id known to MT4.
+ * Cached read — pair with `NewsTotal` and `NewsGet` to enumerate
+ * cached news. The key is the news item id known to MT4. A news item whose
+ * record did not carry the text (`bodyState``NotIncluded` on
+ * `NewsGet`) is populated by asking the live connection with
+ * `NewsBodyRequest(key)` first.
+ *
+ * An empty string is a body that was read and is empty. When the trade
+ * server reports no cached body for the key, the call answers `NotFound`
+ * instead of an empty body.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Get news body (cached)
@@ -130,16 +137,20 @@ export const getGetNewsGetUrl = (tradePlatform: string,) => {
 }
 
 /**
- * All cached news topic headers (no body — fetch separately).
+ * All cached news topics, each with the body text its record carries.
  *
  * Cached read — returns the full news topic table held by the
- * live connection. Each entry is a header (Key, Time, Topic,
- * Category, Keywords, Priority, LangId). Body text is fetched via
- * `NewsBodyGet(key)` after asking the live connection to populate it via
- * `NewsBodyRequest(key)`.
+ * live connection. Each entry carries the header (Key, Time, Topic,
+ * Category, Keywords, Priority, LangId), the read flag, the reserved word,
+ * and the record's own `Body`, `BodyState` and
+ * `ReportedBodyByteLength`. A record commonly declares a body length
+ * without the text: `BodyState` is then `NotIncluded` and
+ * `Body` is empty — that is not an empty news item. Fetch such a body
+ * via `NewsBodyGet(key)` after asking the live connection to
+ * populate it via `NewsBodyRequest(key)`.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
- * @summary List news headers
+ * @summary List news topics
  */
 export const getNewsGet = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<getNewsGetResponse> => {
 
@@ -175,7 +186,9 @@ export const getGetNewsTopicGetPosUrl = (tradePlatform: string,
 }
 
 /**
- * Single cached news topic header by zero-based index.
+ * Single cached news topic by zero-based index, including the record's own
+ * `Body`, `BodyState` and `ReportedBodyByteLength` (see
+ * `NewsGet` for how to read the body state).
  *
  * Cached read — useful for paginating news without re-marshalling
  * the whole array. Pair with `NewsTotal` to bound the index.
@@ -183,7 +196,7 @@ export const getGetNewsTopicGetPosUrl = (tradePlatform: string,
  * out of range.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
- * @summary Get news header by index
+ * @summary Get news topic by index
  */
 export const getNewsTopicGetPos = async (tradePlatform: string,
     pos: number, options?: Parameters<typeof customFetch>[1]): Promise<getNewsTopicGetPosResponse> => {

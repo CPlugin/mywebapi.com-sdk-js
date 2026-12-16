@@ -106,8 +106,17 @@ export const getGetTradesSyncReadUrl = (tradePlatform: string,
  * session: every buffered record is returned, and a second read returns only what a later
  * sync collected. Without `limit` the whole session is returned. Served only by the
  * 32-bit companion host.
+ * <br>
+ * With an idempotency key, a repeat after an unknown outcome is not executed again:
+ * it answers `InProgress` while the original is still considered running, or
+ * `OutcomeUnknown` when its result is unknown. A timeout while this read is running is
+ * also reported as `OutcomeUnknown` with `X-Request-Outcome: unknown` — not as a
+ * safe-to-repeat `Timeout` — and warns you to check the result before repeating. The key
+ * and its answer are kept for at least five minutes. A new key can consume what is left of the
+ * session, so check the platform state first.
  *
- * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Read trade-records sync
  */
 export const getTradesSyncRead = async (tradePlatform: string,
@@ -208,8 +217,17 @@ export const getGetUsersSyncReadUrl = (tradePlatform: string,
  * snapshot. The read drains the session: every buffered record is returned, and a second
  * read returns only what a later sync collected. Without `limit` the whole session is
  * returned. Served only by the 32-bit companion host.
+ * <br>
+ * With an idempotency key, a repeat after an unknown outcome is not executed again:
+ * it answers `InProgress` while the original is still considered running, or
+ * `OutcomeUnknown` when its result is unknown. A timeout while this read is running is
+ * also reported as `OutcomeUnknown` with `X-Request-Outcome: unknown` — not as a
+ * safe-to-repeat `Timeout` — and warns you to check the result before repeating. The key
+ * and its answer are kept for at least five minutes. A new key can consume what is left of the
+ * session, so check the platform state first.
  *
- * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Read user-records sync
  */
 export const getUsersSyncRead = async (tradePlatform: string,

@@ -27,6 +27,16 @@ export interface MT5MarketTickShort {
   flags?: string | null;
   /** Price of the last committed deal. */
   last?: number;
+  /**
+     * Reserved words of the tick record, returned exactly as the trade server holds them: the
+     * platform sets the block aside for future use, and a broker build may put its own data in it.
+     * Always 26 elements when read from the platform; null when the record is built by the caller
+     * and the block is left out.
+     * @minItems 26
+     * @maxItems 26
+     * @nullable
+     */
+  reserved?: number[] | null;
   /** Quote time — seconds since 01.01.1970 in the trading time of the trade server. */
   time?: number;
   /** Quote time — milliseconds since 01.01.1970 in the trading time of the trade server. */

@@ -48,10 +48,10 @@ export const getGetCfgRequestGroupUrl = (tradePlatform: string,) => {
  * the MT4 server — the same data the platform persists for
  * `CfgUpdateGroup`, unlike the cached `GroupsGet`.
  *
- * Curated record: SMTP credentials and template paths are dropped, and the
- * nested security/margin arrays are served by their own endpoints. Order
- * follows the server response. Typical group counts are small, so no
- * pagination is needed.
+ * The complete group record is returned, including the SMTP credentials, the template path,
+ * the reserved blocks and the nested security and margin arrays. The answer can therefore
+ * contain the broker's SMTP credential: treat it as sensitive. Order follows the server
+ * response. Typical group counts are small, so no pagination is needed.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary List trading groups (live configuration)
@@ -103,7 +103,7 @@ export const getPostCfgUpdateGroupUrl = (tradePlatform: string,) => {
  * Idempotency-Key strongly recommended: the change applies to every
  * account in the group at once.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update trading group
  */
 export const postCfgUpdateGroup = async (tradePlatform: string,
@@ -204,7 +204,7 @@ export const getPatchGroupRecordGroupMT4Url = (tradePlatform: string,
 /**
  * Partial update of a trading group: only the fields you send change. Same read-merge-write flow as the account patch: a patch must carry at least one known field, unknown keys and values of the wrong type are `Validation` errors, an explicit `null` clears a string field (and is refused elsewhere), and string values are checked against the platform's fixed buffers.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Patch trading group
  */
 export const patchGroupRecordGroupMT4 = async (tradePlatform: string,
@@ -259,8 +259,10 @@ export const getGetGroupRecordGetGroupUrl = (tradePlatform: string,
 /**
  * Single trading group configuration by name (cached).
  *
- * Cached lookup. Returns NotFound envelope if no group with the
- * given name exists. Group names are case-sensitive — the platform does
+ * Cached lookup. Returns the complete platform group record, including the mail-server
+ * settings with the SMTP password and the nested security and margin tables; the answer can
+ * contain the broker's SMTP credential, so treat it as sensitive. Returns a NotFound envelope
+ * if no group with the given name exists. Group names are case-sensitive — the platform does
  * an exact dictionary lookup.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
@@ -392,10 +394,12 @@ export const getGetGroupsGetUrl = (tradePlatform: string,) => {
 /**
  * All trading groups configured on the MT4 server from the cached copy.
  *
- * Cached read. Curated record drops SMTP credentials, template paths,
- * and nested SecGroups/SecMargins arrays (those are read with
- * `GroupSecGroupsGet` and `GroupSecMarginsGet`). Typical group
- * counts are small (dozens), so no pagination is needed.
+ * Cached read. Each record is the complete group the platform holds: the mail-server
+ * settings including the SMTP password, the statement template path, the securities hash,
+ * the reserved blocks and the nested `SecGroups`/`SecMargins` tables (also served
+ * on their own by `GroupSecGroupsGet` and `GroupSecMarginsGet`). The answer can
+ * therefore contain the broker's SMTP credential: treat it as sensitive. Typical group counts
+ * are small (dozens), so no pagination is needed.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary List trading groups (cached)
@@ -441,7 +445,7 @@ export const getGetGroupsRequestUrl = (tradePlatform: string,
 }
 
 /**
- * Asks the trade server and returns a paged list of all configured groups on the platform. Sort key is the group name (string, ordinal compare) ascending. Cursor is the last returned group name encoded as opaque base64.
+ * Asks the trade server and returns a paged list of all configured groups on the platform. Sort key is the group name (string, ordinal compare) ascending. Cursor is the last returned group name encoded as opaque base64. Each record is the complete group, mail-server credentials included, so treat the answer as sensitive.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary List trading groups (live)

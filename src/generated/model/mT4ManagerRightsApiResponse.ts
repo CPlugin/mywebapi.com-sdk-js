@@ -21,10 +21,10 @@ import type { MT4ManagerRights } from './mT4ManagerRights';
  */
 export interface MT4ManagerRightsApiResponse {
   /**
-     * v2 record for an MT4 manager-account configuration entry. Curated subset
-     * of the platform's ConManager struct — exposes Login/Name/Groups/MailBox,
-     * the 19 boolean permission rights, IP-filter fields, and InfoDepth.
-     * Drops internal fields: SecGroups, ExpTime, Unused, Reserved blocks.
+     * v2 record for an MT4 manager-account configuration entry: the full platform
+     * `ConManager` struct — identity, mailbox, the 19 boolean permission
+     * rights, the 32-entry per-security-group permission table, the account
+     * expiry time, IP-filter fields, InfoDepth and the reserved blocks.
      * IPFrom/IPTo are widened from uint to long so the JSON-serialized value
      * fits inside JS Number safely (no precision loss).
      */

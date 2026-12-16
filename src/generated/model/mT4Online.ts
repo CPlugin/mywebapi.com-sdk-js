@@ -11,19 +11,24 @@
  */
 
 /**
- * v2 record describing an online user session entry. Curated subset of the
- * the platform's OnlineRecord — exposes the login id and group name, which is
- * what callers actually need to know who is connected. IP, Counter and
- * internal Reserved fields are intentionally omitted: IP is potentially
- * PII and not always meaningful (NAT, proxies), Counter/Reserved are
- * platform bookkeeping.
+ * v2 record describing an online user session: the full platform
+ * `OnlineRecord`. MT4Online.IP is the client address as the server
+ * recorded it — personal data, and not always meaningful behind NAT or a
+ * proxy; it is published because the record carries it, and the caller is
+ * responsible for handling it as personal data.
  */
 export interface MT4Online {
+  /** Platform counter of the session record */
+  counter?: number;
   /**
      * Group name the account belongs to
      * @nullable
      */
   group?: string | null;
+  /** Client IP address (platform int; may read as negative for high-bit addresses) */
+  ip?: number;
   /** Trading account number (login) */
   login?: number;
+  /** Platform reserved value of the session record */
+  reserved?: number;
 }

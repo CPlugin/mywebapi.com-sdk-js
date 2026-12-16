@@ -9,6 +9,7 @@
  * Every call that reaches an operation answers HTTP 200 with the envelope `{ data, error, meta }`: on success `data` carries the payload and `error` is null, on failure `data` is null and `error.code` says why, for example Validation, NoConnect, MT4Error, MT5Error, NotFound, Timeout, OutcomeUnknown, Busy or Conflict. A client that is not allowed the call is refused earlier, with HTTP 403. Check `error` before using `data`, and repeat a request with the same `Idempotency-Key` to get the result of the first call instead of running it twice.
  * OpenAPI spec version: 2.0
  */
+import type { MT5ApiDataEntry } from './mT5ApiDataEntry';
 import type { OrderFilling } from './orderFilling';
 import type { OrderReason } from './orderReason';
 import type { OrderState } from './orderState';
@@ -17,6 +18,9 @@ import type { OrderType } from './orderType';
 import type { TradeActivationFlags } from './tradeActivationFlags';
 import type { TradeModifyFlags } from './tradeModifyFlags';
 
+/**
+ * Order, v2 read record: the whole v1 order record plus the per-application ApiData store.
+ */
 export interface MT5Order {
   activationFlags?: TradeActivationFlags | null;
   /**
@@ -31,6 +35,12 @@ export interface MT5Order {
   activationPrice?: number | null;
   /** @nullable */
   activationTime?: string | null;
+  /**
+     * Parameters the applications stored on the order, in table order; `null` when the
+     * store is empty. The platform provides at most eight slots for an order.
+     * @nullable
+     */
+  readonly apiData?: readonly MT5ApiDataEntry[] | null;
   /**
      * order comment
      * @nullable

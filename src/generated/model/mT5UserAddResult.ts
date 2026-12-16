@@ -27,8 +27,10 @@ export interface MT5UserAddResult {
   passwordInvestor?: string | null;
   /**
      * Whether MT5UserAddResult.Password and MT5UserAddResult.PasswordInvestor are in this answer. They
-     * are present only when the service generated them in this call; a repeated call answered from
-     * the idempotent cache always reports `false` and carries no password.
+     * are present only when the service generated them in this call. A repeated call answered from
+     * the stored answer returns the original answer, so the flag and the passwords match the first
+     * response; while encrypted answer storage is disabled, a keyed v2 call without a stored answer
+     * is refused before execution.
      */
   passwordsAvailable?: boolean;
   /** The account as the trade server stored it, including the allocated login. */

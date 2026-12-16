@@ -12,14 +12,13 @@
 
 /**
  * v2 record for the MT4 server's per-hour access matrix (the platform's
- * `ConTime.Days` field). 168-element flat array; each element
- * is `0` (denied) or `1` (allowed) for one hour of the
- * week. Layout: `index = day * 24 + hour`, day-of-week 0..6
- * matches MT4's native convention where day 0 = Sunday.
+ * `ConTime.Days` field) together with the schedule control mask and the
+ * reserved block. 168-element flat array; each element is `0` (denied)
+ * or `1` (allowed) for one hour of the week. Layout:
+ * `index = day * 24 + hour`, day-of-week 0..6 matches MT4's native
+ * convention where day 0 = Sunday.
  * <br>
  * Example: `AccessHours[24..47]` covers Monday's 24 hours.
- * Internal `DaysControl` and `Reserved` platform fields
- * are not part of the v2 contract.
  */
 export interface MT4ServerTime {
   /**
@@ -28,4 +27,11 @@ export interface MT4ServerTime {
      * @nullable
      */
   accessHours?: number[] | null;
+  /** Platform access-schedule control mask */
+  daysControl?: number;
+  /**
+     * Platform reserved block (3 ints)
+     * @nullable
+     */
+  reserved?: number[] | null;
 }

@@ -32,6 +32,11 @@ export interface MT4Holiday {
   /** Calendar month, 1..12 */
   month?: number;
   /**
+     * Platform reserved block (13 ints)
+     * @nullable
+     */
+  reserved?: number[] | null;
+  /**
      * Symbol name, symbol group name, or "All" for global holiday
      * @nullable
      */

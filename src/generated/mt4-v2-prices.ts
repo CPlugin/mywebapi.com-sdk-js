@@ -67,7 +67,7 @@ export const getPostChartAddSymbolUrl = (tradePlatform: string,
  * Idempotency-Key strongly recommended — duplicate writes can corrupt the
  * historical data series.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add chart bars
  */
 export const postChartAddSymbol = async (tradePlatform: string,
@@ -139,7 +139,7 @@ export const getPostChartDeleteSymbolUrl = (tradePlatform: string,
  * already-removed bars is harmless, but accidental double-submit could
  * nudge audit logs with extra "operation requested" entries.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete chart bars
  */
 export const postChartDeleteSymbol = async (tradePlatform: string,
@@ -264,7 +264,7 @@ export const getPostChartUpdateSymbolUrl = (tradePlatform: string,
  *
  * Idempotency-Key strongly recommended.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update chart bars
  */
 export const postChartUpdateSymbol = async (tradePlatform: string,
@@ -331,7 +331,7 @@ export const getPostHistoryCorrectSymbolUrl = (tradePlatform: string,
  * `Idempotency-Key` for retry safety so a TCP retry doesn't
  * kick off a second full sweep.
  *
- * **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 60 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Repair chart history
  */
 export const postHistoryCorrectSymbol = async (tradePlatform: string,

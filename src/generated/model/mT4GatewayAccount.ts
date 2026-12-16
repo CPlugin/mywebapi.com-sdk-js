@@ -12,11 +12,10 @@
 import type { EnGatewayAccountFlags } from './enGatewayAccountFlags';
 
 /**
- * v2 record for a single MT4 STP gateway-account configuration entry.
- * Curated subset of the platform's ConGatewayAccount — drops the
- * 23-int Reserved block AND the `Password` field (STP MT4
- * credential to the external server). NotifyLogins is preserved
- * as int[8] because the platform exposes a fixed-size 8-slot array.
+ * v2 record for a single MT4 STP gateway-account configuration entry: every
+ * member of the platform's `ConGatewayAccount`, including the STP password
+ * and the reserved block. NotifyLogins is preserved as int[8] because the
+ * platform exposes a fixed-size 8-slot array.
  */
 export interface MT4GatewayAccount {
   /**
@@ -42,6 +41,16 @@ export interface MT4GatewayAccount {
      * @nullable
      */
   notifyLogins?: number[] | null;
+  /**
+     * STP password on the external server
+     * @nullable
+     */
+  password?: string | null;
+  /**
+     * Platform reserved block (23 ints)
+     * @nullable
+     */
+  reserved?: number[] | null;
   /** Gateway type (obsolete in modern MT4 builds — preserved for API completeness) */
   type?: number;
 }

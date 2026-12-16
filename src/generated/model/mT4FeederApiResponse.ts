@@ -21,9 +21,9 @@ import type { MT4Feeder } from './mT4Feeder';
  */
 export interface MT4FeederApiResponse {
   /**
-     * v2 record for a single MT4 quote/news feeder configuration. Curated
-     * subset of the platform's ConFeeder — drops the platform's Unused
-     * reserved blob AND the `Password` field (datafeed credentials).
+     * v2 record for a single MT4 quote/news feeder configuration: every member of
+     * the platform's `ConFeeder`, including the datafeed password and the
+     * reserved blob.
      */
   data?: MT4Feeder | null;
   /**

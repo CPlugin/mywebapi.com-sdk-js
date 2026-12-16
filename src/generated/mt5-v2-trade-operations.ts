@@ -27,6 +27,33 @@ import type {
 import { customFetch } from '../mutator';
 
 
+
+// https://stackoverflow.com/questions/49579094/typescript-conditional-types-filter-out-readonly-properties-pick-only-requir/49579497#49579497
+type IfEquals<X, Y, A = X, B = never> = (<T>() => T extends X ? 1 : 2) extends <
+T,
+>() => T extends Y ? 1 : 2
+? A
+: B;
+
+type WritableKeys<T> = {
+[P in keyof T]-?: IfEquals<
+  { [Q in P]: T[P] },
+  { -readonly [Q in P]: T[P] },
+  P
+>;
+}[keyof T];
+
+type UnionToIntersection<U> =
+  (U extends any ? (k: U)=>void : never) extends ((k: infer I)=>void) ? I : never;
+type DistributeReadOnlyOverUnions<T> = T extends any ? NonReadonly<T> : never;
+
+type Writable<T> = Pick<T, WritableKeys<T>>;
+type NonReadonly<T> = [T] extends [UnionToIntersection<T>] ? {
+  [P in keyof Writable<T>]: T[P] extends object
+    ? NonReadonly<NonNullable<T[P]>>
+    : T[P];
+} : DistributeReadOnlyOverUnions<T>;
+
 export type postDealerAnswerResponse200 = {
   data: BooleanApiResponse
   status: 200
@@ -68,7 +95,7 @@ export const getPostDealerAnswerUrl = (tradePlatform: string,) => {
  *             answered twice — check its state instead of repeating the call.
  *
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Answer the trade request taken for processing
  */
 export const postDealerAnswer = async (tradePlatform: string,
@@ -132,7 +159,7 @@ export const getPostDealerGetUrl = (tradePlatform: string,) => {
  *             `DealerStart` first.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Take the first request of the queue for processing
  */
 export const postDealerGet = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<postDealerGetResponse> => {
@@ -181,7 +208,7 @@ export const getPostDealerLockIdUrl = (tradePlatform: string,
  *             `DealerStart` first.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Take a request with the given identifier for processing
  */
 export const postDealerLockId = async (tradePlatform: string,
@@ -229,7 +256,7 @@ export const getPostDealerStartUrl = (tradePlatform: string,) => {
  *             Repeating it on a connection whose queue is already open is harmless.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Open the queue of trade requests for dealing
  */
 export const postDealerStart = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<postDealerStartResponse> => {
@@ -275,7 +302,7 @@ export const getPostDealerStopUrl = (tradePlatform: string,) => {
  *             every call that reads or takes requests from it. Repeating the call is harmless.
  *
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Close the queue of trade requests
  */
 export const postDealerStop = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<postDealerStopResponse> => {
@@ -432,11 +459,11 @@ export const getPostTradeAccountSetUrl = (tradePlatform: string,) => {
  *             resulting state of the account is reported to the platform journal.
  *
  *
- * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: The operation may still be completed by the server (`X-Request-Outcome: unknown`): check its result before repeating it.
+ * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Bring orders, positions and balance of an account in line with an external system
  */
 export const postTradeAccountSet = async (tradePlatform: string,
-    tradeAccountSetRequest?: TradeAccountSetRequest, options?: Parameters<typeof customFetch>[1]): Promise<postTradeAccountSetResponse> => {
+    tradeAccountSetRequest?: NonReadonly<TradeAccountSetRequest>, options?: Parameters<typeof customFetch>[1]): Promise<postTradeAccountSetResponse> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
     if (!h) return {};

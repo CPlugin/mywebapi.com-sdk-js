@@ -21,8 +21,8 @@ import type { MT4Access } from './mT4Access';
  */
 export interface MT4AccessApiResponse {
   /**
-     * v2 record for a single MT4 firewall (access) rule. Curated subset of
-     * the platform's ConAccess struct — drops the 17-int Reserved padding.
+     * v2 record for a single MT4 firewall (access) rule: the action, the address
+     * range and the comment, plus the platform's reserved block.
      * IpFrom/IpTo are widened from uint to long so the JSON-serialized
      * numeric value fits inside JS Number safely (no precision loss).
      */

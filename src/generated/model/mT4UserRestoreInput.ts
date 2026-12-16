@@ -16,6 +16,13 @@
  * disaster-recovery flow needs to recreate.
  */
 export interface MT4UserRestoreInput {
+  /**
+     * The trade platform's API data block for this account — exactly 16 bytes (Base64 on the
+     * wire), the same value the account read returns. Omit to keep the stored value of an
+     * existing account; send sixteen zero bytes to zero it explicitly.
+     * @nullable
+     */
+  apiData?: string | null;
   /** Account balance (broker base currency) */
   balance?: number;
   /**
@@ -35,6 +42,13 @@ export interface MT4UserRestoreInput {
   /** Read-only flag (1 = cannot open positions) */
   enableReadOnly?: number;
   /**
+     * Reserved by the trade platform for future use — exactly one integer, the same value the
+     * account read returns. Omit to keep the stored value of an existing account; send
+     * `[0]` to zero it explicitly.
+     * @nullable
+     */
+  enableReserved?: number[] | null;
+  /**
      * Group name
      * @nullable
      */
@@ -48,4 +62,19 @@ export interface MT4UserRestoreInput {
      * @nullable
      */
   name?: string | null;
+  /**
+     * Reserved by the trade platform for future use — exactly 16 bytes (Base64 on the wire): the
+     * two 64-bit values as the platform stores them, in its own byte order. The bits are opaque,
+     * so they travel as bytes and never as numbers. Omit to keep the stored value of an existing
+     * account; send sixteen zero bytes to zero it explicitly.
+     * @nullable
+     */
+  reserved2?: string | null;
+  /**
+     * Reserved by the trade platform for future use — exactly 40 bytes (Base64 on the wire),
+     * the same value the account read returns. Omit to keep the stored value of an existing
+     * account; send forty zero bytes to zero it explicitly.
+     * @nullable
+     */
+  unused?: string | null;
 }

@@ -21,8 +21,8 @@ import type { MT4GatewayMarkup } from './mT4GatewayMarkup';
  */
 export interface MT4GatewayMarkupApiResponse {
   /**
-     * v2 record for a single MT4 gateway markup rule. Curated subset of the
-     * the platform's ConGatewayMarkup — drops the 16-int Reserved padding.
+     * v2 record for a single MT4 gateway markup rule: every member of the
+     * platform's `ConGatewayMarkup`, including the reserved block.
      * Source describes the external symbol (or a wildcard/group mask)
      * being mapped onto Symbol on this server, with per-side spread
      * adjustments BidMarkup and AskMarkup expressed in pips.

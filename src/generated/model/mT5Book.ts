@@ -26,6 +26,17 @@ export interface MT5Book {
      */
   items?: MT5BookItem[] | null;
   /**
+     * Number of entries the trade server holds in the book; when it exceeds
+     *             MT5Book.Items the rest were not transferred.
+     */
+  itemsTotal?: number;
+  /**
+     * Reserved words of the book record, returned exactly as the trade server holds them.
+     * Always 58 elements; empty when the record was not read from the platform.
+     * @nullable
+     */
+  reserved?: number[] | null;
+  /**
      * Symbol the Depth of Market belongs to.
      * @nullable
      */

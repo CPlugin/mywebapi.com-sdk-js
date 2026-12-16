@@ -35,6 +35,17 @@ const fetchMock = async (input, init = {}) => {
     if (count('platforms') === 1) return responseJson({ error: 'temporary' }, { status: 503 });
     return responseJson([{ id: 'tp-1', name: 'Fixture' }]);
   }
+  if (url.includes('/GroupSymbols/')) {
+    return responseJson({ data: [{ symbol: 'EURUSD' }, { symbol: 'GBPUSD' }], error: null, meta: null });
+  }
+  // * A repeated POST with the same Idempotency-Key but another request is refused with 422.
+  if (method === 'POST' && init.headers?.['Idempotency-Key'] === 'reused-key') {
+    return responseJson({
+      data: null,
+      error: { code: 'Validation', message: 'Idempotency-Key "reused-key" was already used for a different request' },
+      meta: { activityId: 'trace-422' },
+    }, { status: 422 });
+  }
   if (method === 'POST') return new Response('temporary', { status: 503 });
   if (url.includes('/ServerTime')) {
     return responseJson({
@@ -74,4 +85,26 @@ if (!(postError instanceof sdk.ApiError && calls.filter((call) => call.method ==
   throw new Error('unsafe POST was replayed or did not surface ApiError');
 }
 checks.push('unsafe POST no replay');
+
+const groupSymbols = await client.mt5.getGroupSymbolsGroup('tp/with slash', 'demo/eu');
+if (groupSymbols.length !== 2) throw new Error('group-symbols envelope was not unwrapped');
+const groupCall = calls.find((call) => call.url.includes('/GroupSymbols/'));
+if (!groupCall?.url.includes('demo%2Feu')) throw new Error('group-symbols path parameter was not encoded');
+checks.push('MT5 group-symbols operation');
+
+let idempotencyError;
+try {
+  await client.mt5.postUserAdd('tp/with slash', { group: 'demo' }, {
+    headers: { 'Idempotency-Key': 'reused-key' },
+  });
+} catch (error) { idempotencyError = error; }
+if (!(idempotencyError instanceof sdk.ApiError
+  && idempotencyError.code === 'Validation'
+  && idempotencyError.status === 422
+  && idempotencyError.description.includes('already used for a different request')
+  && idempotencyError.activityId === 'trace-422')) {
+  throw new Error('a 422 answer for a reused Idempotency-Key was not surfaced as Validation');
+}
+checks.push('reused Idempotency-Key 422 envelope');
+
 console.log(JSON.stringify({ checks, packageEntry: require.resolve('@mywebapi.com/sdk') }));

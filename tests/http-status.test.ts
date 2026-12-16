@@ -16,7 +16,7 @@ const reply = (body: string, status: number, contentType = 'application/json'): 
 
 const json = (value: unknown, status = 200): Response => reply(JSON.stringify(value), status);
 
-function clientWith(apiResponse: () => Response): CPluginWebApiClient {
+function clientWith(apiResponse: () => Response, maxAttempts = 1): CPluginWebApiClient {
   const fetchMock = (async (input: RequestInfo | URL) => {
     const url =
       typeof input === 'string'
@@ -37,8 +37,9 @@ function clientWith(apiResponse: () => Response): CPluginWebApiClient {
     clientId: 'cid',
     clientSecret: 'csec',
     fetch: fetchMock,
-    // * One attempt keeps status tests deterministic and fast; retries have their own suite.
-    retry: { maxAttempts: 1 },
+    // * One attempt keeps status tests deterministic and fast; the retry suite and the
+    // * 422 test below opt into more.
+    retry: { maxAttempts },
   });
 }
 
@@ -75,6 +76,37 @@ describe('non-2xx answers that carry no v2 envelope', () => {
     expect(error.code).toBe('Validation');
     expect(error.status).toBe(422);
     expect(error.description).toBe("HTTP 422: 'unprocessable entity'");
+  });
+
+  test('HTTP 422 for a reused Idempotency-Key keeps the Validation envelope', async () => {
+    const error = await failure(() =>
+      json({
+        data: null,
+        error: { code: 'Validation', managerCode: null, message: 'Idempotency-Key was already used for a different request' },
+        meta: { activityId: 'trace-422' },
+      }, 422));
+
+    expect(error.code).toBe('Validation');
+    expect(error.status).toBe(422);
+    expect(error.description).toBe('Idempotency-Key was already used for a different request');
+    expect(error.activityId).toBe('trace-422');
+  });
+
+  test('a 422 Validation is never retried, even on a POST that carries an Idempotency-Key', async () => {
+    let calls = 0;
+    const client = clientWith(() => {
+      calls += 1;
+      return json({
+        data: null,
+        error: { code: 'Validation', managerCode: null, message: 'Idempotency-Key was already used for a different request' },
+        meta: { activityId: 'trace-422' },
+      }, 422);
+    }, 3);
+
+    await expect(client.mt4.postSrvRestart('tp-1', undefined, { headers: { 'Idempotency-Key': 'reused-key' } }))
+      .rejects.toMatchObject({ code: 'Validation', status: 422, activityId: 'trace-422' });
+    // * A 422 does not prove the original operation did not run, so the transport must not repeat it.
+    expect(calls).toBe(1);
   });
 
   test('HTTP 401 and 403 become Forbidden', async () => {
