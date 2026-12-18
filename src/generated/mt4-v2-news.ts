@@ -55,6 +55,8 @@ export const getGetNewsBodyGetKeyUrl = (tradePlatform: string,
  * instead of an empty body.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Get news body (cached)
  */
 export const getNewsBodyGetKey = async (tradePlatform: string,
@@ -101,6 +103,8 @@ export const getPostNewsBodyRequestKeyUrl = (tradePlatform: string,
  * `true` meaning "request dispatched".
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Request news body fetch
  */
 export const postNewsBodyRequestKey = async (tradePlatform: string,
@@ -150,6 +154,8 @@ export const getGetNewsGetUrl = (tradePlatform: string,) => {
  * populate it via `NewsBodyRequest(key)`.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary List news topics
  */
 export const getNewsGet = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<getNewsGetResponse> => {
@@ -196,6 +202,8 @@ export const getGetNewsTopicGetPosUrl = (tradePlatform: string,
  * out of range.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Get news topic by index
  */
 export const getNewsTopicGetPos = async (tradePlatform: string,
@@ -238,6 +246,8 @@ export const getGetNewsTotalUrl = (tradePlatform: string,) => {
  * Useful as a cheap polling probe before fetching news bodies.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Get news count
  */
 export const getNewsTotal = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<getNewsTotalResponse> => {

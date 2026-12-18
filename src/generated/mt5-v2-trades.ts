@@ -202,10 +202,12 @@ export const getGetDealRequestByGroupMaskUrl = (tradePlatform: string,
 
 /**
  * Returns deals for all logins in groups matching the mask, ordered by Deal ID ascending.
- * Both window bounds are optional: without them the whole history since 01.01.1970 is
- * read. Use the cursor for the next page; a cursor that was not issued by this
+ * Use the cursor for the next page; a cursor that was not issued by this
  * call is answered as a `Validation` error. `limit` is optional and
  * must be between 1 and 5000.
+ * The window is limited to 31 days: `from` is required, `to` defaults to the current
+ * server time, and a missing start, a longer window or a start later than the end is refused
+ * as invalid.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary List deals by group
@@ -257,6 +259,9 @@ export const getGetDealRequestByGroupSymbolMaskSymbolUrl = (tradePlatform: strin
 /**
  * Returns the deals of the accounts matching the group mask, limited to the given symbols,
  * for the requested time window. Several symbols may be listed comma-separated.
+ * The window is limited to 31 days: `from` is required, `to` defaults to the current
+ * server time, and a missing start, a longer window or a start later than the end is refused
+ * as invalid.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Deals by a user group mask and symbol
@@ -314,6 +319,9 @@ export const getGetDealRequestByLoginsUrl = (tradePlatform: string,
 
 /**
  * Returns the deals of several accounts in one call, for the requested time window.
+ * The window is limited to 31 days: `from` is required, `to` defaults to the current
+ * server time, and a missing start, a longer window or a start later than the end is refused
+ * as invalid. At most 1,000 logins may be named in one request.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Deals by a list of logins
@@ -616,8 +624,10 @@ export const getGetHistoryRequestByGroupMaskUrl = (tradePlatform: string,
 
 /**
  * Returns the orders of every login in the groups matching the mask within a time
- * window. Omitted bounds mean the whole history: from 01.01.1970 to the latest
- * moment. The result is not paginated: the whole window is returned at once.
+ * window. The result is not paginated: the whole window is returned at once.
+ * The window is limited to 31 days: `from` is required, `to` defaults to the current
+ * server time, and a missing start, a longer window or a start later than the end is refused
+ * as invalid.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Order history by group

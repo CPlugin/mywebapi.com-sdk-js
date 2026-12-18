@@ -12,11 +12,11 @@
 
 export type GetDailyRequestByGroupMaskParams = {
 /**
- * Window start in seconds since 01.01.1970; omitted means 01.01.1970.
+ * Window start in seconds since 01.01.1970; required; the window is limited to 31 days.
  */
 from?: number;
 /**
- * Window end in seconds since 01.01.1970; omitted means no upper bound.
+ * Window end in seconds since 01.01.1970; omitted means the current server time.
  */
 to?: number;
 };
