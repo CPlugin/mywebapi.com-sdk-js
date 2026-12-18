@@ -98,7 +98,7 @@ export const getPostNotificationsSendUrl = (tradePlatform: string,) => {
  * device via the MetaQuotes push channel.
  * <br>
  * Validation rules:
- * <list type="bullet"><item>`Logins` must contain at least one positive value.</item><item>`Message` must be non-empty and at most 1024 characters.</item></list>
+ * <list type="bullet"><item>`Logins` must contain at least one positive value and at most 1000.</item><item>`Message` must be non-empty and at most 1024 characters.</item></list>
  * Returns a bare `bool` envelope: `true` when the platform
  * reports the dispatch succeeded.
  *

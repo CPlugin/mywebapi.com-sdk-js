@@ -15,6 +15,10 @@ import type {
   GetDailyRequestLightByGroupMaskParams,
   GetDailyRequestLightLoginParams,
   GetDailyRequestLoginParams,
+  GetExposureGetAllParams,
+  GetExposureGetSymbolParams,
+  GetSummaryGetAll2Params,
+  GetSummaryGetSymbol2Params,
   MT5DailyListApiResponse,
   MT5ExposureApiResponse,
   MT5ExposureListApiResponse,
@@ -438,7 +442,8 @@ export const getPostExposureCurrencyUrl = (tradePlatform: string,) => {
 /**
  * Sets the currency the net total of the exposure table is expressed in. The value is a
  * property of the trade server connection, not of a single request, so the change is visible
- * to every reader of the exposure table until it is set back. The trade server accepts only
+ * to every reader of the exposure table until it is set back; to read in another
+ * currency without changing the setting, pass `currency` to the read itself. The trade server accepts only
  * currencies it knows; an unknown one is answered with a platform error.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
@@ -484,26 +489,37 @@ export type getExposureGetSymbolResponseSuccess = (getExposureGetSymbolResponse2
 export type getExposureGetSymbolResponse = (getExposureGetSymbolResponseSuccess)
 
 export const getGetExposureGetSymbolUrl = (tradePlatform: string,
-    symbol: string,) => {
+    symbol: string,
+    params?: GetExposureGetSymbolParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v2/MT5/${encodeURIComponent(String(tradePlatform))}/ExposureGet/${encodeURIComponent(String(symbol))}`
+  return stringifiedParams.length > 0 ? `/api/v2/MT5/${encodeURIComponent(String(tradePlatform))}/ExposureGet/${encodeURIComponent(String(symbol))}?${stringifiedParams}` : `/api/v2/MT5/${encodeURIComponent(String(tradePlatform))}/ExposureGet/${encodeURIComponent(String(symbol))}`
 }
 
 /**
  * Returns the exposure record of the asset: the volume the clients hold, the volume the
  * company holds on its hedging account and the conversion rate of the net total. An unknown
- * asset answers with the platform error that explains it rather than an empty record.
+ * asset answers with the platform error that explains it rather than an empty record. The
+ * record carries the currency its net total is expressed in; `currency` reads in another
+ * currency for this request only, as for the whole table.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Exposure of the company for one asset
  */
 export const getExposureGetSymbol = async (tradePlatform: string,
-    symbol: string, options?: Parameters<typeof customFetch>[1]): Promise<getExposureGetSymbolResponse> => {
+    symbol: string,
+    params?: GetExposureGetSymbolParams, options?: Parameters<typeof customFetch>[1]): Promise<getExposureGetSymbolResponse> => {
 
-  return customFetch<getExposureGetSymbolResponse>(getGetExposureGetSymbolUrl(tradePlatform,symbol),
+  return customFetch<getExposureGetSymbolResponse>(getGetExposureGetSymbolUrl(tradePlatform,symbol,params),
   {
     ...options,
     method: 'GET'
@@ -525,25 +541,38 @@ export type getExposureGetAllResponseSuccess = (getExposureGetAllResponse200) & 
 
 export type getExposureGetAllResponse = (getExposureGetAllResponseSuccess)
 
-export const getGetExposureGetAllUrl = (tradePlatform: string,) => {
+export const getGetExposureGetAllUrl = (tradePlatform: string,
+    params?: GetExposureGetAllParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v2/MT5/${encodeURIComponent(String(tradePlatform))}/ExposureGetAll`
+  return stringifiedParams.length > 0 ? `/api/v2/MT5/${encodeURIComponent(String(tradePlatform))}/ExposureGetAll?${stringifiedParams}` : `/api/v2/MT5/${encodeURIComponent(String(tradePlatform))}/ExposureGetAll`
 }
 
 /**
  * Returns the whole exposure table: one record per asset with the volume the clients hold,
  * the volume the company holds on its hedging account and the conversion rate of the net
- * total. The table ends with the net total record, which carries an empty asset name.
+ * total. The table ends with the net total record, which carries an empty asset name. Every record carries the currency its net
+ * total is expressed in. Pass `currency` to read in another currency without changing the
+ * setting of the platform: concurrent reads and changes of the currency of one platform are
+ * served one at a time, so the figures always match the currency named in the answer; a request
+ * that waits too long for its turn is answered as busy and may be repeated.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Exposure of the company for every asset
  */
-export const getExposureGetAll = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<getExposureGetAllResponse> => {
+export const getExposureGetAll = async (tradePlatform: string,
+    params?: GetExposureGetAllParams, options?: Parameters<typeof customFetch>[1]): Promise<getExposureGetAllResponse> => {
 
-  return customFetch<getExposureGetAllResponse>(getGetExposureGetAllUrl(tradePlatform),
+  return customFetch<getExposureGetAllResponse>(getGetExposureGetAllUrl(tradePlatform,params),
   {
     ...options,
     method: 'GET'
@@ -616,7 +645,8 @@ export const getPostSummaryCurrencyUrl = (tradePlatform: string,) => {
 /**
  * Sets the currency the profit of the summary positions is expressed in. The value is a
  * property of the trade server connection, not of a single request, so the change is visible
- * to every reader of the summary and the exposure tables until it is set back. The trade
+ * to every reader of the summary and the exposure tables until it is set back; to read in another
+ * currency without changing the setting, pass `currency` to the read itself. The trade
  * server accepts only currencies it knows; an unknown one is answered with a platform error.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
@@ -662,26 +692,37 @@ export type getSummaryGetSymbol2ResponseSuccess = (getSummaryGetSymbol2Response2
 export type getSummaryGetSymbol2Response = (getSummaryGetSymbol2ResponseSuccess)
 
 export const getGetSummaryGetSymbol2Url = (tradePlatform: string,
-    symbol: string,) => {
+    symbol: string,
+    params?: GetSummaryGetSymbol2Params,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v2/MT5/${encodeURIComponent(String(tradePlatform))}/SummaryGet/${encodeURIComponent(String(symbol))}`
+  return stringifiedParams.length > 0 ? `/api/v2/MT5/${encodeURIComponent(String(tradePlatform))}/SummaryGet/${encodeURIComponent(String(symbol))}?${stringifiedParams}` : `/api/v2/MT5/${encodeURIComponent(String(tradePlatform))}/SummaryGet/${encodeURIComponent(String(symbol))}`
 }
 
 /**
  * Returns the summary record of the symbol: the client open interest, the hedging position of
  * the company and the profit of both. An unknown symbol answers with the platform error that
- * explains it rather than an empty record.
+ * explains it rather than an empty record. The record carries the currency its profit is
+ * expressed in; `currency` reads in another currency for this request only, as for the
+ * whole table.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Summary of client and hedging positions for one symbol
  */
 export const getSummaryGetSymbol2 = async (tradePlatform: string,
-    symbol: string, options?: Parameters<typeof customFetch>[1]): Promise<getSummaryGetSymbol2Response> => {
+    symbol: string,
+    params?: GetSummaryGetSymbol2Params, options?: Parameters<typeof customFetch>[1]): Promise<getSummaryGetSymbol2Response> => {
 
-  return customFetch<getSummaryGetSymbol2Response>(getGetSummaryGetSymbol2Url(tradePlatform,symbol),
+  return customFetch<getSummaryGetSymbol2Response>(getGetSummaryGetSymbol2Url(tradePlatform,symbol,params),
   {
     ...options,
     method: 'GET'
@@ -703,12 +744,20 @@ export type getSummaryGetAll2ResponseSuccess = (getSummaryGetAll2Response200) & 
 
 export type getSummaryGetAll2Response = (getSummaryGetAll2ResponseSuccess)
 
-export const getGetSummaryGetAll2Url = (tradePlatform: string,) => {
+export const getGetSummaryGetAll2Url = (tradePlatform: string,
+    params?: GetSummaryGetAll2Params,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/v2/MT5/${encodeURIComponent(String(tradePlatform))}/SummaryGetAll`
+  return stringifiedParams.length > 0 ? `/api/v2/MT5/${encodeURIComponent(String(tradePlatform))}/SummaryGetAll?${stringifiedParams}` : `/api/v2/MT5/${encodeURIComponent(String(tradePlatform))}/SummaryGetAll`
 }
 
 /**
@@ -716,14 +765,19 @@ export const getGetSummaryGetAll2Url = (tradePlatform: string,) => {
  * hedging position of the company and the profit of both. The table ends with the total
  * record, which carries an empty symbol name. Profit figures of accounts whose deposit
  * currency differs from the summary currency become available only after the trade server
- * has received a quote of the symbol needed for the conversion.
+ * has received a quote of the symbol needed for the conversion. Every record carries the
+ * currency its profit is expressed in. Pass `currency` to read in another currency without
+ * changing the setting of the platform: concurrent reads and changes of the currency of one
+ * platform are served one at a time, so the figures always match the currency named in the
+ * answer; a request that waits too long for its turn is answered as busy and may be repeated.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Summary of client and hedging positions for every symbol
  */
-export const getSummaryGetAll2 = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<getSummaryGetAll2Response> => {
+export const getSummaryGetAll2 = async (tradePlatform: string,
+    params?: GetSummaryGetAll2Params, options?: Parameters<typeof customFetch>[1]): Promise<getSummaryGetAll2Response> => {
 
-  return customFetch<getSummaryGetAll2Response>(getGetSummaryGetAll2Url(tradePlatform),
+  return customFetch<getSummaryGetAll2Response>(getGetSummaryGetAll2Url(tradePlatform,params),
   {
     ...options,
     method: 'GET'

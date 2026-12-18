@@ -214,12 +214,12 @@ export interface MT5Symbol {
      */
   ieTimeout?: number | null;
   /**
-     * instant execution max volume
+     * instant execution max volume A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   ieVolumeMax?: number | null;
   /**
-     * instant execution max volume with extended accuracy
+     * instant execution max volume with extended accuracy A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   ieVolumeMaxExt?: number | null;
@@ -506,42 +506,42 @@ export interface MT5Symbol {
   /** EnTradeMode */
   tradeMode?: EnTradeMode | null;
   /**
-     * cumulative positions and orders limit
+     * cumulative positions and orders limit A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeLimit?: number | null;
   /**
-     * cumulative positions and orders limit with extended accuracy
+     * cumulative positions and orders limit with extended accuracy A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeLimitExt?: number | null;
   /**
-     * maximal volume
+     * maximal volume A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeMax?: number | null;
   /**
-     * maximal volume with extended accuracy
+     * maximal volume with extended accuracy A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeMaxExt?: number | null;
   /**
-     * minimal volume
+     * minimal volume A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeMin?: number | null;
   /**
-     * minimal volume with extended accuracy
+     * minimal volume with extended accuracy A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeMinExt?: number | null;
   /**
-     * volume step
+     * volume step A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeStep?: number | null;
   /**
-     * volume step with extended accuracy
+     * volume step with extended accuracy A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeStepExt?: number | null;

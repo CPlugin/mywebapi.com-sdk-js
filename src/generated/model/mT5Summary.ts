@@ -14,6 +14,11 @@
  * Summary of the client and hedging positions of one symbol, v2 read record.
  */
 export interface MT5Summary {
+  /**
+     * Currency the profit figures of the record are expressed in.
+     * @nullable
+     */
+  currency?: string | null;
   /** Number of decimal places in the weighted average prices. */
   digits?: number;
   /** Number of open client positions on the symbol. */
@@ -45,22 +50,22 @@ export interface MT5Summary {
      * @nullable
      */
   symbol?: string | null;
-  /** Total volume of client buy positions. */
+  /** Total volume of client buy positions. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeBuyClients?: number;
-  /** Total volume of client buy positions with extended precision. */
+  /** Total volume of client buy positions with extended precision. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeBuyClientsExt?: number;
-  /** Total volume of hedging buy positions. */
+  /** Total volume of hedging buy positions. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeBuyCoverage?: number;
-  /** Total volume of hedging buy positions with extended precision. */
+  /** Total volume of hedging buy positions with extended precision. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeBuyCoverageExt?: number;
   /** Net total: client buy volume minus client sell volume, with the hedged amount deducted. */
   volumeNet?: number;
-  /** Total volume of client sell positions. */
+  /** Total volume of client sell positions. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeSellClients?: number;
-  /** Total volume of client sell positions with extended precision. */
+  /** Total volume of client sell positions with extended precision. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeSellClientsExt?: number;
-  /** Total volume of hedging sell positions. */
+  /** Total volume of hedging sell positions. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeSellCoverage?: number;
-  /** Total volume of hedging sell positions with extended precision. */
+  /** Total volume of hedging sell positions with extended precision. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeSellCoverageExt?: number;
 }

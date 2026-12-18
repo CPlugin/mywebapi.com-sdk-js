@@ -153,11 +153,12 @@ export const getPostOnlineDisconnectBatchUrl = (tradePlatform: string,) => {
  * <br>
  *             Drops every open session of every login in the body. Each login is processed on its own:
  *             the answer carries its outcome, so one login that could not be dropped does not hide the
- *             result of the others. Duplicates in the body are collapsed, and logins without open
- *             sessions are reported as "not found".
+ *             result of the others. Duplicates in the body are collapsed, logins without open
+ *             sessions are reported as "not found", and a login of 0 is refused as invalid.
  *
  * <br>
- *             The answer is a list with one entry per requested login, in request order. The call is
+ *             The answer is a list with one entry per distinct requested login, in the order each first
+ *             appears in the body. The call is
  *             safe to repeat: a login that was already dropped answers "not found" and changes nothing.
  *
  *

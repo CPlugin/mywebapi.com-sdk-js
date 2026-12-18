@@ -51,7 +51,7 @@ export interface MT5Client {
      */
   addressStreet?: string | null;
   /**
-     * assigned manager
+     * assigned manager A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   assignedManager?: number | null;
@@ -63,7 +63,7 @@ export interface MT5Client {
   /** client origin */
   clientOrigin?: ClientOrigins | null;
   /**
-     * client origin login
+     * client origin login A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   clientOriginLogin?: number | null;
@@ -127,7 +127,7 @@ export interface MT5Client {
      */
   companyWebsite?: string | null;
   /**
-     * compliance approved by
+     * compliance approved by A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   complianceApprovedBy?: number | null;
@@ -301,7 +301,7 @@ export interface MT5Client {
   /** person wealth source */
   personWealthSource?: WealthSource | null;
   /**
-     * record id
+     * record id A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   recordID?: number | null;

@@ -584,8 +584,8 @@ export const getGetSubscriptionHistoryRequestLoginUrl = (tradePlatform: string,
 /**
  * Returns every action performed with the subscriptions of the account inside the given
  * time range: joins, renewals, cancellations and edits, each with the payment it carried.
- * Both bounds are seconds since 1970-01-01 and are inclusive; the range is required.
- * The result is not paginated.
+ * Both bounds are seconds since 1970-01-01 and are inclusive; the range is required, and
+ * a start later than the end is refused as invalid. The result is not paginated.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Subscription actions of an account for a period
@@ -638,7 +638,9 @@ export const getGetSubscriptionHistoryRequestByGroupMaskUrl = (tradePlatform: st
  * group matching the mask, inside the given time range. The mask takes full group names
  * including the path, several names separated by commas, and the wildcards `*` (any
  * value) and `!` (exclude). Both bounds are seconds since 1970-01-01 and are
- * inclusive; the range is required.
+ * inclusive. The result is not paginated, so the window is limited to 31 days: `from`
+ * is required, `to` defaults to the current server time, and a missing start, a longer
+ * window or a start later than the end is refused as invalid.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Subscription actions of the accounts of a group for a period
@@ -790,8 +792,10 @@ export const getGetSubscriptionHistoryRequestByLoginsUrl = (tradePlatform: strin
 
 /**
  * Returns the actions performed with the subscriptions of every listed account inside the
- * given time range. Both bounds are seconds since 1970-01-01 and are inclusive; the range
- * is required. The result is not paginated.
+ * given time range. Both bounds are seconds since 1970-01-01 and are inclusive. The result
+ * is not paginated, so a request names at most 1,000 accounts and a window of at most 31
+ * days: `from` is required, `to` defaults to the current server time, and a missing
+ * start, a longer window or a start later than the end is refused as invalid.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Subscription actions of several accounts for a period

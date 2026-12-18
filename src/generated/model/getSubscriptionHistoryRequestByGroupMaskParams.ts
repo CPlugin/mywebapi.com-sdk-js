@@ -12,11 +12,11 @@
 
 export type GetSubscriptionHistoryRequestByGroupMaskParams = {
 /**
- * Start of the period, in seconds since 1970-01-01.
+ * Start of the period, in seconds since 1970-01-01; required.
  */
 from?: number;
 /**
- * End of the period, in seconds since 1970-01-01.
+ * End of the period, in seconds since 1970-01-01; omitted means the current server time.
  */
 to?: number;
 };

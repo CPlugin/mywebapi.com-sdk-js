@@ -15,7 +15,7 @@ import type { MT5UserUpdate } from './mT5UserUpdate';
  * One account of a batch update: the login it belongs to and the fields to change.
  */
 export interface MT5UserUpdateBatchItem {
-  /** Login of the account to change. */
+  /** Login of the account to change. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   login?: number;
   /** Fields to change on that account. */
   user?: MT5UserUpdate | null;

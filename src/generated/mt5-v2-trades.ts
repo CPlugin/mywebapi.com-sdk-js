@@ -90,6 +90,7 @@ export const getPostDealDeleteBatchUrl = (tradePlatform: string,) => {
  * check, one code per ticket. On a complete failure no array is returned.
  * Deleting deals does not change balances or open positions, so the
  * account may afterwards fail consistency checks.
+ * At most 1,000 items in `tickets` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete deals in bulk
@@ -153,6 +154,7 @@ export const getGetDealRequestLoginUrl = (tradePlatform: string,
 /**
  * Returns the deal history of one account for the requested time window.
  * Both window bounds are optional: without them the whole history since 01.01.1970 is read.
+ * `from` must not be later than `to`.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Deals history by a login
@@ -416,6 +418,7 @@ export const getGetDealRequestByTicketsUrl = (tradePlatform: string,
 /**
  * Looks up deals by their ticket numbers passed in the query string.
  * For long lists use the POST variant, which takes the tickets in the body.
+ * At most 1,000 items in `tickets` per request; split a longer list into several requests.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Deals by a list of tickets
@@ -456,6 +459,7 @@ export const getPostDealRequestByTicketsUrl = (tradePlatform: string,) => {
 /**
  * Same lookup as the GET variant, but the ticket list travels in the JSON body,
  * so it can be much longer without hitting URL length limits.
+ * At most 1,000 items in `tickets` per request; split a longer list into several requests.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Deals by a list of tickets sent in the request body
@@ -575,6 +579,7 @@ export const getGetHistoryRequestLoginUrl = (tradePlatform: string,
  * Returns the orders of a single account within a time window, closed and still
  * pending ones alike. Omitted bounds mean the whole history: from 01.01.1970 to the
  * latest moment. The result is not paginated: the whole window is returned at once.
+ * `from` must not be later than `to`.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Order history of an account
@@ -670,6 +675,7 @@ export const getPostHistoryRequestByTicketsUrl = (tradePlatform: string,) => {
  * Returns the order history records with the given tickets, sent in the request body
  * so a long list fits. The result is not paginated: the whole set is returned at
  * once.
+ * At most 1,000 items in `tickets` per request; split a longer list into several requests.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Order history by tickets (request body)
@@ -728,6 +734,7 @@ export const getPostOrderDeleteBatchUrl = (tradePlatform: string,) => {
  * which orders were removed. On partial success the array carries a result for every
  * ticket and the caller inspects them itself; on a complete failure no array is
  * returned. A request without tickets is rejected as invalid input.
+ * At most 1,000 items in `tickets` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete several orders at once
@@ -891,6 +898,7 @@ export const getGetOrderGetByLoginsUrl = (tradePlatform: string,
  * Returns the orders of the given accounts. The result is not paginated: the whole
  * set is returned at once. Use the ticket-based form for a longer list than fits in
  * the query string.
+ * At most 1,000 items in `logins` per request; split a longer list into several requests.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary List orders by logins
@@ -990,6 +998,7 @@ export const getGetOrderGetByTicketsUrl = (tradePlatform: string,
  * Returns the orders with the given tickets. The result is not paginated: the whole
  * set is returned at once. For a list longer than fits in the query string, use the
  * request-body form.
+ * At most 1,000 items in `tickets` per request; split a longer list into several requests.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary List orders by tickets
@@ -1115,8 +1124,9 @@ export const getPostOrderRequestByTicketsUrl = (tradePlatform: string,) => {
 
 /**
  * Same result as the ticket query form, but the tickets are sent in the request body,
- * so a much longer list can be requested. The result is not paginated: the whole set
+ * so a longer list than the query string allows can be requested. The result is not paginated: the whole set
  * is returned at once.
+ * At most 1,000 items in `tickets` per request; split a longer list into several requests.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary List orders by tickets (request body)
@@ -1175,6 +1185,7 @@ export const getPostPositionDeleteBatchUrl = (tradePlatform: string,) => {
  * outcome to check, one code per ticket. On a complete failure no array is returned.
  * Deleting positions does not touch the deal history, so the account may
  * afterwards fail consistency checks.
+ * At most 1,000 items in `tickets` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete positions in bulk
@@ -1283,6 +1294,7 @@ export const getGetPositionGetByLoginsUrl = (tradePlatform: string,
 
 /**
  * Returns all open positions of several accounts in one call.
+ * At most 1,000 items in `logins` per request; split a longer list into several requests.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Open positions by a list of logins
@@ -1380,6 +1392,7 @@ export const getGetPositionGetByTicketsUrl = (tradePlatform: string,
 /**
  * Returns the open positions identified by the given tickets. This is the only way to address
  * positions under the hedged margin mode.
+ * At most 1,000 items in `tickets` per request; split a longer list into several requests.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Open positions by a list of tickets

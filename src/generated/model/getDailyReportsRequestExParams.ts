@@ -25,7 +25,7 @@ from: string;
 to: string;
 /**
  * Account logins to include (repeat the query
- *              parameter — must be non-empty)
+ *              parameter — non-empty, at most 1000 per request)
  */
 logins: number[];
 /**

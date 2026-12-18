@@ -145,8 +145,8 @@ export const getPostAdmTradesDeleteUrl = (tradePlatform: string,
  * The platform accepts a flat `int[]` of order
  * tickets and a count; we mirror the existing batched-int pattern
  * (repeat `?orders=` per ticket — same convention as
- * `UserRecordsRequest`'s `?logins=`). Empty arrays are
- * rejected with Validation.
+ * `UserRecordsRequest`'s `?logins=`). Empty arrays and
+ * lists of more than 1000 tickets are rejected with Validation.
  *
  * **Destructive.** Each ticket in the array is removed from the
  * server's trade table; this is not reversible from the API side.
@@ -428,7 +428,8 @@ export const getGetTradeRecordRequestOrderUrl = (tradePlatform: string,
  * Useful for reconciliation, post-close ticket lookups (the cached copy may have
  * flushed), or any flow where the caller can tolerate the latency cost
  * in exchange for guaranteed freshness. Returns NotFound envelope when
- * the ticket does not exist on the server.
+ * the ticket does not exist on the server; a ticket that is not a positive number is
+ * refused with `Validation` without asking the server.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  *
@@ -495,6 +496,8 @@ export const getGetTradeRecordsRequestUrl = (tradePlatform: string,
  * missing tickets are silently omitted (the envelope is not an error
  * envelope in that case — match by `order` field on the client).
  *
+ * At most 1000 `orders` per request; a longer list is refused with `Validation` — split it into several requests.
+ *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  *
  * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
@@ -550,6 +553,17 @@ export const getPostTradeTransactionUrl = (tradePlatform: string,) => {
  * `tradeRequestFlags` value is refused with error code `Validation`
  * and the list of valid values; nothing is sent to the trading platform.
  * Names are case-insensitive; the numeric value of a member is accepted too.
+ * <br>
+ * The numbers are checked before anything is sent, and a value outside its range is refused with
+ * `Validation` naming the field: `price`, `sl` and `tp` must be finite numbers;
+ * `volume` must be greater than 0 when a position is opened, placed as a pending order or closed,
+ * and is never negative; `ieDeviation` is 0 or greater; `expiration` must be the default value
+ * (no expiration) or a date up to 2038-01-19, because the platform stores the time in 32 bits.
+ * <br><b>Balance and credit operations.</b> With `tradeTransactionType``BrBalance` and trade
+ * command `Balance` or `Credit`, `orderBy` is the account login and `price` is the
+ * amount, in the currency of the account's group: a positive amount deposits, a negative one
+ * withdraws, 0 is refused. `comment` is the payment reference shown in the account history; it
+ * is limited to 31 ASCII characters and a longer one is refused instead of being cut.
  * <br>
  * On success the response echoes the platform's mutated structure — most
  * importantly the `Order` field, which the server assigns on Open

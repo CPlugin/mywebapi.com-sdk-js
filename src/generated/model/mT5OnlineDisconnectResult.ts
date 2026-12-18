@@ -16,7 +16,7 @@
 export interface MT5OnlineDisconnectResult {
   /** Numeric result of the first session that could not be dropped; zero when the login was dropped in full. */
   code?: number;
-  /** Login whose connections were dropped. */
+  /** Login whose connections were dropped. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   login?: number;
   /** True when every open session of the login was dropped. */
   ok?: boolean;

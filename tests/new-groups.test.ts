@@ -150,3 +150,22 @@ describe('v2 groups added in 0.5.0 — typed payloads round-trip', () => {
     expect(result.isOpened).toBe(true);
   });
 });
+
+describe('0.12.0 — report currency on MT5 exposure and summary reads', () => {
+  test('getExposureGetAll sends the currency query parameter and returns the currency field', async () => {
+    const seen: { url?: string; method?: string } = {};
+    const client = clientFor([{ asset: 'EUR', currency: 'USD' }], seen);
+    const result = await client.mt5.getExposureGetAll(TP, { currency: 'USD' });
+    expect(seen.url).toContain(`/api/v2/MT5/${TP}/ExposureGetAll`);
+    expect(seen.url).toContain('currency=USD');
+    expect(result[0]?.currency).toBe('USD');
+  });
+
+  test('getSummaryGetAll2 sends the currency query parameter', async () => {
+    const seen: { url?: string; method?: string } = {};
+    const client = clientFor([{ symbol: 'EURUSD', currency: 'EUR' }], seen);
+    const result = await client.mt5.getSummaryGetAll2(TP, { currency: 'EUR' });
+    expect(seen.url).toContain('currency=EUR');
+    expect(result[0]?.currency).toBe('EUR');
+  });
+});

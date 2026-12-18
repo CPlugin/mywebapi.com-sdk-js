@@ -75,13 +75,27 @@ function cleanOperationName(_op: unknown, route: string, verb: string): string {
 //     application/merge-patch+json. With two content types orval emits a
 //     BodyOne | BodyTwo union and sends NO Content-Type header at all; keeping
 //     only application/json (which the server accepts) makes it send one.
+//   - Since 18.12.2026 the spec declares 401/403/422 (empty body) on every operation.
+//     orval turns each into a `{ data: void; status: N }` member of the call's return
+//     union, which would force every caller to narrow `data`. The SDK's fetch layer
+//     already throws a typed error for every non-2xx answer (src/mutator.ts), so only
+//     the 2xx responses are kept: the generated return types stay as in 0.11.0.
 function normalizeSpec<T extends object>(spec: T): T {
   const doc = spec as Record<string, unknown>;
-  type Operation = { tags?: string[]; requestBody?: { content?: Record<string, unknown> } };
+  type Operation = {
+    tags?: string[];
+    requestBody?: { content?: Record<string, unknown> };
+    responses?: Record<string, unknown>;
+  };
   const paths = (doc.paths ?? {}) as Record<string, Record<string, Operation>>;
   for (const item of Object.values(paths)) {
     for (const operation of Object.values(item)) {
       if (!operation || typeof operation !== 'object') continue;
+      if (operation.responses) {
+        for (const status of Object.keys(operation.responses)) {
+          if (!/^2\d\d$/.test(status) && status !== 'default') delete operation.responses[status];
+        }
+      }
       if (Array.isArray(operation.tags)) {
         operation.tags = operation.tags.map((tag) => tag.replace(/\s+\u2014\s+/g, ' - '));
       }

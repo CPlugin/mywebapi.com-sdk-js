@@ -16,12 +16,12 @@ import type { MT5AttachmentFlags } from './mT5AttachmentFlags';
  */
 export interface MT5Attachment {
   /**
-     * Comment the file is linked to. Used only when a file is stored; empty means no comment link.
+     * Comment the file is linked to. Used only when a file is stored; empty means no comment link. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   commentID?: number | null;
   /**
-     * Document the file is linked to. Used only when a file is stored; empty means no document link.
+     * Document the file is linked to. Used only when a file is stored; empty means no document link. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   documentID?: number | null;
@@ -43,17 +43,17 @@ export interface MT5Attachment {
      */
   fileSize?: number | null;
   /**
-     * File type name.<br/>One of: FILE_TYPE_OTHER, FILE_TYPE_FIRST, FILE_TYPE_TXT, FILE_TYPE_DOC, FILE_TYPE_PDF, FILE_TYPE_JPG, FILE_TYPE_PNG, FILE_TYPE_BMP, FILE_TYPE_ZIP, FILE_TYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+     * File type name.<br/>One of: FILE_TYPE_OTHER, FILE_TYPE_TXT, FILE_TYPE_DOC, FILE_TYPE_PDF, FILE_TYPE_JPG, FILE_TYPE_PNG, FILE_TYPE_BMP, FILE_TYPE_ZIP. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
      * @nullable
      */
   fileType?: string | null;
   /**
-     * Attachment identifier. Assigned by the server when the file is stored.
+     * Attachment identifier. Assigned by the server when the file is stored. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   recordID?: number | null;
   /**
-     * Identifier of the client the attachment belongs to (required when a file is stored).
+     * Identifier of the client the attachment belongs to (required when a file is stored). A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   relatedClient?: number | null;

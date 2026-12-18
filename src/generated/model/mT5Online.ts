@@ -36,9 +36,9 @@ export interface MT5Online {
      * @nullable
      */
   group?: string | null;
-  /** Login of the account the session belongs to. */
+  /** Login of the account the session belongs to. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   login?: number;
-  /** Session identifier, unique for the trade server while the session lives. */
+  /** Session identifier, unique for the trade server while the session lives. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   sessionId?: number;
   /**
      * Connection time, as the trade server counts it. Absent when the server sent no time.

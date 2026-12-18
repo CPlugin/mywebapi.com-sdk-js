@@ -26,7 +26,7 @@ export interface MT5UserUpdate {
      */
   address?: string | null;
   /**
-     * Introducing agent login.
+     * Introducing agent login. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   agent?: number | null;
@@ -36,7 +36,7 @@ export interface MT5UserUpdate {
      */
   city?: string | null;
   /**
-     * External CRM client ID.
+     * External CRM client ID. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   clientID?: number | null;

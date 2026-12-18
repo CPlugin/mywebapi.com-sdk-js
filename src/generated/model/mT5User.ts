@@ -29,7 +29,7 @@ export interface MT5User {
      * @nullable
      */
   address?: string | null;
-  /** Introducing agent login. */
+  /** Introducing agent login. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   agent?: number;
   /**
      * Parameters the applications stored on the account, in table order; `null` when the
@@ -43,14 +43,14 @@ export interface MT5User {
   balancePrevDay?: number;
   /** Balance at end of previous calendar month. */
   balancePrevMonth?: number;
-  /** SSL certificate serial number (read-only). */
+  /** SSL certificate serial number (read-only). A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   certSerialNumber?: number;
   /**
      * Client city.
      * @nullable
      */
   city?: string | null;
-  /** External CRM client ID. */
+  /** External CRM client ID. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   clientID?: number;
   /** Colour tag assigned to the account in MT5 Manager (ARGB uint). */
   color?: number;
@@ -152,7 +152,7 @@ export interface MT5User {
   limitOrders?: number;
   /** Maximum total value of open positions for the account; zero means no per-account limit. */
   limitPositionsValue?: number;
-  /** User login (identity, read-only). */
+  /** User login (identity, read-only). A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   login?: number;
   /**
      * Patronymic / middle name.

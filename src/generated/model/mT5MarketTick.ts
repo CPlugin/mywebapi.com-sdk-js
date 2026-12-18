@@ -61,12 +61,12 @@ export interface MT5MarketTick {
      */
   timeMsc?: number | null;
   /**
-     * Volume of the last deal, as the data provider passed it.
+     * Volume of the last deal, as the data provider passed it. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volume?: number | null;
   /**
-     * Volume of the last deal with extended accuracy; wins over `volume` when both are given.
+     * Volume of the last deal with extended accuracy; wins over `volume` when both are given. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeExt?: number | null;

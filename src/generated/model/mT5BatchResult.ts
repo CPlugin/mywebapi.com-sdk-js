@@ -17,7 +17,7 @@ import type { MT5Result } from './mT5Result';
 export interface MT5BatchResult {
   /**
      * Identifier the entry was addressed to or created for: the record identifier on the document,
-     * comment and attachment routes, and the account login on the account-binding routes.
+     * comment and attachment routes, and the account login on the account-binding routes. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   id?: number | null;

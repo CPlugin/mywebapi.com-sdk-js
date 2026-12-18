@@ -56,7 +56,8 @@ export const getPostGroupUpdateGroupUrl = (tradePlatform: string,
  *             Writes the fields present in the body to the group with the given name. Only the fields
  *             the trading platform lets a manager change are accepted: the margin call level, the stop
  *             out level, the mode used to check them and the group trade options. A field left out of
- *             the body keeps its current value, and a body without any field is rejected.
+ *             the body keeps its current value, and a body without any field is rejected. A stop out mode
+ *             or a trade option that is not one of the published values is refused as invalid.
  *
  * <br>
  *             The configuration is read from the trade server first, the body is applied over it and the

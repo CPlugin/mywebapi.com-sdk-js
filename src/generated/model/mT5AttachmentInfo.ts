@@ -21,6 +21,6 @@ export interface MT5AttachmentInfo {
   fileName?: string | null;
   /** Size of the file in bytes. */
   fileSize?: number;
-  /** Attachment identifier. */
+  /** Attachment identifier. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   recordID?: number;
 }

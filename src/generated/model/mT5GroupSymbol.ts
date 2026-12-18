@@ -65,13 +65,13 @@ export interface MT5GroupSymbol {
   ieTimeout?: number;
   /** Instant execution timeout without the group's override. */
   ieTimeoutDefault?: number;
-  /** Maximal volume of an instant execution order in the group. */
+  /** Maximal volume of an instant execution order in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   ieVolumeMax?: number;
-  /** Maximal instant execution volume without the group's override. */
+  /** Maximal instant execution volume without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   ieVolumeMaxDefault?: number;
-  /** Maximal volume of an instant execution order with extended accuracy in the group. */
+  /** Maximal volume of an instant execution order with extended accuracy in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   ieVolumeMaxExt?: number;
-  /** Maximal instant execution volume with extended accuracy without the group's override. */
+  /** Maximal instant execution volume with extended accuracy without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   ieVolumeMaxExtDefault?: number;
   /** Margin calculation mode of the group. */
   marginFlags?: EnMarginFlags;
@@ -218,36 +218,36 @@ export interface MT5GroupSymbol {
   tradeMode?: EnTradeMode;
   /** Trade mode the symbol has without the group's override. */
   tradeModeDefault?: EnTradeMode;
-  /** Maximal total volume of open orders and positions in the group. */
+  /** Maximal total volume of open orders and positions in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeLimit?: number;
-  /** Volume limit without the group's override. */
+  /** Volume limit without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeLimitDefault?: number;
-  /** Volume limit with extended accuracy in the group. */
+  /** Volume limit with extended accuracy in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeLimitExt?: number;
-  /** Volume limit with extended accuracy without the group's override. */
+  /** Volume limit with extended accuracy without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeLimitExtDefault?: number;
-  /** Maximal volume of a deal in the group. */
+  /** Maximal volume of a deal in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeMax?: number;
-  /** Maximal volume without the group's override. */
+  /** Maximal volume without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeMaxDefault?: number;
-  /** Maximal volume with extended accuracy in the group. */
+  /** Maximal volume with extended accuracy in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeMaxExt?: number;
-  /** Maximal volume with extended accuracy without the group's override. */
+  /** Maximal volume with extended accuracy without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeMaxExtDefault?: number;
-  /** Minimal volume of a deal in the group, in the platform's integer units. */
+  /** Minimal volume of a deal in the group, in the platform's integer units. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeMin?: number;
-  /** Minimal volume without the group's override. */
+  /** Minimal volume without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeMinDefault?: number;
-  /** Minimal volume with extended accuracy in the group. */
+  /** Minimal volume with extended accuracy in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeMinExt?: number;
-  /** Minimal volume with extended accuracy without the group's override. */
+  /** Minimal volume with extended accuracy without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeMinExtDefault?: number;
-  /** Volume change step in the group. */
+  /** Volume change step in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeStep?: number;
-  /** Volume change step without the group's override. */
+  /** Volume change step without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeStepDefault?: number;
-  /** Volume change step with extended accuracy in the group. */
+  /** Volume change step with extended accuracy in the group. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeStepExt?: number;
-  /** Volume change step with extended accuracy without the group's override. */
+  /** Volume change step with extended accuracy without the group's override. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeStepExtDefault?: number;
 }

@@ -23,7 +23,7 @@ export interface MT5SubscriptionHistory {
      */
   amount?: number | null;
   /**
-     * Ticket of the balance deal through which the payment was made; zero when there was no payment.
+     * Ticket of the balance deal through which the payment was made; zero when there was no payment. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   amountDeal?: number | null;
@@ -33,22 +33,22 @@ export interface MT5SubscriptionHistory {
      */
   amountDigits?: number | null;
   /**
-     * Identifier of the action record. Required when an existing action is updated.
+     * Identifier of the action record. Required when an existing action is updated. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   id?: number | null;
   /**
-     * Login of the account the subscription belongs to.
+     * Login of the account the subscription belongs to. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   login?: number | null;
   /**
-     * Identifier of the subscription record the action was performed on.
+     * Identifier of the subscription record the action was performed on. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   record?: number | null;
   /**
-     * Identifier of the subscription configuration the action was performed with.
+     * Identifier of the subscription configuration the action was performed with. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   subscription?: number | null;

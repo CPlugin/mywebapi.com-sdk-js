@@ -55,6 +55,8 @@ export const getGetTradesUserHistoryLoginUrl = (tradePlatform: string,
  * window. Trades are mapped to the complete `MT4Trade` record; same
  * shape as live `TradesGetByMarket` / `TradesGetBySymbol`.
  *
+ * `toTime` must be later than `fromTime`, and both must lie between 1901-12-13 and 2038-01-19 (the platform stores the time in 32 bits); otherwise the call is refused with `Validation`.
+ *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  *
  * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.

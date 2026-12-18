@@ -24,13 +24,13 @@ export interface MT5MarketChartBar {
   open?: number;
   /** Lowest spread, in points, recorded while the minute was forming. */
   spread?: number;
-  /** Tick volume — the number of incoming ticks that moved the quote during the minute. */
+  /** Tick volume — the number of incoming ticks that moved the quote during the minute. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   tickVolume?: number;
   /**
      * Bar opening time as a trading time of the trade server. Mandatory.
      * @nullable
      */
   time?: string | null;
-  /** Real traded volume executed during the minute. */
+  /** Real traded volume executed during the minute. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volume?: number;
 }

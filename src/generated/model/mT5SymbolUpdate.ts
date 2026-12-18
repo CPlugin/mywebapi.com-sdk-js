@@ -74,12 +74,12 @@ export interface MT5SymbolUpdate {
   /** Trade mode controlling which order types are allowed (full, close-only, no-trading, etc.). */
   tradeMode?: EnTradeMode | null;
   /**
-     * Maximum trade volume, in MT5 volume units (1 lot = 10000 units).
+     * Maximum trade volume, in MT5 volume units (1 lot = 10000 units). A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeMax?: number | null;
   /**
-     * Minimum trade volume, in MT5 volume units (1 lot = 10000 units).
+     * Minimum trade volume, in MT5 volume units (1 lot = 10000 units). A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeMin?: number | null;

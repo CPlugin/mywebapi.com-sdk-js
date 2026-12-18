@@ -31,6 +31,6 @@ export interface TradeProfitRequest {
   symbol?: string | null;
   /** Direction of the hypothetical position; only buy and sell are meaningful here. */
   type?: OrderType | null;
-  /** Position volume; one unit is 1/10000 lot in the standard variant and 1/100000000 in the extended one. */
+  /** Position volume; one unit is 1/10000 lot in the standard variant and 1/100000000 in the extended one. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volume?: number;
 }

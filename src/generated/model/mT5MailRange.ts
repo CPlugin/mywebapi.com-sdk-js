@@ -14,9 +14,9 @@
  * Range of logins a message of the internal mail system is addressed to.
  */
 export interface MT5MailRange {
-  /** First login of the range. */
+  /** First login of the range. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   firstLogin?: number;
-  /** Last login of the range. */
+  /** Last login of the range. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   lastLogin?: number;
   /**
      * Reserved words of the range record, returned exactly as the trade server holds them.

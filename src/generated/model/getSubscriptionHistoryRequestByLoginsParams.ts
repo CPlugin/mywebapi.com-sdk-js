@@ -12,15 +12,15 @@
 
 export type GetSubscriptionHistoryRequestByLoginsParams = {
 /**
- * Account logins, repeated as `logins=…&logins=…` query parameters.
+ * Account logins, repeated as `logins=…&logins=…` query parameters; at most 1,000.
  */
 logins?: number[];
 /**
- * Start of the period, in seconds since 1970-01-01.
+ * Start of the period, in seconds since 1970-01-01; required.
  */
 from?: number;
 /**
- * End of the period, in seconds since 1970-01-01.
+ * End of the period, in seconds since 1970-01-01; omitted means the current server time.
  */
 to?: number;
 };

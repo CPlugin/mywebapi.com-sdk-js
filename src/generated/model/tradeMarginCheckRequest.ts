@@ -15,7 +15,7 @@ import type { OrderType } from './orderType';
  * Order whose margin requirement is checked, v2 request record.
  */
 export interface TradeMarginCheckRequest {
-  /** Login of the account the hypothetical order would be placed on. */
+  /** Login of the account the hypothetical order would be placed on. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   login?: number;
   /** Execution price of the hypothetical order. */
   price?: number;
@@ -26,6 +26,6 @@ export interface TradeMarginCheckRequest {
   symbol?: string | null;
   /** Type of the hypothetical order. */
   type?: OrderType | null;
-  /** Order volume; one unit is 1/10000 lot in the standard variant and 1/100000000 in the extended one. */
+  /** Order volume; one unit is 1/10000 lot in the standard variant and 1/100000000 in the extended one. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volume?: number;
 }

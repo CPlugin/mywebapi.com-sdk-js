@@ -12,7 +12,7 @@
 
 export type PostAdmBalanceFixParams = {
 /**
- * Account logins to fix (repeat query parameter)
+ * Account logins to fix (repeat query parameter; at most 1000 per request)
  */
 logins?: number[];
 };
