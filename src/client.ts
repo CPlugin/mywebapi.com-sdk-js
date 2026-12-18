@@ -156,6 +156,14 @@ export interface CPluginWebApiClientOptions {
    * maintenance 60 s).
    */
   requestTimeout?: number;
+  /**
+   * Client-wide text encoding of the 8-bit strings MT4 v2 calls read and write, for example
+   * `windows-1251` or `utf-8`, sent as `X-MT4-Text-Encoding` on MT4 v2 calls only (never on MT5
+   * or v1 calls). A per-call `mt4TextEncoding` or an explicit `X-MT4-Text-Encoding` header
+   * overrides it. Omit to use the codec configured on the trade platform connection. The name
+   * is not validated by the SDK; the server answers `Validation` for an empty or unsupported one.
+   */
+  mt4TextEncoding?: string;
 }
 
 /** Combine environment selector with client credentials. */
@@ -387,6 +395,7 @@ export class CPluginWebApiClient {
       ...(init.requestTimeout !== undefined
         ? { requestTimeout: validateRequestTimeout(init.requestTimeout) }
         : {}),
+      ...(init.mt4TextEncoding !== undefined ? { mt4TextEncoding: init.mt4TextEncoding } : {}),
     };
     if (!Number.isFinite(this.base.timeoutMs) || this.base.timeoutMs <= 0) {
       throw new TypeError('timeoutMs must be a positive finite number');

@@ -2,6 +2,24 @@
 
 All notable changes to `@mywebapi.com/sdk`. The package follows [semver](https://semver.org/); while it is at `0.x`, a minor release may contain breaking changes.
 
+## [0.11.0] - 2026-12-18
+
+Regenerated from the WebAPI v2 document of 18.12.2026. MT4 v2 calls can now choose the text encoding of the 8-bit strings they read and write. Nothing existing changes: without the new option the SDK behaves exactly as in 0.10.0, and the default API address is still `https://cloud.mywebapi.com` (production) or `https://pre.mywebapi.com` (`env: 'staging'`).
+
+### Added
+
+- **`mt4TextEncoding` client option and per-call option.** MT4 stores text (account names, comments, group names) as 8-bit strings in a code page. Set `mt4TextEncoding: 'windows-1251'` (or `'utf-8'`, any name the server accepts) when creating the client to use it for every MT4 v2 call, or pass `{ mt4TextEncoding: 'utf-8' }` as the last argument of one call to override it. The SDK sends it as the `X-MT4-Text-Encoding` header on MT4 v2 calls only, never on MT5 or v1 calls. A header set by hand in `headers` also overrides the client-wide value. Without the option nothing is sent and the server uses the encoding configured on the trade platform connection. The choice applies to the one request, in both directions.
+- **The server checks the name.** The SDK does not validate it: an empty or unsupported name (UTF-16 and UTF-32 included) is answered with the `Validation` error code and the call is not executed; there is no fallback. The header is part of the `Idempotency-Key` fingerprint, so repeating a key with a different encoding is answered with `Conflict`.
+- New exported constant `MT4_TEXT_ENCODING_HEADER` (`'X-MT4-Text-Encoding'`).
+
+### Changed
+
+- Descriptions of many operations are reworded to match the server's current documentation (text only; no signature or type changes). The 175 MT4 v2 methods document the `X-MT4-Text-Encoding` header.
+
+### Fixed
+
+- Examples 02 (live prices) and 03 (trading terminal) show the tick time in trade-server time as received, labelled `server`, and a dash when there is none. Example 02 used to print a shifted value with a misleading `Z`; example 03 filled a missing tick time with the local clock.
+
 ## [0.10.0] - 2026-12-15
 
 Regenerated from the WebAPI v2 document of 15.12.2026 (main x64 and the MT4 x86 companion host, 456 operations), and the realtime payloads now describe the whole record the trade server reports: the reserved blocks it sets aside, the per-application ApiData store, the external-system links of an account, and the account limits. Enum members and the existing realtime fields are unchanged; the generated REST surface only grew.

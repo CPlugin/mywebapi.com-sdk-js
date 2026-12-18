@@ -15,12 +15,12 @@
  */
 export interface MT5ProxySettings {
   /**
-     * Address of the proxy server, up to 64 characters.
+     * Address of the proxy server as host:port (IPv6 in brackets), up to 63 characters; a public address only.
      * @nullable
      */
   address?: string | null;
   /**
-     * Authentication string of the proxy server, up to 64 characters.
+     * Authentication string of the proxy server, up to 63 characters.
      * @nullable
      */
   auth?: string | null;

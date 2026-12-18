@@ -61,6 +61,8 @@ export const getGetJournalRequestUrl = (tradePlatform: string,
  * for retry safety on slow links.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Get server journal
  */
 export const getJournalRequest = async (tradePlatform: string,
@@ -106,6 +108,8 @@ export const getGetManagerCommonUrl = (tradePlatform: string,) => {
  * `ManagerCommonEx` when they are needed.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Get server common settings
  */
 export const getManagerCommon = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<getManagerCommonResponse> => {
@@ -150,6 +154,8 @@ export const getGetManagerCommonExUrl = (tradePlatform: string,) => {
  * server's infrastructure, not only its public identity.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Get full server common settings
  */
 export const getManagerCommonEx = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<getManagerCommonExResponse> => {
@@ -191,6 +197,8 @@ export const getGetServerTimeMT4Url = (tradePlatform: string,) => {
  * check that the token, the trade platform id and the connection work.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Get server time
  */
 export const getServerTimeMT4 = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<getServerTimeMT4Response> => {

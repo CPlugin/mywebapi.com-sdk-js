@@ -50,6 +50,8 @@ export const getGetBackupInfoOrdersModeUrl = (tradePlatform: string,
  * Read-only operation.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary List order backup files
  */
 export const getBackupInfoOrdersMode = async (tradePlatform: string,
@@ -99,6 +101,8 @@ export const getGetBackupInfoUsersModeUrl = (tradePlatform: string,
  *
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary List user backup files
  */
 export const getBackupInfoUsersMode = async (tradePlatform: string,
@@ -153,6 +157,8 @@ export const getGetBackupRequestOrdersFileUrl = (tradePlatform: string,
  * restoring is `BackupRestoreOrders`, a separate destructive call.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Read orders from backup
  */
 export const getBackupRequestOrdersFile = async (tradePlatform: string,
@@ -218,6 +224,8 @@ export const getGetBackupRequestUsersFileUrl = (tradePlatform: string,
  *
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Read users from backup
  */
 export const getBackupRequestUsersFile = async (tradePlatform: string,

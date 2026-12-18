@@ -54,6 +54,8 @@ export const getGetCfgRequestGroupUrl = (tradePlatform: string,) => {
  * response. Typical group counts are small, so no pagination is needed.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary List trading groups (live configuration)
  */
 export const getCfgRequestGroup = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<getCfgRequestGroupResponse> => {
@@ -104,6 +106,8 @@ export const getPostCfgUpdateGroupUrl = (tradePlatform: string,) => {
  * account in the group at once.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Update trading group
  */
 export const postCfgUpdateGroup = async (tradePlatform: string,
@@ -165,6 +169,8 @@ export const getGetEnsureGroupNameExistGroupUrl = (tradePlatform: string,
  * names are case-sensitive in the underlying API).
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Check group exists
  */
 export const getEnsureGroupNameExistGroup = async (tradePlatform: string,
@@ -205,6 +211,8 @@ export const getPatchGroupRecordGroupMT4Url = (tradePlatform: string,
  * Partial update of a trading group: only the fields you send change. Same read-merge-write flow as the account patch: a patch must carry at least one known field, unknown keys and values of the wrong type are `Validation` errors, an explicit `null` clears a string field (and is refused elsewhere), and string values are checked against the platform's fixed buffers.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Patch trading group
  */
 export const patchGroupRecordGroupMT4 = async (tradePlatform: string,
@@ -266,6 +274,8 @@ export const getGetGroupRecordGetGroupUrl = (tradePlatform: string,
  * an exact dictionary lookup.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Get trading group (cached)
  */
 export const getGroupRecordGetGroup = async (tradePlatform: string,
@@ -311,6 +321,8 @@ export const getGetGroupSecGroupsGetGroupUrl = (tradePlatform: string,
  * group is configured to trade it). Filter on the client side.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Get group security entries
  */
 export const getGroupSecGroupsGetGroup = async (tradePlatform: string,
@@ -356,6 +368,8 @@ export const getGetGroupSecMarginsGetGroupUrl = (tradePlatform: string,
  * is part of the parent `MT4Group` record.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Get group margin overrides
  */
 export const getGroupSecMarginsGetGroup = async (tradePlatform: string,
@@ -402,6 +416,8 @@ export const getGetGroupsGetUrl = (tradePlatform: string,) => {
  * are small (dozens), so no pagination is needed.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary List trading groups (cached)
  */
 export const getGroupsGet = async (tradePlatform: string, options?: Parameters<typeof customFetch>[1]): Promise<getGroupsGetResponse> => {
@@ -448,6 +464,8 @@ export const getGetGroupsRequestUrl = (tradePlatform: string,
  * Asks the trade server and returns a paged list of all configured groups on the platform. Sort key is the group name (string, ordinal compare) ascending. Cursor is the last returned group name encoded as opaque base64. Each record is the complete group, mail-server credentials included, so treat the answer as sensitive.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary List trading groups (live)
  */
 export const getGroupsRequest = async (tradePlatform: string,

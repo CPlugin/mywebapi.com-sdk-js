@@ -19,7 +19,7 @@ export type GetChartRequestSymbolMT5Params = {
  */
 period?: MT5ChartPeriod;
 /**
- * Window start, as a trading time of the trade server. Optional — the beginning of the history when omitted.
+ * Window start, as a trading time of the trade server. Optional — 366 days before the end when omitted; moved back to the start of its bar.
  */
 from?: string;
 /**

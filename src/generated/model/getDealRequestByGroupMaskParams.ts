@@ -25,11 +25,11 @@ limit?: number;
  */
 cursor?: string;
 /**
- * Window start; omitted means 01.01.1970.
+ * Window start; required; the window is limited to 31 days.
  */
 from?: string;
 /**
- * Window end; omitted means no upper bound.
+ * Window end; omitted means the current server time.
  */
 to?: string;
 };

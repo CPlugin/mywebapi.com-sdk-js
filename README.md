@@ -2,7 +2,7 @@
 
 TypeScript client for the CPlugin WebAPI v2 — a management API for trading-platform servers.
 
-**Status:** Version `0.10.0`. The package keeps the generated REST catalog and typed MT4/MT5 realtime clients in one entry point; minor releases may introduce breaking changes while the package remains at `0.x`. Pin a version in production.
+**Status:** Version `0.11.0`. The package keeps the generated REST catalog and typed MT4/MT5 realtime clients in one entry point; minor releases may introduce breaking changes while the package remains at `0.x`. Pin a version in production.
 
 - **Auto-generated types** from the live OpenAPI spec — all endpoints, DTOs, and enums are exact and stay in sync with the server.
 - **Unified entry point** — `CPluginWebApiClient` with `mt4` and `mt5` namespaces; credentials and token management configured once at instantiation.
@@ -293,6 +293,23 @@ const client = new CPluginWebApiClient({
   retry: { maxAttempts: 5, baseDelayMs: 200 },
 });
 ```
+
+## Text encoding of MT4 strings
+
+MT4 keeps names, comments and other text as 8-bit strings in a code page. Without further settings the server uses the encoding configured on the trade platform connection. To read and write text in another one — for example Cyrillic account names stored as `windows-1251` — set `mt4TextEncoding` on the client, or on a single call:
+
+```typescript
+const client = new CPluginWebApiClient({
+  env: 'prod',
+  clientId: '...',
+  clientSecret: '...',
+  mt4TextEncoding: 'windows-1251',         // every MT4 v2 call of this client
+});
+
+await client.mt4.getServerTime(tp, { mt4TextEncoding: 'utf-8' });   // this call only
+```
+
+The SDK sends the value as the `X-MT4-Text-Encoding` header, on MT4 v2 calls only — never on MT5 or v1 calls, which ignore it. A per-call `mt4TextEncoding` (or an `X-MT4-Text-Encoding` header you pass in `headers`) overrides the client-wide one. The choice applies to the one request, in both directions: the text you send and the text you receive. The SDK does not check the name: an empty or unsupported one (UTF-16 and UTF-32 included) is answered by the server with the `Validation` code, and there is no fallback to another encoding. The header is part of the `Idempotency-Key` fingerprint, so the same key sent with a different encoding is answered with `Conflict`.
 
 ## Error handling
 

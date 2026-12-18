@@ -41,8 +41,12 @@ const client = buildClientFromEnv();
 // * Format a tick as a compact terminal line.
 // ---------------------------------------------------------------------------
 function formatTick(tick: TickPayload): string {
-  // * lastTime arrives as an ISO-8601 string or null; display it compactly.
-  const time = tick.lastTime ? new Date(tick.lastTime).toISOString() : '—';
+  // * lastTime is the trade server's clock as an ISO-8601 string with NO time zone (null when
+  //   unknown). Print it as received: parsing it with `new Date()` would read it as this
+  //   machine's local time and shift it.
+  const time = tick.lastTime
+    ? `server ${tick.lastTime.replace('T', ' ').replace(/\.\d+$/, '')}`
+    : '—';
   const bid  = tick.bid  != null ? tick.bid.toFixed(5)  : '—';
   const ask  = tick.ask  != null ? tick.ask.toFixed(5)  : '—';
   return `[${time}]  ${tick.symbol ?? symbol}  bid=${bid}  ask=${ask}`;

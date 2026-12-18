@@ -17,6 +17,8 @@ export interface RequestContext {
   timeoutMs: number;
   /** Client-wide X-Request-Timeout in seconds, sent to operations that accept it. */
   requestTimeout?: number;
+  /** Client-wide X-MT4-Text-Encoding, sent to MT4 v2 operations only. */
+  mt4TextEncoding?: string;
 }
 
 /** Private symbol copied through generated object spreads. */

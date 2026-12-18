@@ -50,12 +50,20 @@ export const getGetTradesSnapshotUrl = (tradePlatform: string,
 }
 
 /**
- * Atomic snapshot of all open/pending trades on the MT4 server.
+ * Every open/pending trade on the MT4 server.
+ *
+ * The ticket set is an atomic snapshot, but the records are read afterwards, in requests of
+ * at most 10,000 tickets. A record therefore reflects the moment its own request was served,
+ * and records of one answer can come from slightly different moments; a ticket that closed
+ * between the snapshot and its request is absent. A request that reports no usable outcome
+ * fails the call instead of returning a partial list.
  *
  * Served only by the 32-bit companion host (its address is on the home page); the main API
  * answers 404 for it.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Snapshot all trades
  */
 export const getTradesSnapshot = async (tradePlatform: string,
@@ -117,6 +125,8 @@ export const getGetTradesSyncReadUrl = (tradePlatform: string,
  *
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Read trade-records sync
  */
 export const getTradesSyncRead = async (tradePlatform: string,
@@ -161,12 +171,20 @@ export const getGetUsersSnapshotUrl = (tradePlatform: string,
 }
 
 /**
- * Atomic snapshot of all registered users on the MT4 server.
+ * Every registered user of the MT4 server.
+ *
+ * The login set is an atomic snapshot, but the records are read afterwards, in requests of
+ * at most 10,000 logins. A record therefore reflects the moment its own request was served,
+ * and records of one answer can come from slightly different moments; a login that disappears
+ * between the snapshot and its request is absent. A request that reports no usable outcome
+ * fails the call instead of returning a partial list.
  *
  * Served only by the 32-bit companion host (its address is on the home page); the main API
  * answers 404 for it.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Snapshot all users
  */
 export const getUsersSnapshot = async (tradePlatform: string,
@@ -228,6 +246,8 @@ export const getGetUsersSyncReadUrl = (tradePlatform: string,
  *
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+ *
+ * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
  * @summary Read user-records sync
  */
 export const getUsersSyncRead = async (tradePlatform: string,
