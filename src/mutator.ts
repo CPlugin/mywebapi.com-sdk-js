@@ -6,6 +6,7 @@
 import type { JsonNodeApiResponse } from './generated/model/jsonNodeApiResponse';
 import { ApiError, codeForHttpStatus, parseRequestOutcome, type ApiEnvelope, type ApiErrorDetails, type ApiMeta } from './errors';
 import { contextFromOptions, requestContext, responseMeta, type RequestContext } from './mutator.context';
+import { applyMt4TextEncoding } from './mt4-text-encoding';
 import { withRetry } from './retry';
 import { withDeadline } from './deadline';
 import {
@@ -42,7 +43,7 @@ export async function authenticatedFetch<T>(
   consume: ResponseConsumer<T>,
 ): Promise<T> {
   const fullUrl = new URL(url, ctx.apiBaseUrl);
-  const { requestTimeout, ...fetchOptions } = options;
+  const { requestTimeout, mt4TextEncoding, ...fetchOptions } = options;
   const requestOptions = fetchOptions as RequestInit & { [requestContext]?: RequestContext };
   delete requestOptions[requestContext];
 
@@ -68,6 +69,12 @@ export async function authenticatedFetch<T>(
     timeoutMs: ctx.timeoutMs,
   });
   if (plan.send !== undefined) setTimeoutHeader(headerObj, plan.send);
+  applyMt4TextEncoding({
+    pathname: fullUrl.pathname,
+    headers: headerObj,
+    perCall: mt4TextEncoding,
+    clientDefault: ctx.mt4TextEncoding,
+  });
 
   return withDeadline(plan.deadlineMs, options.signal, async (signal) => {
     const isIdempotent = method === 'GET' || method === 'HEAD' || method === 'OPTIONS' || method === 'PUT' || method === 'DELETE';

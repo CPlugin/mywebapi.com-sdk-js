@@ -39,6 +39,13 @@ export interface RequestOptions extends RequestInit {
    * The client deadline is extended automatically so the server's answer is received.
    */
   requestTimeout?: number;
+  /**
+   * Text encoding of the 8-bit strings this MT4 v2 call reads and writes, for example
+   * `windows-1251` or `utf-8`. Sent as the `X-MT4-Text-Encoding` header; overrides the
+   * client-wide `mt4TextEncoding`. Ignored for MT5 and v1 calls. The name is not checked by
+   * the SDK: the server answers `Validation` for an empty or unsupported one.
+   */
+  mt4TextEncoding?: string;
 }
 
 /** Throws a TypeError unless `seconds` is a value the server accepts. */

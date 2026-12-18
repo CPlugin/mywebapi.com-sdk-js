@@ -38,6 +38,7 @@ export {
   SERVER_ANSWER_MARGIN_MS,
 } from './request-timeout';
 export type { RequestOptions } from './request-timeout';
+export { MT4_TEXT_ENCODING_HEADER } from './mt4-text-encoding';
 
 // ---------------------------------------------------------------------------
 // Pagination helpers
