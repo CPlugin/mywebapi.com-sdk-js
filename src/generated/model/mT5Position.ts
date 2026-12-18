@@ -51,7 +51,7 @@ export interface MT5Position {
      */
   contractSize?: number | null;
   /**
-     * The login of a dealer, who has processed the order that opened the position. 0 means that the order was processed automatically by the server
+     * The login of a dealer, who has processed the order that opened the position. 0 means that the order was processed automatically by the server A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   dealer?: number | null;
@@ -66,12 +66,12 @@ export interface MT5Position {
      */
   digitsCurrency?: number | null;
   /**
-     * expert id (filled by expert advisor)
+     * expert id (filled by expert advisor) A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   expertId?: number | null;
   /**
-     * expert position id
+     * expert position id A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   expertPositionId?: number | null;
@@ -81,7 +81,7 @@ export interface MT5Position {
      */
   externalId?: string | null;
   /**
-     * Gets the login of the client, to whom the trade position belongs
+     * Gets the login of the client, to whom the trade position belongs A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   login?: number | null;
@@ -93,7 +93,7 @@ export interface MT5Position {
      */
   obsoleteValue?: number | null;
   /**
-     * position ticket
+     * position ticket A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   position?: number | null;
@@ -172,17 +172,17 @@ export interface MT5Position {
      */
   timeUpdateMsc?: string | null;
   /**
-     * position volume in units of 1/10,000 lot
+     * position volume in units of 1/10,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volume?: number | null;
   /**
-     * position volume in units of 1/100,000,000 lot
+     * position volume in units of 1/100,000,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeExt?: number | null;
   /**
-     * volume on gateway with extended accuracy (1/100000000 lot)
+     * volume on gateway with extended accuracy (1/100000000 lot) A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeGatewayExt?: number | null;

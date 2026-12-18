@@ -73,6 +73,8 @@ export const getGetAdmBalanceCheckUrl = (tradePlatform: string,
  * non-zero diff — clean accounts are silently omitted. Clients should
  * treat "missing from response" as "diff = 0".
  *
+ * At most 1000 `logins` per request; a longer list is refused with `Validation` — split it into several requests.
+ *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  *
  * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
@@ -192,6 +194,8 @@ export const getPostAdmBalanceFixUrl = (tradePlatform: string,
  * apply on an account whose original fix happened to land but whose
  * response was lost on the wire.
  *
+ * At most 1000 `logins` per request; a longer list is refused with `Validation` — split it into several requests.
+ *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  *
  * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
@@ -296,6 +300,11 @@ export const getPatchUserRecordLoginMT4Url = (tradePlatform: string,
  * does not fit would be cut, so it is refused with the field name.
  * Passwords, secrets and fields the server derives are never taken from
  * the body — they keep their stored values.
+ *
+ * The account is read again right before the write. If its balance, its credit or the account
+ * record itself changed on the trade server since the patch was prepared (a deposit, a closed
+ * trade, an edit by another administrator), nothing is written and the answer is the `Conflict`
+ * error: read the account again and repeat the patch.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  *
@@ -539,6 +548,11 @@ export const getPostUserRecordUpdateUrl = (tradePlatform: string,) => {
  * Idempotency-Key strongly recommended: a change to the account affects
  * trading immediately, and a blind retry can overwrite concurrent edits.
  *
+ * The account is read again right before the write. If its balance, its credit or the account
+ * record itself changed on the trade server in the meantime (a deposit, a closed trade, an edit by
+ * another administrator), nothing is written and the answer is the `Conflict` error: read the
+ * account again and repeat the change.
+ *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  *
  * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
@@ -616,6 +630,8 @@ export const getGetUserRecordsRequestUrl = (tradePlatform: string,
  * Order in the response is **not** guaranteed to match the request — the
  * platform returns a dictionary. Missing logins are silently omitted; the
  * envelope is not an error envelope in that case.
+ *
+ * At most 1000 `logins` per request; a longer list is refused with `Validation` — split it into several requests.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  *
@@ -716,6 +732,10 @@ export const getPostUsersGroupOpUrl = (tradePlatform: string,) => {
  * Disable) plus the list of target logins. The platform auto-fills
  * the internal `Len` field from the logins array — clients do
  * not set it.
+ *
+ * A request names at most 1000 logins (split a longer list into several
+ * requests), and the `Leverage` command needs a leverage greater than 0;
+ * a request outside these limits is refused with `Validation` before anything is changed.
  *
  * Requires Manager or Administrator access rights on the manager
  * account; the platform enforces this server-side. Idempotency-Key

@@ -30,11 +30,11 @@ export interface MT5ChartBarV2 {
   spread?: number;
   /**
      * Tick volume: the number of incoming ticks that moved the quote during the bar.
-     * Consecutive ticks with the same price count once.
+     * Consecutive ticks with the same price count once. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      */
   tickVolume?: number;
   /** Bar opening time — seconds since 01.01.1970, in the trade server's trading time. */
   time?: number;
-  /** Real traded volume executed during the bar. */
+  /** Real traded volume executed during the bar. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volume?: number;
 }

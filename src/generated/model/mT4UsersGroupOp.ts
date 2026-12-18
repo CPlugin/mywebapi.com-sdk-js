@@ -20,10 +20,10 @@ export interface MT4UsersGroupOp {
      * @nullable
      */
   command?: string | null;
-  /** New leverage value (e.g. 100, 200, 500). Only used by `Leverage`. */
+  /** New leverage value (e.g. 100, 200, 500); must be greater than 0. Only used by `Leverage`. */
   leverage?: number;
   /**
-     * List of account logins (account numbers) to apply the operation to. Must be non-empty.
+     * List of account logins (account numbers) to apply the operation to. Must be non-empty, at most 1000 entries.
      * @nullable
      */
   logins?: number[] | null;

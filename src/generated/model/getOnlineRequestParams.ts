@@ -12,8 +12,9 @@
 
 export type GetOnlineRequestParams = {
 /**
- * Maximum number of items to return in one page. Omit to return all items in a single page.
- * Maximum allowed value is 5000.
+ * Maximum number of items to return in one page. Omit to return all items in a single page
+ * (the whole set is never cut; for a large set prefer a limit and follow `meta.paging.nextCursor`).
+ * Maximum allowed value is 5000. `meta.paging` is present in every paged answer, with or without a limit.
  */
 limit?: number;
 /**

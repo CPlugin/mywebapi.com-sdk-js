@@ -28,7 +28,7 @@ export interface MT5ConSubscription {
      */
   countries?: string[] | null;
   /**
-     * Identifier of the configuration this one depends on; zero means no dependency.
+     * Identifier of the configuration this one depends on; zero means no dependency. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   dependsId?: number | null;
@@ -45,7 +45,7 @@ export interface MT5ConSubscription {
      */
   groups?: string[] | null;
   /**
-     * Unique configuration identifier assigned by the server.
+     * Unique configuration identifier assigned by the server. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   id?: number | null;
@@ -60,7 +60,7 @@ export interface MT5ConSubscription {
      */
   name?: string | null;
   /**
-     * Identifier of the directory the configuration is placed in; zero means the root directory.
+     * Identifier of the directory the configuration is placed in; zero means the root directory. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   parentId?: number | null;

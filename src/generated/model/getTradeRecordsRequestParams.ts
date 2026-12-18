@@ -12,7 +12,7 @@
 
 export type GetTradeRecordsRequestParams = {
 /**
- * Order tickets to request (repeat the query parameter)
+ * Order tickets to request (repeat the query parameter; at most 1000 per request)
  */
 orders?: number[];
 };

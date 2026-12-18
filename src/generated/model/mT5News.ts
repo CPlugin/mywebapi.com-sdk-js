@@ -29,7 +29,7 @@ export interface MT5News {
   category?: string | null;
   /** News item flags as a bit mask: priority, read state, absence of a body, economic calendar. */
   flags?: number;
-  /** News item identifier. */
+  /** News item identifier. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   id?: number;
   /** Language identifier of the news item. */
   language?: number;

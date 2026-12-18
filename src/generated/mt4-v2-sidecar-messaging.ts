@@ -47,6 +47,8 @@ export const getPostMailSendUrl = (tradePlatform: string,) => {
  * The call is not available in the 64-bit build,
  * so this endpoint exists only in the sidecar build.
  *
+ * The message is stamped with the trade server's own time (the server's time zone), not UTC.
+ *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  *
  * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
@@ -151,6 +153,8 @@ export const getPostNewsSendUrl = (tradePlatform: string,) => {
  *
  * Served only by the 32-bit companion host (its address is on the home page); the main API
  * answers 404 for it.
+ *
+ * The news item is stamped with the trade server's own time (the server's time zone), not UTC.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  *

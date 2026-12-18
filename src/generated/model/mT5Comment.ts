@@ -23,12 +23,12 @@ export interface MT5Comment {
      */
   attachments?: MT5AttachmentInfo[] | null;
   /**
-     * Result of the client contact the comment records.<br/>One of: COMMENT_RESULT_UNDEFINED, COMMENT_RESULT_FIRST, COMMENT_RESULT_CALL_NO_ANSWER, COMMENT_RESULT_CALL_WRONG_NUMBER, COMMENT_RESULT_CALL_NOT_INTERESTED, COMMENT_RESULT_CALL_SUCCESSFUL, COMMENT_RESULT_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+     * Result of the client contact the comment records.<br/>One of: COMMENT_RESULT_UNDEFINED, COMMENT_RESULT_CALL_NO_ANSWER, COMMENT_RESULT_CALL_WRONG_NUMBER, COMMENT_RESULT_CALL_NOT_INTERESTED, COMMENT_RESULT_CALL_SUCCESSFUL. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
      * @nullable
      */
   commentResult?: string | null;
   /**
-     * Comment type name.<br/>One of: COMMENT_TYPE_UNDEFINED, COMMENT_TYPE_FIRST, COMMENT_TYPE_LOGRECORD, COMMENT_TYPE_CALLRECORD, COMMENT_TYPE_ROBOTRECORD, COMMENT_TYPE_LAST. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
+     * Comment type name.<br/>One of: COMMENT_TYPE_UNDEFINED, COMMENT_TYPE_LOGRECORD, COMMENT_TYPE_CALLRECORD, COMMENT_TYPE_ROBOTRECORD. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
      * @nullable
      */
   commentType?: string | null;
@@ -40,17 +40,17 @@ export interface MT5Comment {
   /** Comment flags: which of the known marks the record carries. */
   flags?: MT5CommentFlags | null;
   /**
-     * Comment identifier. Assigned by the server on creation.
+     * Comment identifier. Assigned by the server on creation. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   recordID?: number | null;
   /**
-     * Identifier of the client the comment belongs to (required).
+     * Identifier of the client the comment belongs to (required). A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   relatedClient?: number | null;
   /**
-     * Identifier of the document the comment belongs to; empty means the comment is on the client.
+     * Identifier of the document the comment belongs to; empty means the comment is on the client. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   relatedDocument?: number | null;

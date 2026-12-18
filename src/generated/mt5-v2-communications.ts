@@ -254,7 +254,7 @@ export const getPostLicenseCheckUrl = (tradePlatform: string,) => {
  * is refused as invalid. This check answers the licensing question alone — it changes nothing
  * on the server.
  *
- * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
+ * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Check the application license on the trade server
  */
 export const postLicenseCheck = async (tradePlatform: string,
@@ -480,8 +480,8 @@ export const getGetLoggerServerRequestUrl = (tradePlatform: string,
  * calls, notifications) or 16–17 (live update, outgoing mail). Any other value is refused.
  *
  *
- * The whole window is returned in one answer, so a wide window over a busy server is a large
- * response.
+ * The whole window is returned in one answer, so it is limited to 31 days: a longer window is
+ * refused as invalid, request a longer period a month at a time.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Read the journal of the trade server
@@ -718,7 +718,9 @@ export const getPostMailSend2Url = (tradePlatform: string,) => {
  * so it is not part of the request; the subject and the recipient are required, and a request
  * without either is refused as invalid before the server is asked.
  *
- * The body and the attachments travel whole and are stored as sent. The platform substitutes
+ * The body and the attachments travel whole and are stored as sent. The body is limited to
+ * 1 MB, a message carries at most 10 files, and their contents together are limited to 10 MB; a
+ * larger message is refused as invalid before the server is asked. The platform substitutes
  * the account macros (login, name, currency, balance, credit, equity, margin, free margin,
  * margin level, leverage) with the data of the recipient when the message is shown.
  * Every call sends a new message: a repeated request after a timeout may deliver a second copy.

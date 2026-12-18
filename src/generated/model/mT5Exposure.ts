@@ -14,6 +14,11 @@
  * Exposure of the company on one asset, v2 read record.
  */
 export interface MT5Exposure {
+  /**
+     * Currency the net total of the record is expressed in.
+     * @nullable
+     */
+  currency?: string | null;
   /** Number of decimal places in the price of the asset. */
   digits?: number;
   /** Rate of conversion of the net total to the summary currency. */

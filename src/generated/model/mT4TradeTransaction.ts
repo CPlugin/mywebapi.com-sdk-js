@@ -30,24 +30,24 @@ export interface MT4TradeTransaction {
   comment?: string | null;
   /** CRC for transaction integrity; usually 0 (server fills). */
   crc?: number;
-  /** Pending order expiration time. Default value means GTC. */
+  /** Pending order expiration time. Default value means GTC. A later date than 2038-01-19 is refused: the platform stores the time in 32 bits. */
   expiration?: string;
-  /** Instant-execution price deviation tolerance (points) */
+  /** Instant-execution price deviation tolerance (points); 0 or greater. */
   ieDeviation?: number;
   /** Order ticket. 0 on Open requests; server fills this on success. */
   order?: number;
   /** Login (account number). Required for Balance/Credit operations. */
   orderBy?: number;
-  /** Order price */
+  /** Order price; a finite number. For a `BrBalance` operation (trade command `Balance` or `Credit`) this field is the amount, in the currency of the account's group: a positive amount deposits, a negative one withdraws; 0 is refused. */
   price?: number;
-  /** Stop-loss price (0 = none) */
+  /** Stop-loss price (0 = none); a finite number. */
   sl?: number;
   /**
      * Symbol (max 12 chars)
      * @nullable
      */
   symbol?: string | null;
-  /** Take-profit price (0 = none) */
+  /** Take-profit price (0 = none); a finite number. */
   tp?: number;
   /**
      * Trade command. Empty means `Buy`.<br/>One of: Buy, Sell, BuyLimit, SellLimit, BuyStop, SellStop, Balance, Credit. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation.
@@ -64,6 +64,6 @@ export interface MT4TradeTransaction {
      * @nullable
      */
   tradeTransactionType?: string | null;
-  /** Volume in MT4 internal units. 1 lot = 100, so e.g. 250 = 2.5 lots. */
+  /** Volume in MT4 internal units. 1 lot = 100, so e.g. 250 = 2.5 lots. Must be greater than 0 when opening or closing a position; never negative. */
   volume?: number;
 }

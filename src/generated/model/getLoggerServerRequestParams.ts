@@ -24,7 +24,7 @@ type?: number;
  */
 from: number;
 /**
- * End of the window, seconds elapsed since 01.01.1970. Required, positive, and not earlier than from.
+ * End of the window, seconds elapsed since 01.01.1970. Required, positive, not earlier than from and at most 31 days after it.
  */
 to: number;
 /**

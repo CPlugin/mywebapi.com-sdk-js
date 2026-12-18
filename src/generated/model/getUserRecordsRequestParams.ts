@@ -12,7 +12,7 @@
 
 export type GetUserRecordsRequestParams = {
 /**
- * Account logins to request (repeat the query param)
+ * Account logins to request (repeat the query param; at most 1000 per request)
  */
 logins?: number[];
 };

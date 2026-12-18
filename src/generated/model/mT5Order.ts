@@ -52,7 +52,7 @@ export interface MT5Order {
      */
   contractSize?: number | null;
   /**
-     * processed dealer login (0-means auto)
+     * processed dealer login (0-means auto) A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   dealer?: number | null;
@@ -67,7 +67,7 @@ export interface MT5Order {
      */
   digitsCurrency?: number | null;
   /**
-     * expert id (filled by expert advisor)
+     * expert id (filled by expert advisor) A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   expertID?: number | null;
@@ -77,29 +77,29 @@ export interface MT5Order {
      */
   externalID?: string | null;
   /**
-     * client login
+     * client login A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   login?: number | null;
   /** modification flags */
   modificationFlags?: TradeModifyFlags | null;
   /**
-     * order ticket
+     * order ticket A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   order?: number | null;
   /**
-     * counterparty identification
+     * counterparty identification A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   partyID?: number | null;
   /**
-     * position by id
+     * position by id A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   positionByID?: number | null;
   /**
-     * position id
+     * position id A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   positionID?: number | null;
@@ -176,22 +176,22 @@ export interface MT5Order {
   /** OrderTime */
   typeTime?: OrderTime | null;
   /**
-     * order current volume in units of 1/10,000 lot
+     * order current volume in units of 1/10,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeCurrent?: number | null;
   /**
-     * order current volume in units of 1/100,000,000 lot
+     * order current volume in units of 1/100,000,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeCurrentExt?: number | null;
   /**
-     * order initial volume in units of 1/10,000 lot
+     * order initial volume in units of 1/10,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeInitial?: number | null;
   /**
-     * order initial volume in units of 1/100,000,000 lot
+     * order initial volume in units of 1/100,000,000 lot A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   volumeInitialExt?: number | null;

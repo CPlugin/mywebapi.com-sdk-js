@@ -12,7 +12,7 @@
 
 export type GetAdmBalanceCheckParams = {
 /**
- * Account logins (repeat query parameter)
+ * Account logins (repeat query parameter; at most 1000 per request)
  */
 logins?: number[];
 };

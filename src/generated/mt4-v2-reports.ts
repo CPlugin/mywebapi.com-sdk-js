@@ -81,6 +81,8 @@ export const getGetDailyReportsRequestUrl = (tradePlatform: string,
  * mis-configured the underlying manager rights can still observe
  * transient connection bounces.
  *
+ * At most 1000 `logins` per request; a longer list is refused with `Validation` — split it into several requests.
+ *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  *
  * **Text encoding (MT4 v2):** send `X-MT4-Text-Encoding` to choose how this call's 8-bit native strings are interpreted; without it the trade platform connection's configured codec applies. The choice is request-scoped and never changes another caller's answer or the connection. One answer decodes with one codec only: a value written by a caller under a different encoding may come back distorted — wrong but valid characters, or U+FFFD where its bytes are invalid in the chosen codec. A partial update encodes only the fields it carries and leaves every other native field byte-for-byte untouched.
@@ -147,6 +149,8 @@ export const getGetDailyReportsRequestExUrl = (tradePlatform: string,
  * JSON shape: `{ "817542": [ ... ], "1001": [ ... ] }` — JSON
  * object keys are strings, so int logins are stringified. Clients
  * should parse keys back to int if needed.
+ *
+ * At most 1000 `logins` per request; a longer list is refused with `Validation` — split it into several requests.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  *
@@ -393,6 +397,10 @@ export const getGetReportsRequestUrl = (tradePlatform: string,
  * indirectly via the API-side `ResourceAccess` check, but a broker
  * that mis-configured the underlying manager rights can still observe
  * transient connection bounces.
+ *
+ * At most 1000 `logins` per request; a longer list is refused with `Validation` — split it into several requests.
+ *
+ * `to` must be later than `from`, and both must lie between 1901-12-13 and 2038-01-19 (the platform stores the time in 32 bits); otherwise the call is refused with `Validation`.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  *

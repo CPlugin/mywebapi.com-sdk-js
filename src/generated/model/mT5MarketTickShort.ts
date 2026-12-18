@@ -41,8 +41,8 @@ export interface MT5MarketTickShort {
   time?: number;
   /** Quote time — milliseconds since 01.01.1970 in the trading time of the trade server. */
   timeMsc?: number;
-  /** Volume of the last deal, as the data provider passed it. */
+  /** Volume of the last deal, as the data provider passed it. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volume?: number;
-  /** Volume of the last deal with extended accuracy. */
+  /** Volume of the last deal with extended accuracy. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeExt?: number;
 }

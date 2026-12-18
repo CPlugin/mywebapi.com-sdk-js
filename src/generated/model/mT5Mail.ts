@@ -32,16 +32,16 @@ export interface MT5Mail {
   body?: string | null;
   /** Size of the body in bytes. */
   bodySize?: number;
-  /** Login of the sender. */
+  /** Login of the sender. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   from?: number;
   /**
      * Name of the sender.
      * @nullable
      */
   fromName?: string | null;
-  /** Message identifier. */
+  /** Message identifier. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   id?: number;
-  /** Identifier of the message this one answers; zero when it starts a thread. */
+  /** Identifier of the message this one answers; zero when it starts a thread. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   parent?: number;
   /**
      * Subject of the message.
@@ -53,7 +53,7 @@ export interface MT5Mail {
      * @nullable
      */
   time?: string | null;
-  /** Login of the recipient. */
+  /** Login of the recipient. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   to?: number;
   /**
      * Name of the recipient.

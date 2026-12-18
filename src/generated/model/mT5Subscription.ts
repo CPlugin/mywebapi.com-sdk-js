@@ -19,19 +19,19 @@ export interface MT5Subscription {
   /** Additional subscription property flags. */
   flags?: MT5SubscriptionFlags | null;
   /**
-     * Identifier of the subscription record. Required when an existing record is updated.
+     * Identifier of the subscription record. Required when an existing record is updated. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   id?: number | null;
   /**
-     * Login of the account the subscription belongs to.
+     * Login of the account the subscription belongs to. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   login?: number | null;
   /** Subscription state.<br/>One of: Active, Suspended, Canceled. Case-insensitive; the numeric value is accepted too. Any other value is refused with error code Validation. */
   status?: MT5SubscriptionStatus | null;
   /**
-     * Identifier of the subscription configuration the account is subscribed to.
+     * Identifier of the subscription configuration the account is subscribed to. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers.
      * @nullable
      */
   subscription?: number | null;

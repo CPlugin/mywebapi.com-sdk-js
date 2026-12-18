@@ -291,7 +291,7 @@ export const OPERATION_TIMEOUTS: ReadonlyArray<readonly [method: string, path: s
   ["GET", "/api/v2/MT5/{tradePlatform}/LeverageGet/{name}", 10],
   ["GET", "/api/v2/MT5/{tradePlatform}/LeverageRequest/{name}", 10],
   ["GET", "/api/v2/MT5/{tradePlatform}/LeverageRequestArray", 10],
-  ["POST", "/api/v2/MT5/{tradePlatform}/LicenseCheck", 15],
+  ["POST", "/api/v2/MT5/{tradePlatform}/LicenseCheck", 10],
   ["POST", "/api/v2/MT5/{tradePlatform}/LoggerFlush", 15],
   ["POST", "/api/v2/MT5/{tradePlatform}/LoggerOut", 15],
   ["POST", "/api/v2/MT5/{tradePlatform}/LoggerOutString", 15],

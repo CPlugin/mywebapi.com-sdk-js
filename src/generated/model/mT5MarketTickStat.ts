@@ -75,15 +75,15 @@ export interface MT5MarketTickStat {
   time?: number;
   /** The same time in milliseconds since 01.01.1970. */
   timeMsc?: number;
-  /** Number of buy orders received during the session. */
+  /** Number of buy orders received during the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   tradeBuyOrders?: number;
-  /** Volume of buy orders received during the session. */
+  /** Volume of buy orders received during the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   tradeBuyVolume?: number;
-  /** Volume of buy orders of the session with extended accuracy. */
+  /** Volume of buy orders of the session with extended accuracy. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   tradeBuyVolumeExt?: number;
-  /** Number of deals of the session. */
+  /** Number of deals of the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   tradeDeals?: number;
-  /** Volume of the effective contracts of the session. */
+  /** Volume of the effective contracts of the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   tradeInterest?: number;
   /**
      * Reserved words of the trade part of the record, returned exactly as the trade server holds
@@ -94,24 +94,24 @@ export interface MT5MarketTickStat {
      * @nullable
      */
   tradeReserved?: number[] | null;
-  /** Number of sell orders received during the session. */
+  /** Number of sell orders received during the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   tradeSellOrders?: number;
-  /** Volume of sell orders received during the session. */
+  /** Volume of sell orders received during the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   tradeSellVolume?: number;
-  /** Volume of sell orders of the session with extended accuracy. */
+  /** Volume of sell orders of the session with extended accuracy. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   tradeSellVolumeExt?: number;
-  /** Turnover of the session. */
+  /** Turnover of the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   tradeTurnover?: number;
-  /** Volume of the deals of the session. */
+  /** Volume of the deals of the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   tradeVolume?: number;
-  /** Volume of the deals of the session with extended accuracy. */
+  /** Volume of the deals of the session with extended accuracy. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   tradeVolumeExt?: number;
-  /** Highest deal volume of the session. */
+  /** Highest deal volume of the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeHigh?: number;
-  /** Highest deal volume of the session with extended accuracy. */
+  /** Highest deal volume of the session with extended accuracy. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeHighExt?: number;
-  /** Lowest deal volume of the session. */
+  /** Lowest deal volume of the session. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeLow?: number;
-  /** Lowest deal volume of the session with extended accuracy. */
+  /** Lowest deal volume of the session with extended accuracy. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   volumeLowExt?: number;
 }

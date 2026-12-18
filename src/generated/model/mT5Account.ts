@@ -57,7 +57,7 @@ export interface MT5Account {
      * @nullable
      */
   liabilities?: number | null;
-  /** Get and set the login of the client, to whom the trading account belongs. */
+  /** Get and set the login of the client, to whom the trading account belongs. A whole number up to 18446744073709551615. A JavaScript client, or any reader that parses JSON numbers as 64-bit floating point, is exact only up to 9007199254740991 (2^53 - 1): read larger values with a parser that keeps 64-bit integers. */
   login: number;
   /**
      * Get and set the current value of the account margin.

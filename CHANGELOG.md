@@ -2,6 +2,22 @@
 
 All notable changes to `@mywebapi.com/sdk`. The package follows [semver](https://semver.org/); while it is at `0.x`, a minor release may contain breaking changes.
 
+## [0.12.0] - 2026-12-18
+
+Regenerated from the WebAPI v2 document of 18.12.2026 (456 operations). The existing calls and their return types are unchanged; the only addition is a report-currency option on four MT5 reads. Authentication works as before: the SDK obtains a token by client credentials and sends `Authorization: Bearer <token>`.
+
+### Added
+
+- **`currency` option on four MT5 reads.** `getExposureGetSymbol`, `getExposureGetAll`, `getSummaryGetSymbol2` and `getSummaryGetAll2` accept `{ currency: 'USD' }` in their query parameters: the report is expressed in that currency for this request only. Without it the manager's current currency is used, as before.
+- **`currency` field in `MT5Exposure` and `MT5Summary`:** the currency in which the figures of the record are expressed.
+
+### Changed
+
+- **64-bit identifiers stay `number`.** The document now marks 350 integer fields and parameters (logins, tickets, deal and order ids and similar) as unsigned 64-bit. The SDK keeps the type `number`, so no public type changes. A JSON number above 2^53 (9,007,199,254,740,992) loses precision in JavaScript; real identifiers are far below that limit. Fields the server already sends as strings for this reason (see 0.10.0) are unchanged.
+- Descriptions are reworded: at most 1,000 ids per request, `meta.paging` is always present on paged v2 answers (`paginate` already worked with it), an MT4 user record update answers `Conflict` when the record changed in the meantime, and the report currency.
+- The document now declares the standard bearer-token security scheme and the empty 401, 403 and 422 answers. The SDK ignores the latter when generating return types (a non-2xx answer still throws `ApiError`), so signatures are as in 0.11.0.
+- Server timeouts of a few operations in `OPERATION_TIMEOUTS` follow the document (for example `LicenseCheck` on MT5: 15 s to 10 s).
+
 ## [0.11.0] - 2026-12-18
 
 Regenerated from the WebAPI v2 document of 18.12.2026. MT4 v2 calls can now choose the text encoding of the 8-bit strings they read and write. Nothing existing changes: without the new option the SDK behaves exactly as in 0.10.0, and the default API address is still `https://cloud.mywebapi.com` (production) or `https://pre.mywebapi.com` (`env: 'staging'`).

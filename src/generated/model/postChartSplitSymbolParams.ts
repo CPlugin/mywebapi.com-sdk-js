@@ -13,7 +13,7 @@ import type { MT5ChartRoundingRule } from './mT5ChartRoundingRule';
 
 export type PostChartSplitSymbolParams = {
 /**
- * Number of shares after the split; must be positive.
+ * Number of shares after the split; must be positive. The ratio of `newShares` to `oldShares` may not exceed 10,000 to 1 in either direction.
  */
 newShares?: number;
 /**
@@ -25,11 +25,11 @@ oldShares?: number;
  */
 roundingRule?: MT5ChartRoundingRule;
 /**
- * Window start, as a trading time of the trade server. Optional — the whole history when omitted.
+ * Window start, as a trading time of the trade server. Optional, but only together with `to`: omit both to convert the whole history. Must not be later than `to`.
  */
 from?: string;
 /**
- * Window end, as a trading time of the trade server. Optional — the whole history when omitted.
+ * Window end, as a trading time of the trade server. Optional, but only together with `from`.
  */
 to?: string;
 };

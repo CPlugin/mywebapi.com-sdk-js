@@ -128,6 +128,7 @@ export const getPostAttachmentAddBatchUrl = (tradePlatform: string,) => {
  * target, and the file content in the body. One entry per file is returned with the identifier the
  * server assigned; a failure of the link is reported in the entry of that file.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+ * At most 1,000 items in `attachments` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Store files and link them in bulk
@@ -183,6 +184,7 @@ export const getPostAttachmentAddBatchArrayUrl = (tradePlatform: string,) => {
  * Same operation as `AttachmentAddBatch` with the same rules: each file carries its own owner
  * and link target, and one entry per file is returned with the identifier the server assigned.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+ * At most 1,000 items in `attachments` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Store files and link them in bulk (plain array)
@@ -251,6 +253,7 @@ export const getGetAttachmentRequestUrl = (tradePlatform: string,
 /**
  * Returns the listed files together with their content. An identifier that does not exist is
  * answered with a platform error. Reading changes nothing.
+ * At most 1,000 items in `ids` per request; split a longer list into several requests.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Read attachments by identifiers
@@ -349,6 +352,7 @@ export const getPostClientAddBatchUrl = (tradePlatform: string,) => {
  * which is returned per entry together with its result code. A partial failure answers one entry
  * per client, so inspect each result instead of trusting the batch as a whole.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+ * At most 1,000 items in `clients` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add clients in bulk
@@ -404,6 +408,7 @@ export const getPostClientAddBatchArrayUrl = (tradePlatform: string,) => {
  * Same operation as `ClientAddBatch` with the same rules: the batch is validated per record and
  * one entry per client is returned, together with the identifier the server assigned.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+ * At most 1,000 items in `clients` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add clients in bulk (plain array)
@@ -502,6 +507,7 @@ export const getPostClientDeleteBatchUrl = (tradePlatform: string,) => {
  * Removes several client records from the server database in one call. The operation is not
  * reversible. Accounts and documents attached to the clients are not deleted by this call.
  * One entry per identifier is returned, so a partial failure names the records that survived.
+ * At most 1,000 items in `clientIds` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete clients in bulk
@@ -659,6 +665,7 @@ export const getGetClientRequestHistoryClientIdUrl = (tradePlatform: string,
  * after every change. Both bounds are optional: without them the whole history is read. When an
  * author is given, only the changes made by that manager account are returned. Reading changes
  * nothing.
+ * `from` must not be later than `to`.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary History of a client record
@@ -758,6 +765,7 @@ export const getPostClientUpdateBatchUrl = (tradePlatform: string,) => {
  * Writes several changed client records back in one call. As with the single update, every record
  * must be complete, not only the changed fields. One entry per client is returned, so a partial
  * failure names the clients that were refused.
+ * At most 1,000 items in `clients` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update clients in bulk
@@ -812,6 +820,7 @@ export const getPostClientUpdateBatchArrayUrl = (tradePlatform: string,) => {
 /**
  * Same operation as `ClientUpdateBatch` with the same rules: every record must be complete and
  * one entry per client is returned.
+ * At most 1,000 items in `clients` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update clients in bulk (plain array)
@@ -913,6 +922,7 @@ export const getPostClientUserAddBatchClientIdUrl = (tradePlatform: string,
  * Binds the listed accounts to the client record in one call. The accounts must already exist —
  * the call does not create them — and the account data is not copied into the client. One entry
  * per login is returned, so a partial failure names the accounts that stayed unbound.
+ * At most 1,000 items in `logins` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Bind trading accounts to a client in bulk
@@ -1013,6 +1023,7 @@ export const getPostClientUserDeleteBatchClientIdUrl = (tradePlatform: string,
  * Removes the links between the listed accounts and the client record in one call. The accounts
  * themselves are not deleted. One entry per login is returned, so a partial failure names the
  * accounts that stayed bound.
+ * At most 1,000 items in `logins` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Unbind trading accounts from a client in bulk
@@ -1167,6 +1178,7 @@ export const getPostCommentAddBatchUrl = (tradePlatform: string,) => {
  * Stores the listed comments in one call with the same rules as the single add. One entry per
  * comment is returned with the identifier the server assigned.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+ * At most 1,000 items in `comments` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add comments in bulk
@@ -1222,6 +1234,7 @@ export const getPostCommentAddBatchArrayUrl = (tradePlatform: string,) => {
  * Same operation as `CommentAddBatch` with the same rules: one entry per comment is returned
  * together with the identifier the server assigned.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+ * At most 1,000 items in `comments` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add comments in bulk (plain array)
@@ -1318,6 +1331,7 @@ export const getPostCommentDeleteBatchUrl = (tradePlatform: string,) => {
  * Removes several comments in one call. The operation is not reversible and does not delete the
  * attached files. One entry per identifier is returned, so a partial failure names the comments
  * that survived.
+ * At most 1,000 items in `commentIds` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete comments in bulk
@@ -1424,6 +1438,7 @@ export const getGetCommentRequestByClientClientIdUrl = (tradePlatform: string,
  * Returns a slice of the comments stored on the client record, in the order the server keeps them.
  * The slice is set by `position` (zero-based index of the first comment) and `total`
  * (number of comments to return), so a long thread is read page by page. Reading changes nothing.
+ * `total` is at most 5,000.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Comments on a client
@@ -1475,6 +1490,7 @@ export const getGetCommentRequestByDocumentDocumentIdUrl = (tradePlatform: strin
  * Returns a slice of the comments stored on the document, in the order the server keeps them. The
  * slice is set by `position` (zero-based index of the first comment) and `total` (number
  * of comments to return), so a long thread is read page by page. Reading changes nothing.
+ * `total` is at most 5,000.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Comments on a client document
@@ -1571,6 +1587,7 @@ export const getPostCommentUpdateBatchUrl = (tradePlatform: string,) => {
 /**
  * Writes several changed comments back in one call with the same rules as the single change:
  * every record must be complete. One entry per comment is returned.
+ * At most 1,000 items in `comments` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Change comments in bulk
@@ -1625,6 +1642,7 @@ export const getPostCommentUpdateBatchArrayUrl = (tradePlatform: string,) => {
 /**
  * Same operation as `CommentUpdateBatch` with the same rules: every record must be complete
  * and one entry per comment is returned.
+ * At most 1,000 items in `comments` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Change comments in bulk (plain array)
@@ -1738,6 +1756,7 @@ export const getPostDocumentAddBatchUrl = (tradePlatform: string,) => {
  * document is returned with the identifier the server assigned, so a partial failure names the
  * documents that were refused.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+ * At most 1,000 items in `documents` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add documents in bulk
@@ -1793,6 +1812,7 @@ export const getPostDocumentAddBatchArrayUrl = (tradePlatform: string,) => {
  * Same operation as `DocumentAddBatch` with the same rules: one entry per document is
  * returned together with the identifier the server assigned.
  * The operation is not idempotent — a repeat after an unclear outcome creates a second record.
+ * At most 1,000 items in `documents` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add documents in bulk (plain array)
@@ -1889,6 +1909,7 @@ export const getPostDocumentDeleteBatchUrl = (tradePlatform: string,) => {
  * Removes several documents in one call. The operation is not reversible and does not delete the
  * attached files. One entry per identifier is returned, so a partial failure names the documents
  * that survived.
+ * At most 1,000 items in `documentIds` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Delete documents in bulk
@@ -2037,6 +2058,7 @@ export const getGetDocumentRequestHistoryDocumentIdUrl = (tradePlatform: string,
  * Returns the versions of the document for the requested time window — the record as it was after
  * every change. Both bounds are optional: without them the whole history is read. When an author is
  * given, only the changes made by that manager account are returned. Reading changes nothing.
+ * `from` must not be later than `to`.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary History of a document
@@ -2133,6 +2155,7 @@ export const getPostDocumentUpdateBatchUrl = (tradePlatform: string,) => {
 /**
  * Writes several changed documents back in one call with the same rules as the single change:
  * every record must be complete. One entry per document is returned.
+ * At most 1,000 items in `documents` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Change documents in bulk
@@ -2187,6 +2210,7 @@ export const getPostDocumentUpdateBatchArrayUrl = (tradePlatform: string,) => {
 /**
  * Same operation as `DocumentUpdateBatch` with the same rules: every record must be complete
  * and one entry per document is returned.
+ * At most 1,000 items in `documents` per request; split a longer list into several requests.
  *
  * **Timeout:** 15 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Change documents in bulk (plain array)

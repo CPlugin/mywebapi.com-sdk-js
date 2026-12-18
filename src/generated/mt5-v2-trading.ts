@@ -149,6 +149,7 @@ export const getPostDealAddBatchUrl = (tradePlatform: string,) => {
  * error code only. An empty body is rejected as invalid input.
  * The operation is not idempotent — a repeat after an unclear outcome may add the deals a
  * second time.
+ * At most 1,000 items in `deals` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add several deals
@@ -206,6 +207,7 @@ export const getPostDealAddBatchArrayUrl = (tradePlatform: string,) => {
  * differ in the shape of the array they accept.
  * The operation is not idempotent — a repeat after an unclear outcome may add the deals a
  * second time.
+ * At most 1,000 items in `deals` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add several deals (plain array form)
@@ -383,6 +385,7 @@ export const getPostDealPerformBatchUrl = (tradePlatform: string,) => {
  * are required. The answer names the entry by its index.
  * The operation is not idempotent — a repeat after an unclear outcome performs the trades a
  * second time.
+ * At most 1,000 items in `deals` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Perform several deals
@@ -440,6 +443,7 @@ export const getPostDealPerformBatchArrayUrl = (tradePlatform: string,) => {
  * trade server and differ in the shape of the array they accept.
  * The operation is not idempotent — a repeat after an unclear outcome performs the trades a
  * second time.
+ * At most 1,000 items in `deals` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Perform several deals (plain array form)
@@ -567,6 +571,7 @@ export const getGetDealRequestPageLoginUrl = (tradePlatform: string,
  * are given in the query; an omitted window means the whole history. The page may be shorter
  * than `total` at the end of the range — walk it by adding the returned count to
  * `offset`.
+ * `total` is at most 5,000 and `from` must not be later than `to`.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary One page of the deal history of an account
@@ -611,6 +616,7 @@ export const getPostDealUpdateBatchUrl = (tradePlatform: string,) => {
  * body is rejected as invalid input.
  * The operation is not idempotent — a repeat after an unclear outcome applies the changes a
  * second time.
+ * At most 1,000 items in `deals` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update several deals
@@ -668,6 +674,7 @@ export const getPostDealUpdateBatchArrayUrl = (tradePlatform: string,) => {
  * differ in the shape of the array they accept.
  * The operation is not idempotent — a repeat after an unclear outcome applies the changes a
  * second time.
+ * At most 1,000 items in `deals` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update several deals (plain array form)
@@ -908,6 +915,7 @@ export const getGetHistoryRequestPageLoginUrl = (tradePlatform: string,
  * the slice are given in the query; an omitted window means the whole history. The page may
  * be shorter than `total` at the end of the range — walk it by adding the returned count
  * to `offset`.
+ * `total` is at most 5,000 and `from` must not be later than `to`.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary One page of the order history of an account
@@ -1012,6 +1020,7 @@ export const getPostOrderAddBatchUrl = (tradePlatform: string,) => {
  * rejected as invalid input.
  * The operation is not idempotent — a repeat after an unclear outcome may add the orders a
  * second time.
+ * At most 1,000 items in `orders` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add several orders
@@ -1069,6 +1078,7 @@ export const getPostOrderAddBatchArrayUrl = (tradePlatform: string,) => {
  * differ in the shape of the array they accept.
  * The operation is not idempotent — a repeat after an unclear outcome may add the orders a
  * second time.
+ * At most 1,000 items in `orders` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Add several orders (plain array form)
@@ -1170,6 +1180,7 @@ export const getPostOrderCancelBatchUrl = (tradePlatform: string,) => {
  * the error code only. An empty body is rejected as invalid input.
  * The operation is not idempotent — a repeat after an unclear outcome is refused for the
  * tickets already cancelled.
+ * At most 1,000 items in `tickets` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Cancel several orders
@@ -1366,6 +1377,7 @@ export const getGetOrderRequestByLoginsUrl = (tradePlatform: string,
  * Returns the orders of the given accounts as the trade server holds them now. The result is
  * not paginated: the whole set is returned at once. Use the ticket-based form for a longer
  * list than fits in the query string.
+ * At most 1,000 items in `logins` per request; split a longer list into several requests.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Orders of several accounts, read from the server
@@ -1421,6 +1433,7 @@ export const getGetOrderRequestByLoginsSymbolSymbolUrl = (tradePlatform: string,
 /**
  * Returns the orders of the given symbol for the given accounts as the trade server holds
  * them now. The result is not paginated: the whole set is returned at once.
+ * At most 1,000 items in `logins` per request; split a longer list into several requests.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Orders of several accounts by symbol, read from the server
@@ -1566,6 +1579,7 @@ export const getPostOrderUpdateBatchUrl = (tradePlatform: string,) => {
  * input.
  * The operation is not idempotent — a repeat after an unclear outcome applies the changes a
  * second time.
+ * At most 1,000 items in `orders` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update several orders
@@ -1623,6 +1637,7 @@ export const getPostOrderUpdateBatchArrayUrl = (tradePlatform: string,) => {
  * differ in the shape of the array they accept.
  * The operation is not idempotent — a repeat after an unclear outcome applies the changes a
  * second time.
+ * At most 1,000 items in `orders` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update several orders (plain array form)
@@ -1903,6 +1918,7 @@ export const getGetPositionRequestByLoginsUrl = (tradePlatform: string,
 /**
  * Returns the open positions of the given accounts as the trade server holds them now. The
  * result is not paginated: the whole set is returned at once.
+ * At most 1,000 items in `logins` per request; split a longer list into several requests.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Open positions of several accounts, read from the server
@@ -1958,6 +1974,7 @@ export const getGetPositionRequestByLoginsSymbolSymbolUrl = (tradePlatform: stri
 /**
  * Returns the open positions of the given symbol for the given accounts as the trade server
  * holds them now. The result is not paginated: the whole set is returned at once.
+ * At most 1,000 items in `logins` per request; split a longer list into several requests.
  *
  * **Timeout:** 30 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Open positions of several accounts by symbol, read from the server
@@ -1999,6 +2016,7 @@ export const getPostPositionRequestByTicketsUrl = (tradePlatform: string,) => {
 /**
  * Returns the open positions with the given tickets, sent in the request body so a long list
  * fits. The result is not paginated: the whole set is returned at once.
+ * At most 1,000 items in `tickets` per request; split a longer list into several requests.
  *
  * **Timeout:** 10 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: Nothing was changed; the request is safe to repeat.
  * @summary Open positions by tickets (request body)
@@ -2054,7 +2072,8 @@ export const getPostPositionSplitUrl = (tradePlatform: string,) => {
  * Converts the volumes and prices of the listed positions by the ratio of the request (a
  * corporate action, for example) and answers one result code per ticket, at the same index
  * as in the request. Omit `adjustments` to let the server calculate the balance
- * adjustments itself; pass an array of zeros to skip them. A partial failure answers the
+ * adjustments itself; pass an array of zeros to skip them. `newShares` and `oldShares`
+ * must be greater than zero, their ratio at most 10,000 to 1 either way, and every adjustment a finite number. A partial failure answers the
  * array as well.
  * The operation is not idempotent — a repeat after an unclear outcome splits the positions a
  * second time by the same ratio.
@@ -2173,6 +2192,7 @@ export const getPostPositionUpdateBatchUrl = (tradePlatform: string,) => {
  * its error code is answered instead. An empty body is rejected as invalid input.
  * The operation is not idempotent — a repeat after an unclear outcome applies the changes a
  * second time.
+ * At most 1,000 items in `positions` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update several positions
@@ -2230,6 +2250,7 @@ export const getPostPositionUpdateBatchArrayUrl = (tradePlatform: string,) => {
  * differ in the shape of the array they accept.
  * The operation is not idempotent — a repeat after an unclear outcome applies the changes a
  * second time.
+ * At most 1,000 items in `positions` per request; split a longer list into several requests.
  *
  * **Timeout:** 5 s by default, adjustable per request with the `X-Request-Timeout` header. When the trade server does not answer in time: `X-Request-Outcome: not-started` means the call never reached the trade server: nothing was changed and the request is safe to repeat. `X-Request-Outcome: unknown` means it had already started: the trade server may still complete it, or it may have consumed what it read. Check the result before repeating the request: a blind retry can apply it twice or lose what was read.
  * @summary Update several positions (plain array form)

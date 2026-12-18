@@ -13,7 +13,7 @@
 export type PostAdmTradesDeleteParams = {
 /**
  * Order tickets to delete (repeat the query
- *              parameter — must be non-empty)
+ *              parameter — non-empty, at most 1000 per request)
  */
 orders?: number[];
 };
