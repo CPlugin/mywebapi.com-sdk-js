@@ -68,7 +68,8 @@ const client = buildClientFromEnv();
 interface LatestPrice {
   bid: number;
   ask: number;
-  updatedAt: string;
+  /** Trade-server time of the tick as received (no time zone), or null when the server sent none. */
+  updatedAt: string | null;
 }
 
 let latestPrice: LatestPrice | null = null;
@@ -90,7 +91,8 @@ async function streamPrices(
         latestPrice = {
           bid: tick.bid,
           ask: tick.ask,
-          updatedAt: tick.lastTime ?? new Date().toISOString(),
+          // * Server clock as received; never replaced by the local clock.
+          updatedAt: tick.lastTime,
         };
         if (!firstSeen) {
           firstSeen = true;
@@ -259,7 +261,7 @@ async function main(): Promise<void> {
   console.log('\nWaiting for first tick…');
   try {
     await ready;
-    console.log(`Price received: bid=${latestPrice!.bid.toFixed(5)}  ask=${latestPrice!.ask.toFixed(5)}`);
+    console.log(`Price received: bid=${latestPrice!.bid.toFixed(5)}  ask=${latestPrice!.ask.toFixed(5)}  [${latestPrice!.updatedAt ? `server ${latestPrice!.updatedAt.replace('T', ' ').replace(/\.\d+$/, '')}` : '—'}]`);
   } catch (err) {
     console.error('Could not get tick:', (err as Error).message);
     shouldStop = true;

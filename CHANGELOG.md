@@ -18,7 +18,7 @@ Regenerated from the WebAPI v2 document of 18.12.2026. MT4 v2 calls can now choo
 
 ### Fixed
 
-- Example 02 (live prices) shows the tick time in trade-server time as received, labelled `server`; it used to print a shifted value with a misleading `Z`.
+- Examples 02 (live prices) and 03 (trading terminal) show the tick time in trade-server time as received, labelled `server`, and a dash when there is none. Example 02 used to print a shifted value with a misleading `Z`; example 03 filled a missing tick time with the local clock.
 
 ## [0.10.0] - 2026-12-15
 
